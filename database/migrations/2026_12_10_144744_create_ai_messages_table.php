@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('ai_messages', function (Blueprint $table) {
-             $table->id();
+            $table->id();
 
             $table->foreignId('conversation_id')
                 ->constrained('ai_conversations')

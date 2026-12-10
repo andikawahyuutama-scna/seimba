@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('screen_time_app_usages', function (Blueprint $table) {
-             $table->id();
+            $table->id();
 
             $table->foreignId('screen_time_entry_id')
                 ->constrained()
