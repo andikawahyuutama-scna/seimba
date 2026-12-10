@@ -5,6 +5,7 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { SeimbaDemoProvider } from '@/components/seimba-demo-context';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -14,6 +15,10 @@ void createInertiaApp({
         switch (true) {
             case name === 'welcome':
             case name === 'dashboard':
+            case name === 'mood-energy':
+            case name === 'mood-energy-history':
+            case name === 'task-planner':
+            case name === 'seimba-garden':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
@@ -26,10 +31,12 @@ void createInertiaApp({
     strictMode: true,
     withApp(app) {
         return (
-            <TooltipProvider delayDuration={0}>
-                {app}
-                <Toaster />
-            </TooltipProvider>
+            <SeimbaDemoProvider>
+                <TooltipProvider delayDuration={0}>
+                    {app}
+                    <Toaster />
+                </TooltipProvider>
+            </SeimbaDemoProvider>
         );
     },
     progress: {

@@ -85,7 +85,9 @@ html:has(.seimba-dashboard) {
 }
 
 .seimba-dashboard__nav a,
+.seimba-dashboard__nav .is-disabled,
 .seimba-dashboard__sidebar-footer a,
+.seimba-dashboard__sidebar-help,
 .seimba-dashboard__logout {
     display: flex;
     min-height: 36px;
@@ -96,6 +98,7 @@ html:has(.seimba-dashboard) {
     border-radius: 999px;
     background: transparent;
     color: #4a5441;
+    cursor: pointer;
     font: inherit;
     font-size: 10px;
     text-align: left;
@@ -106,6 +109,7 @@ html:has(.seimba-dashboard) {
 
 .seimba-dashboard__nav a:hover,
 .seimba-dashboard__sidebar-footer a:hover,
+.seimba-dashboard__sidebar-help:hover,
 .seimba-dashboard__logout:hover {
     background: #f2f5ed;
 }
@@ -116,8 +120,14 @@ html:has(.seimba-dashboard) {
     font-weight: 650;
 }
 
+.seimba-dashboard__nav .is-disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
+}
+
 .seimba-dashboard__nav svg,
 .seimba-dashboard__sidebar-footer svg,
+.seimba-dashboard__sidebar-help svg,
 .seimba-dashboard__logout svg {
     width: 14px;
     height: 14px;
@@ -134,7 +144,10 @@ html:has(.seimba-dashboard) {
 
 .seimba-dashboard__logout {
     width: 100%;
-    cursor: pointer;
+}
+
+.seimba-dashboard__sidebar-help {
+    width: 100%;
 }
 
 .seimba-dashboard__main {
@@ -178,6 +191,7 @@ html:has(.seimba-dashboard) {
 }
 
 .seimba-dashboard__search {
+    position: relative;
     display: flex;
     width: clamp(180px, 22vw, 258px);
     height: 34px;
@@ -209,6 +223,95 @@ html:has(.seimba-dashboard) {
 
 .seimba-dashboard__search input::placeholder {
     color: #81877d;
+}
+
+.seimba-dashboard__search-clear {
+    display: grid;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #737c68;
+    cursor: pointer;
+}
+
+.seimba-dashboard__search-clear:hover {
+    background: #f0f2eb;
+}
+
+.seimba-dashboard__search-clear svg {
+    width: 12px;
+    height: 12px;
+}
+
+.seimba-dashboard__search-results {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(320px, calc(100vw - 32px));
+    overflow: hidden;
+    padding: 5px;
+    border: 1px solid #e2e6d9;
+    border-radius: 13px;
+    background: white;
+    box-shadow: 0 10px 28px rgb(48 59 41 / 14%);
+}
+
+.seimba-dashboard__search-results > button {
+    display: flex;
+    width: 100%;
+    min-height: 34px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #3c4933;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+}
+
+.seimba-dashboard__search-results > button:hover,
+.seimba-dashboard__search-results > button:focus-visible {
+    outline: none;
+    background: #f1f5eb;
+}
+
+.seimba-dashboard__search-results > button svg {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+    color: #718258;
+}
+
+.seimba-dashboard__search-results > button > span {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.seimba-dashboard__search-results > button > small {
+    color: #838a7a;
+    font-size: 7px;
+    white-space: nowrap;
+}
+
+.seimba-dashboard__search-results > p {
+    margin: 0;
+    padding: 10px;
+    color: #72796b;
+    font-size: 9px;
+    line-height: 1.5;
 }
 
 .seimba-dashboard__notification,
@@ -267,7 +370,12 @@ html:has(.seimba-dashboard) {
     padding: 0 clamp(22px, 3vw, 40px) 26px;
 }
 
-.seimba-dashboard__top-grid,
+.seimba-dashboard__top-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.2fr);
+    gap: 16px;
+}
+
 .seimba-dashboard__columns {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(285px, 0.9fr);
@@ -313,10 +421,10 @@ html:has(.seimba-dashboard) {
     z-index: -2;
     top: 0;
     right: 0;
-    width: 67%;
+    width: 70%;
     height: 100%;
     object-fit: cover;
-    object-position: 64% center;
+    object-position: 52% 28%;
 }
 
 .seimba-dashboard__recommendation > div {
@@ -371,8 +479,9 @@ html:has(.seimba-dashboard) {
 }
 
 .seimba-dashboard__mood {
+    min-width: 0;
     padding: 15px;
-    background: #f0edd8;
+    background: #fff;
     scroll-margin-top: 20px;
 }
 
@@ -480,26 +589,182 @@ html:has(.seimba-dashboard) {
     color: #fff;
 }
 
+a.seimba-dashboard__checkin,
 .seimba-dashboard__checkin {
-    display: block;
-    min-width: 91px;
-    min-height: 27px;
-    margin: 9px 0 0 auto;
+    display: inline-flex;
+    min-height: 29px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 0 auto;
     border: 0;
     border-radius: 999px;
-    background: var(--dash-green);
-    color: white;
+    padding: 0 12px;
+    background: var(--dash-green) !important;
+    color: #ffffff !important;
     cursor: pointer;
     font: inherit;
     font-size: 9px;
     font-weight: 600;
+    text-decoration: none;
+    transition: none;
+    animation: none;
 }
 
-.seimba-dashboard__feedback {
-    margin: 7px 0 0;
-    color: #52643f;
+a.seimba-dashboard__checkin:hover,
+a.seimba-dashboard__checkin:focus-visible,
+a.seimba-dashboard__checkin.is-saved,
+a.seimba-dashboard__checkin.is-saved:hover,
+.seimba-dashboard__checkin:hover,
+.seimba-dashboard__checkin:focus-visible,
+.seimba-dashboard__checkin.is-saved,
+.seimba-dashboard__checkin.is-saved:hover {
+    background: var(--dash-green) !important;
+    color: #ffffff !important;
+    transform: none;
+    transition: none;
+    animation: none;
+}
+
+a.seimba-dashboard__checkin span,
+a.seimba-dashboard__checkin svg,
+.seimba-dashboard__checkin span,
+.seimba-dashboard__checkin svg {
+    color: #ffffff !important;
+    stroke: currentColor;
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+}
+
+.seimba-dashboard__checkin-empty {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    margin-top: 13px;
+    text-align: center;
+}
+
+.seimba-dashboard__checkin-empty > span {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background: #eaf1dd;
+    color: #536840;
+}
+
+.seimba-dashboard__checkin-empty > span svg {
+    width: 15px;
+    height: 15px;
+}
+
+.seimba-dashboard__checkin-empty > strong {
+    margin-top: 2px;
+    font-size: 9px;
+}
+
+.seimba-dashboard__checkin-empty > p {
+    max-width: 230px;
+    margin: 0 0 5px;
+    color: #72796b;
     font-size: 8px;
-    text-align: right;
+    line-height: 1.45;
+}
+
+.seimba-dashboard__checkin-result {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    text-align: center;
+}
+
+.seimba-dashboard__checkin-success {
+    position: relative;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    margin-bottom: 2px;
+    border: 6px solid #f0f5e9;
+    border-radius: 50%;
+    background: #e6efd9;
+    color: #43552f;
+}
+
+.seimba-dashboard__checkin-success > span {
+    display: grid;
+    width: 25px;
+    height: 25px;
+    place-items: center;
+    border-radius: 50%;
+    background: #43552f;
+    color: white;
+}
+
+.seimba-dashboard__checkin-success > span svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 3;
+}
+
+.seimba-dashboard__checkin-success > svg {
+    position: absolute;
+    top: -4px;
+    right: -7px;
+    width: 14px;
+    height: 14px;
+    color: #8ca86d;
+}
+
+.seimba-dashboard__checkin-result > strong {
+    margin-top: 2px;
+    font-size: 11px;
+}
+
+.seimba-dashboard__checkin-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 1px;
+}
+
+.seimba-dashboard__checkin-pills span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #eef3e4;
+    color: #43552f;
+    font-size: 8px;
+    font-weight: 600;
+}
+
+.seimba-dashboard__checkin-pills svg {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+}
+
+.seimba-dashboard__checkin-note {
+    display: -webkit-box;
+    max-width: 260px;
+    overflow: hidden;
+    margin: 1px 0 4px;
+    padding: 6px 10px;
+    border: 1px solid #ecebe0;
+    border-radius: 10px;
+    background: #f8f7f1;
+    color: #5f665a;
+    font-size: 8px;
+    font-style: italic;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .seimba-dashboard__summary,
@@ -601,10 +866,6 @@ html:has(.seimba-dashboard) {
     margin: 4px 0 0;
     color: #727868;
     font-size: 8px;
-}
-
-.seimba-dashboard__columns {
-    grid-template-columns: minmax(0, 1.35fr) minmax(285px, 0.9fr);
 }
 
 .seimba-dashboard__card {
@@ -921,6 +1182,110 @@ html:has(.seimba-dashboard) {
     font-size: 9px;
 }
 
+.seimba-dashboard__garden {
+    overflow: hidden;
+    padding: 11px;
+}
+
+.seimba-dashboard__garden-banner {
+    position: relative;
+    height: 88px;
+    overflow: hidden;
+    border: 1px solid #e1e4d4;
+    border-radius: 12px;
+    background: #e9eedc;
+}
+
+.seimba-dashboard__garden-banner .seimba-garden-scene {
+    width: 100%;
+    height: 100%;
+}
+
+.seimba-dashboard__garden-banner span {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 90%);
+    color: #455536;
+    font-size: 7px;
+    font-weight: 700;
+}
+
+.seimba-dashboard__garden-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.seimba-dashboard__garden-heading > div {
+    display: grid;
+    gap: 3px;
+}
+
+.seimba-dashboard__garden-heading small {
+    color: #767d6e;
+    font-size: 7px;
+}
+
+.seimba-dashboard__garden-heading h2 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 13px;
+}
+
+.seimba-dashboard__garden-heading > span {
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: #eaf1dd;
+    color: #52643f;
+    font-size: 7px;
+    white-space: nowrap;
+}
+
+.seimba-dashboard__garden > p {
+    margin: 9px 0 0;
+    color: #636b5b;
+    font-size: 8px;
+}
+
+.seimba-dashboard__garden .seimba-dashboard__progress {
+    margin-top: 5px;
+}
+
+.seimba-dashboard__garden-progress {
+    display: block;
+    margin-top: 3px;
+    color: #6f7866;
+    font-size: 7px;
+    text-align: right;
+}
+
+.seimba-dashboard__garden > a {
+    display: flex;
+    width: 100%;
+    min-height: 29px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--dash-green);
+    color: white;
+    font: inherit;
+    font-size: 8px;
+    font-weight: 600;
+}
+
+.seimba-dashboard__garden > a svg {
+    width: 12px;
+    height: 12px;
+}
+
 .seimba-dashboard__footer {
     display: flex;
     align-items: center;
@@ -948,7 +1313,10 @@ html:has(.seimba-dashboard) {
         flex-basis: 195px;
     }
 
-    .seimba-dashboard__top-grid,
+    .seimba-dashboard__top-grid {
+        grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.2fr);
+    }
+
     .seimba-dashboard__columns {
         grid-template-columns: minmax(0, 1.15fr) minmax(270px, 0.9fr);
     }
@@ -1106,6 +1474,12 @@ html:has(.seimba-dashboard) {
 
     .seimba-dashboard__task-title {
         font-size: 8px;
+    }
+
+    .seimba-dashboard__checkin {
+        min-height: 29px;
+        padding: 0 12px;
+        font-size: 9px;
     }
 
     .seimba-dashboard__week {

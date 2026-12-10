@@ -7,6 +7,7 @@ type Props = PropsWithChildren<{
     title?: string;
     description?: string;
     isRegister: boolean;
+    isForgotPassword?: boolean;
 }>;
 
 export default function AuthBrandedLayout({
@@ -14,6 +15,7 @@ export default function AuthBrandedLayout({
     title,
     description,
     isRegister,
+    isForgotPassword = false,
 }: Props) {
     return (
         <main className="seimba-auth">
@@ -51,34 +53,57 @@ export default function AuthBrandedLayout({
                                     Check-in mood & energi hanya 30 detik
                                 </span>
                             </li>
-                            <li>
-                                <Sparkles aria-hidden="true" />
-                                <span>
-                                    Rekomendasi kegiatan harian yang personal
-                                </span>
-                            </li>
+                            {!isForgotPassword && (
+                                <li>
+                                    <Sparkles aria-hidden="true" />
+                                    <span>
+                                        Rekomendasi kegiatan harian yang
+                                        personal
+                                    </span>
+                                </li>
+                            )}
                             <li>
                                 <ShieldCheck aria-hidden="true" />
-                                <span>Data kesehatan pribadimu tetap aman</span>
+                                <span>
+                                    {isForgotPassword
+                                        ? 'Catatan kesehatan pribadi tersimpan aman'
+                                        : 'Data kesehatan pribadimu tetap aman'}
+                                </span>
                             </li>
                         </ul>
                     </div>
                 </section>
 
                 <section className="seimba-auth__panel">
-                    <div className="seimba-auth__panel-top">
-                        <Link
-                            href={home()}
-                            className="seimba-auth__back"
-                            aria-label="Kembali ke beranda"
-                        >
-                            <ArrowLeft aria-hidden="true" />
-                            <span>Kembali</span>
-                        </Link>
-                        <span className="seimba-auth__mode">
-                            {isRegister ? 'Daftar akun baru' : 'Masuk'}
-                        </span>
-                    </div>
+                    {isForgotPassword ? (
+                        <div className="seimba-auth__panel-top seimba-auth__panel-top--reset">
+                            <Link
+                                href={home()}
+                                className="seimba-auth__back"
+                                aria-label="Kembali ke beranda"
+                            >
+                                <ArrowLeft aria-hidden="true" />
+                                <span>Kembali</span>
+                            </Link>
+                            <span className="seimba-auth__mode">
+                                Reset Kata Sandi
+                            </span>
+                        </div>
+                    ) : (
+                        <div className="seimba-auth__panel-top">
+                            <Link
+                                href={home()}
+                                className="seimba-auth__back"
+                                aria-label="Kembali ke beranda"
+                            >
+                                <ArrowLeft aria-hidden="true" />
+                                <span>Kembali</span>
+                            </Link>
+                            <span className="seimba-auth__mode">
+                                {isRegister ? 'Daftar akun baru' : 'Masuk'}
+                            </span>
+                        </div>
+                    )}
                     <header className="seimba-auth__heading">
                         <h1>{title}</h1>
                         <p>{description}</p>

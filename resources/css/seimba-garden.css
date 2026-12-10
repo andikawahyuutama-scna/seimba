@@ -1,0 +1,707 @@
+.seimba-garden-page {
+    --garden-ink: #303b29;
+    --garden-muted: #72796b;
+    --garden-green: #43552f;
+    --garden-border: #e8e8dc;
+    background: #fbfaf6;
+}
+
+.seimba-garden__header {
+    min-height: 100px;
+}
+
+.seimba-garden__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.seimba-garden__header-actions button,
+.seimba-garden__header-actions > span {
+    display: grid;
+    width: 31px;
+    height: 31px;
+    place-items: center;
+    border: 1px solid #e6e5d9;
+    border-radius: 50%;
+    background: #fff;
+    color: #48563b;
+    font: inherit;
+    font-size: 9px;
+}
+
+.seimba-garden__header-actions button {
+    cursor: pointer;
+}
+
+.seimba-garden__header-actions svg {
+    width: 14px;
+    height: 14px;
+}
+
+.seimba-garden__header-actions > span {
+    border-color: #43552f;
+    background: #43552f;
+    color: #fff;
+    font-weight: 700;
+}
+
+.seimba-garden__content {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 3vw, 40px) 24px;
+}
+
+.seimba-garden__top-grid,
+.seimba-garden__bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(250px, 0.85fr);
+    gap: 16px;
+}
+
+.seimba-garden__bottom-grid {
+    align-items: start;
+    margin-top: 16px;
+}
+
+.seimba-garden__card,
+.seimba-garden__growth-card,
+.seimba-garden__points-card,
+.seimba-garden__rewards-card {
+    border: 1px solid var(--garden-border);
+    border-radius: 19px;
+    background: #fff;
+}
+
+.seimba-garden__main-card {
+    min-width: 0;
+    padding: 16px;
+}
+
+.seimba-garden__card-heading,
+.seimba-garden__garden-name,
+.seimba-garden__section-heading,
+.seimba-garden__growth-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.seimba-garden__garden-name {
+    justify-content: flex-start;
+}
+
+.seimba-garden__garden-name > span,
+.seimba-garden__item-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border-radius: 50%;
+    background: #edf3e3;
+    color: #4a6037;
+}
+
+.seimba-garden__garden-name > span svg,
+.seimba-garden__item-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.seimba-garden__garden-name h2,
+.seimba-garden__section-heading h2,
+.seimba-garden__growth-heading h2,
+.seimba-garden__points-card h2 {
+    margin: 0;
+    color: var(--garden-ink);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.seimba-garden__garden-name p,
+.seimba-garden__section-heading p {
+    margin: 4px 0 0;
+    color: var(--garden-muted);
+    font-size: 10px;
+}
+
+.seimba-garden__care-button {
+    display: inline-flex;
+    min-height: 34px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 999px;
+    padding: 0 13px;
+    background: var(--garden-green);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.seimba-garden__care-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+}
+
+.seimba-garden__care-button svg {
+    width: 14px;
+    height: 14px;
+}
+
+.seimba-garden__scene-frame {
+    position: relative;
+    height: clamp(180px, 22vw, 250px);
+    overflow: hidden;
+    margin-top: 13px;
+    border: 1px solid #e4e6d5;
+    border-radius: 17px;
+    background: #f0f0dd;
+}
+
+.seimba-garden-scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.seimba-garden-scene__plant {
+    animation: seimba-garden-plant-appear 650ms ease-out both;
+}
+
+.seimba-garden__stage-pill {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: inline-flex;
+    min-height: 26px;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgb(228 230 213 / 80%);
+    border-radius: 999px;
+    padding: 0 9px;
+    background: rgb(255 255 255 / 90%);
+    color: #455536;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+.seimba-garden__stage-pill svg {
+    width: 13px;
+    height: 13px;
+}
+
+.seimba-garden__garden-caption {
+    margin: 12px 0 9px;
+    color: #636b5b;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.seimba-garden__planted-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.seimba-garden__planted-tags span {
+    border-radius: 999px;
+    padding: 4px 8px;
+    background: #eaf1dd;
+    color: #52643f;
+    font-size: 8px;
+}
+
+.seimba-garden__side-column {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+}
+
+.seimba-garden__points-card {
+    padding: 17px;
+    background: #f0ead4;
+}
+
+.seimba-garden__points-card > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.seimba-garden__points-card > div svg {
+    width: 18px;
+    height: 18px;
+    color: #52643f;
+}
+
+.seimba-garden__points-card > p {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 12px 0;
+    color: #4f5c3a;
+}
+
+.seimba-garden__points-card > p strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.seimba-garden__points-card > p span {
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.seimba-garden__points-card > small {
+    display: block;
+    max-width: 220px;
+    color: #626951;
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.seimba-garden__growth-card {
+    padding: 16px;
+}
+
+.seimba-garden__growth-heading h2 {
+    font-size: 11px;
+}
+
+.seimba-garden__growth-heading span {
+    color: #737a68;
+    font-size: 9px;
+}
+
+.seimba-garden__progress-track {
+    height: 8px;
+    overflow: hidden;
+    margin-top: 10px;
+    border-radius: 999px;
+    background: #ebe8d8;
+}
+
+.seimba-garden__progress-track i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #43552f;
+    transition: width 350ms ease;
+}
+
+.seimba-garden__growth-card > p {
+    margin: 7px 0 12px;
+    color: #626951;
+    font-size: 9px;
+}
+
+.seimba-garden__stages {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    border-top: 1px solid #eeeee7;
+    padding-top: 10px;
+}
+
+.seimba-garden__stages > span {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    color: #777d6b;
+    font-size: 8px;
+    text-align: center;
+}
+
+.seimba-garden__stages i {
+    display: grid;
+    width: 21px;
+    height: 21px;
+    place-items: center;
+    border-radius: 50%;
+    background: #f0efdf;
+    color: #69705e;
+    font-size: 8px;
+    font-style: normal;
+}
+
+.seimba-garden__stages .is-reached {
+    color: #465437;
+}
+
+.seimba-garden__stages .is-reached i {
+    background: #43552f;
+    color: #fff;
+}
+
+.seimba-garden__stages svg {
+    width: 12px;
+    height: 12px;
+}
+
+.seimba-garden__collection-card,
+.seimba-garden__rewards-card {
+    padding: 17px;
+}
+
+.seimba-garden__section-heading {
+    align-items: flex-start;
+    margin-bottom: 13px;
+}
+
+.seimba-garden__section-heading h2 {
+    font-size: 12px;
+}
+
+.seimba-garden__section-heading p {
+    font-size: 9px;
+}
+
+.seimba-garden__section-heading > span {
+    color: #6f7866;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.seimba-garden__collection-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.seimba-garden__item {
+    display: grid;
+    min-height: 82px;
+    grid-template-columns: 31px minmax(0, 1fr);
+    align-content: start;
+    column-gap: 9px;
+    row-gap: 7px;
+    border: 1px solid #e0e5d1;
+    border-radius: 15px;
+    padding: 10px;
+    background: #fbfcf7;
+}
+
+.seimba-garden__item:not(.is-planted) {
+    background: #fbfaf5;
+}
+
+.seimba-garden__item-icon {
+    width: 31px;
+    height: 31px;
+}
+
+.seimba-garden__item-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+.seimba-garden__item-copy {
+    min-width: 0;
+}
+
+.seimba-garden__item-copy h3 {
+    margin: 2px 0 3px;
+    color: #3e4933;
+    font-size: 9px;
+}
+
+.seimba-garden__item-copy p {
+    margin: 0;
+    color: #69705e;
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.seimba-garden__item-action {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+}
+
+.seimba-garden__item-action > span:first-child {
+    color: #657056;
+    font-size: 8px;
+}
+
+.seimba-garden__item-action button,
+.seimba-garden__planted-badge {
+    display: inline-flex;
+    min-height: 22px;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    border-radius: 999px;
+    padding: 0 9px;
+    background: #43552f;
+    color: #fff;
+    font: inherit;
+    font-size: 8px;
+    font-weight: 600;
+}
+
+.seimba-garden__item-action button {
+    cursor: pointer;
+}
+
+.seimba-garden__item-action button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.seimba-garden__planted-badge {
+    background: #e6efd9;
+    color: #43552f;
+}
+
+.seimba-garden__planted-badge svg {
+    width: 11px;
+    height: 11px;
+}
+
+.seimba-garden__rewards-card {
+    background: #f0ead4;
+}
+
+.seimba-garden__rewards-card .seimba-garden__section-heading {
+    margin-bottom: 8px;
+}
+
+.seimba-garden__rewards-card ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.seimba-garden__rewards-card li {
+    display: grid;
+    grid-template-columns: 25px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid rgb(112 115 85 / 13%);
+    padding: 10px 0;
+}
+
+.seimba-garden__rewards-card li:first-child {
+    border-top: 0;
+}
+
+.seimba-garden__rewards-card li > span {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    color: #52643f;
+}
+
+.seimba-garden__rewards-card li > span svg {
+    width: 13px;
+    height: 13px;
+}
+
+.seimba-garden__rewards-card li p {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    color: #626951;
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.seimba-garden__rewards-card li strong {
+    color: #3f4a34;
+    font-size: 9px;
+}
+
+.seimba-garden__rewards-card li b {
+    border-radius: 999px;
+    padding: 4px 6px;
+    background: #e4edda;
+    color: #536540;
+    font-size: 7px;
+    white-space: nowrap;
+}
+
+.seimba-garden__reward-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    border-top: 1px solid rgb(112 115 85 / 13%);
+    padding-top: 10px;
+}
+
+.seimba-garden__reward-links a {
+    border-radius: 999px;
+    padding: 6px 9px;
+    background: #fff;
+    color: #48583a;
+    font-size: 8px;
+    font-weight: 600;
+}
+
+.seimba-garden__reward-links a:hover {
+    background: #e4edda;
+}
+
+.seimba-garden__notice {
+    min-height: 18px;
+    margin: 10px 0 0;
+    color: #536540;
+    font-size: 9px;
+}
+
+.seimba-garden__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #e8e8dc;
+    padding-top: 11px;
+    color: #73796a;
+    font-size: 8px;
+}
+
+.seimba-garden__footer span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.seimba-garden__footer svg {
+    width: 12px;
+    height: 12px;
+}
+
+@keyframes seimba-garden-plant-appear {
+    from {
+        opacity: 0.55;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 1000px) {
+    .seimba-garden__top-grid,
+    .seimba-garden__bottom-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(230px, 0.8fr);
+    }
+
+    .seimba-garden__scene-frame {
+        height: 205px;
+    }
+
+    .seimba-garden__card-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 760px) {
+    .seimba-garden__header {
+        padding-bottom: 16px;
+    }
+
+    .seimba-garden__header-actions {
+        align-self: flex-start;
+    }
+
+    .seimba-garden__top-grid,
+    .seimba-garden__bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .seimba-garden__side-column {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .seimba-garden__scene-frame {
+        height: clamp(190px, 48vw, 280px);
+    }
+}
+
+@media (max-width: 520px) {
+    .seimba-garden__content {
+        padding-inline: 13px;
+    }
+
+    .seimba-garden__header {
+        align-items: flex-start;
+        gap: 8px;
+        padding-inline: 14px;
+    }
+
+    .seimba-garden__header h1 {
+        max-width: 250px;
+        font-size: 22px;
+    }
+
+    .seimba-garden__header p {
+        max-width: 270px;
+        line-height: 1.45;
+    }
+
+    .seimba-garden__header-actions {
+        gap: 6px;
+    }
+
+    .seimba-garden__header-actions button,
+    .seimba-garden__header-actions > span {
+        width: 28px;
+        height: 28px;
+    }
+
+    .seimba-garden__main-card,
+    .seimba-garden__collection-card,
+    .seimba-garden__rewards-card {
+        padding: 12px;
+    }
+
+    .seimba-garden__card-heading {
+        gap: 10px;
+    }
+
+    .seimba-garden__garden-name h2 {
+        font-size: 12px;
+    }
+
+    .seimba-garden__care-button {
+        min-height: 31px;
+        font-size: 9px;
+    }
+
+    .seimba-garden__side-column {
+        grid-template-columns: 1fr;
+    }
+
+    .seimba-garden__collection-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .seimba-garden__footer {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .seimba-garden-page *,
+    .seimba-garden-page *::before,
+    .seimba-garden-page *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

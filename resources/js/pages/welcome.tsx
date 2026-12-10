@@ -70,9 +70,15 @@ const habits = [
     },
 ];
 
+const demoUserCount = '300+';
+
 export default function Welcome() {
-    const { auth } = usePage().props;
-    const startHref = auth.user ? '/dashboard' : '/register';
+    const { auth, userCount } = usePage<{ userCount: number | null }>().props;
+    const startHref = auth.user ? '/mood-energy' : '/register';
+    const hasRegisteredUsers = userCount !== null && userCount > 0;
+    const displayedUserCount = hasRegisteredUsers
+        ? new Intl.NumberFormat('id-ID').format(userCount)
+        : demoUserCount;
 
     useEffect(() => {
         const revealElements = document.querySelectorAll<HTMLElement>(
@@ -138,7 +144,7 @@ export default function Welcome() {
                     <div className="header-action">
                         {auth.user ? (
                             <Link
-                                href="/dashboard"
+                                href="/mood-energy"
                                 className="button button-green button-small"
                             >
                                 Dashboard
@@ -197,8 +203,13 @@ export default function Welcome() {
                                 aria-label="Statistik SEIMBA"
                             >
                                 <div>
-                                    <strong>300+</strong>
+                                    <strong>{displayedUserCount}</strong>
                                     <span>Telah menggunakan</span>
+                                    {!hasRegisteredUsers && (
+                                        <small className="hero-stats-note">
+                                            Data demo
+                                        </small>
+                                    )}
                                 </div>
                                 <div>
                                     <strong>7 Hari</strong>

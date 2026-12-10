@@ -13,15 +13,18 @@ export default function AuthLayout({
     children: React.ReactNode;
 }) {
     const { url } = usePage();
-    const isLoginOrRegister = /^\/(login|register)(?:[/?]|$)/.test(url);
+    const isBrandedAuthPage =
+        /^\/(login|register|forgot-password)(?:[/?]|$)/.test(url);
     const isRegister = /^\/register(?:[/?]|$)/.test(url);
+    const isForgotPassword = /^\/forgot-password(?:[/?]|$)/.test(url);
 
-    if (isLoginOrRegister) {
+    if (isBrandedAuthPage) {
         return (
             <AuthBrandedLayout
                 title={title}
                 description={description}
                 isRegister={isRegister}
+                isForgotPassword={isForgotPassword}
             >
                 {children}
             </AuthBrandedLayout>

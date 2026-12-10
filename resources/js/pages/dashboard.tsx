@@ -1,20 +1,11 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
-    Activity,
+    ArrowRight,
     Bell,
-    Bot,
-    Brain,
     Check,
-    CircleHelp,
     Clock3,
-    Droplets,
-    Footprints,
-    LayoutDashboard,
-    Leaf,
-    LogIn,
+    Crosshair,
     ListTodo,
-    LogOut,
-    Moon,
     Plus,
     Search,
     ShieldCheck,
@@ -23,44 +14,19 @@ import {
     Sparkles,
     Sprout,
     Trophy,
+    X,
     Zap,
     type LucideIcon,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import '../../css/dashboard.css';
-import { logout } from '@/routes';
-
-type Task = {
-    id: number;
-    title: string;
-    time: string;
-    done: boolean;
-};
-
-const navigation = [
-    { title: 'Dashboard', section: 'dashboard', icon: LayoutDashboard },
-    { title: 'Mood & Energy', section: 'mood-energy', icon: Smile },
-    { title: 'Smart Task Planner', section: 'task-planner', icon: ListTodo },
-    {
-        title: 'Digital Detox Quest',
-        section: 'digital-detox',
-        icon: Smartphone,
-    },
-    { title: 'Seimba Garden', section: 'seimba-garden', icon: Sprout },
-    {
-        title: 'Personal Insight Report',
-        section: 'personal-insight',
-        icon: Activity,
-    },
-    { title: 'AI Assistant', section: 'ai-assistant', icon: Bot },
-] satisfies { title: string; section: string; icon: LucideIcon }[];
-
-const moodOptions: { name: string; icon: LucideIcon }[] = [
-    { name: 'Tenang', icon: Leaf },
-    { name: 'Fokus', icon: Brain },
-    { name: 'Lelah', icon: Moon },
-    { name: 'Tegang', icon: Zap },
-];
+import '../../css/seimba-garden.css';
+import SeimbaGardenScene, {
+    getGardenProgress,
+} from '@/components/seimba-garden-scene';
+import { useSeimbaDemoTasks } from '@/components/seimba-demo-context';
+import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
+import SeimbaSidebar from '@/components/seimba-sidebar';
 
 const metrics: {
     title: string;
@@ -70,53 +36,32 @@ const metrics: {
     icon: LucideIcon;
 }[] = [
     {
-        title: 'langkah harian',
-        value: '6.240',
-        note: '78% dari 8.000',
-        progress: 78,
-        icon: Footprints,
+        title: 'Smart Task Planner',
+        value: '3 / 5',
+        note: '60% tugas hari ini',
+        progress: 60,
+        icon: ListTodo,
     },
     {
-        title: 'menit aktif',
-        value: '45 mnt',
-        note: '75% target harian',
-        progress: 75,
-        icon: Activity,
-    },
-    {
-        title: 'asupan air',
-        value: '1,6 L',
-        note: '80% dari 2,0 L',
+        title: 'Mood & Energy',
+        value: '8 / 10',
+        note: 'Fokus stabil • Baik',
         progress: 80,
-        icon: Droplets,
+        icon: Smile,
     },
     {
-        title: 'durasi tidur',
-        value: '7 j 15 m',
-        note: '90% kualitas pulih',
-        progress: 90,
-        icon: Moon,
-    },
-];
-
-const initialTasks: Task[] = [
-    {
-        id: 1,
-        title: 'Minum 500 ml air hangat setelah bangun',
-        time: '07.00',
-        done: true,
+        title: 'Digital Detox Quest',
+        value: '2 / 6',
+        note: '48 poin terkumpul',
+        progress: 33,
+        icon: Smartphone,
     },
     {
-        id: 2,
-        title: 'Jalan santai 15 menit sebelum pukul 18.00',
-        time: '17.15',
-        done: false,
-    },
-    {
-        id: 3,
-        title: 'Jeda layar 10 menit & peregangan leher',
-        time: '18.00',
-        done: false,
+        title: 'Tahap 3 • SEIMBA Garden',
+        value: '70%',
+        note: 'Taman Rindang',
+        progress: 70,
+        icon: Sprout,
     },
 ];
 
@@ -129,15 +74,35 @@ const weekDays = ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
 
 export default function Dashboard() {
     const { auth } = usePage().props;
-    const [activeSection, setActiveSection] = useState('dashboard');
-    const [mood, setMood] = useState('Tenang');
-    const [energy, setEnergy] = useState(4);
-    const [checkInStatus, setCheckInStatus] = useState('');
-    const [tasks, setTasks] = useState(initialTasks);
+    const {
+        tasks,
+        completedTasks,
+        todayCheckIn,
+        addTask: addDemoTask,
+        toggleTask,
+        gardenPoints,
+        gardenGrowthPoints,
+        plantedGardenItems,
+    } = useSeimbaDemoTasks();
     const [taskDraft, setTaskDraft] = useState('');
     const [search, setSearch] = useState('');
     const [searchStatus, setSearchStatus] = useState('');
-    const completedTasks = tasks.filter((task) => task.done).length;
+    const [assistantOpen, setAssistantOpen] = useState(false);
+    const latestTasks = [...tasks]
+        .sort((first, second) => second.id - first.id)
+        .slice(0, 3);
+    const gardenProgress = getGardenProgress(gardenGrowthPoints);
+    const dashboardMetrics = metrics.map((metric) =>
+        metric.icon === Sprout
+            ? {
+                  ...metric,
+                  title: `Tahap ${gardenProgress.stage} • SEIMBA Garden`,
+                  value: `${gardenProgress.progress}%`,
+                  note: `${gardenPoints} poin tersedia`,
+                  progress: gardenProgress.progress,
+              }
+            : metric,
+    );
     const userName = auth.user?.name || 'Nadia Kusuma';
     const initials = userName
         .split(/\s+/)
@@ -146,9 +111,80 @@ export default function Dashboard() {
         .map((part) => part[0])
         .join('')
         .toUpperCase();
+    const searchableItems = [
+        {
+            label: 'Dashboard',
+            section: 'dashboard',
+            keywords: 'beranda halaman utama',
+        },
+        {
+            label: 'Mood & Energy check-in',
+            section: 'mood-energy',
+            keywords: 'mood energi fokus refleksi kondisi check in',
+        },
+        {
+            label: 'Ringkasan screen time',
+            section: 'digital-detox',
+            keywords: 'digital detox quest layar penggunaan ponsel',
+        },
+        {
+            label: 'Ringkasan aktivitas',
+            section: 'activity-summary',
+            keywords: metrics.map((metric) => metric.title).join(' '),
+        },
+        {
+            label: 'Rekomendasi personal',
+            section: 'ai-assistant',
+            keywords: 'jalan santai langkah olahraga sesi',
+        },
+        {
+            label: 'Daftar tugas',
+            section: 'task-planner',
+            keywords: 'smart task planner pekerjaan agenda',
+        },
+        ...latestTasks.map((task) => ({
+            label: task.title,
+            section: 'task-planner',
+            keywords: `${task.category} ${task.duration}`,
+        })),
+        {
+            label: 'Digital Detox Quest',
+            section: 'task-planner',
+            keywords: 'take a short break focus session tantangan poin',
+        },
+        {
+            label: 'Statistik kebiasaan',
+            section: 'personal-insight',
+            keywords: habits.map((habit) => habit.title).join(' '),
+        },
+        ...habits.map((habit) => ({
+            label: habit.title,
+            section: 'personal-insight',
+            keywords: 'kebiasaan sehat',
+        })),
+        {
+            label: 'SEIMBA Garden',
+            section: 'seimba-garden',
+            keywords: 'taman virtual poin taman rindang suaka hijau',
+        },
+    ];
+    const searchQuery = search.trim().toLocaleLowerCase('id-ID');
+    const searchResults = searchQuery
+        ? searchableItems
+              .filter((item) =>
+                  `${item.label} ${item.keywords}`
+                      .toLocaleLowerCase('id-ID')
+                      .includes(searchQuery),
+              )
+              .slice(0, 6)
+        : [];
 
-    const submitCheckIn = () => {
-        setCheckInStatus(`Check-in demo: ${mood}, energi ${energy}/5.`);
+    const selectSearchResult = (item: (typeof searchableItems)[number]) => {
+        document.getElementById(item.section)?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+        });
+        setSearchStatus(`Menampilkan ${item.label}.`);
     };
 
     const addTask = (event: FormEvent<HTMLFormElement>) => {
@@ -159,31 +195,22 @@ export default function Dashboard() {
             return;
         }
 
-        setTasks((current) => [
-            ...current,
-            { id: Date.now(), title, time: 'Baru', done: false },
-        ]);
+        addDemoTask(title);
         setTaskDraft('');
     };
 
-    const searchSection = (event: FormEvent<HTMLFormElement>) => {
+    const searchDashboard = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        const query = search.trim().toLowerCase();
-        const result = navigation.find((item) =>
-            item.title.toLowerCase().includes(query),
-        );
+        const result = searchResults[0];
 
-        if (!query) {
+        if (!searchQuery) {
             setSearchStatus('');
         } else if (result) {
-            setActiveSection(result.section);
-            document.getElementById(result.section)?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start',
-            });
-            setSearchStatus(`Menampilkan ${result.title}.`);
+            selectSearchResult(result);
         } else {
-            setSearchStatus('Bagian itu belum tersedia di dashboard demo.');
+            setSearchStatus(
+                `Tidak ada hasil untuk “${search.trim()}”. Coba kata kunci lain.`,
+            );
         }
     };
 
@@ -191,72 +218,10 @@ export default function Dashboard() {
         <>
             <Head title="Dashboard" />
             <div className="seimba-dashboard">
-                <aside className="seimba-dashboard__sidebar">
-                    <a
-                        href="#dashboard"
-                        className="seimba-dashboard__brand"
-                        onClick={() => setActiveSection('dashboard')}
-                    >
-                        <span className="seimba-dashboard__brand-icon">
-                            <Leaf aria-hidden="true" />
-                        </span>
-                        <span>
-                            <strong>SEIMBA</strong>
-                            <small>Hari yang lebih seimbang</small>
-                        </span>
-                    </a>
-
-                    <nav
-                        className="seimba-dashboard__nav"
-                        aria-label="Navigasi dashboard"
-                    >
-                        {navigation.map(({ title, section, icon: Icon }) => (
-                            <a
-                                key={section}
-                                href={`#${section}`}
-                                className={
-                                    activeSection === section
-                                        ? 'is-active'
-                                        : undefined
-                                }
-                                aria-current={
-                                    activeSection === section
-                                        ? 'page'
-                                        : undefined
-                                }
-                                onClick={() => setActiveSection(section)}
-                            >
-                                <Icon aria-hidden="true" />
-                                <span>{title}</span>
-                            </a>
-                        ))}
-                    </nav>
-
-                    <div className="seimba-dashboard__sidebar-footer">
-                        <a href="#demo-note">
-                            <CircleHelp aria-hidden="true" />
-                            Bantuan
-                        </a>
-                        {auth.user ? (
-                            <Link
-                                href={logout()}
-                                as="button"
-                                className="seimba-dashboard__logout"
-                            >
-                                <LogOut aria-hidden="true" />
-                                Keluar
-                            </Link>
-                        ) : (
-                            <Link
-                                href="/login"
-                                className="seimba-dashboard__logout"
-                            >
-                                <LogIn aria-hidden="true" />
-                                Masuk
-                            </Link>
-                        )}
-                    </div>
-                </aside>
+                <SeimbaSidebar
+                    activePage="dashboard"
+                    onOpenAssistant={() => setAssistantOpen(true)}
+                />
 
                 <main className="seimba-dashboard__main">
                     <header className="seimba-dashboard__header" id="dashboard">
@@ -272,17 +237,70 @@ export default function Dashboard() {
                             <form
                                 className="seimba-dashboard__search"
                                 role="search"
-                                onSubmit={searchSection}
+                                onSubmit={searchDashboard}
                             >
                                 <Search aria-hidden="true" />
                                 <input
                                     aria-label="Cari kegiatan atau bagian"
-                                    placeholder="Cari kegiatan atau artikel..."
+                                    placeholder="Cari tugas, fitur, atau kebiasaan..."
                                     value={search}
-                                    onChange={(event) =>
-                                        setSearch(event.target.value)
-                                    }
+                                    aria-expanded={searchResults.length > 0}
+                                    aria-controls="dashboard-search-results"
+                                    aria-autocomplete="list"
+                                    onChange={(event) => {
+                                        setSearch(event.target.value);
+                                        setSearchStatus('');
+                                    }}
                                 />
+                                {search && (
+                                    <button
+                                        className="seimba-dashboard__search-clear"
+                                        type="button"
+                                        aria-label="Hapus pencarian"
+                                        onClick={() => {
+                                            setSearch('');
+                                            setSearchStatus('');
+                                        }}
+                                    >
+                                        <X aria-hidden="true" />
+                                    </button>
+                                )}
+                                {searchQuery && (
+                                    <div
+                                        className="seimba-dashboard__search-results"
+                                        id="dashboard-search-results"
+                                        role="listbox"
+                                        aria-label="Hasil pencarian dashboard"
+                                    >
+                                        {searchResults.length > 0 ? (
+                                            searchResults.map((item) => (
+                                                <button
+                                                    type="button"
+                                                    role="option"
+                                                    aria-selected="false"
+                                                    key={`${item.section}-${item.label}`}
+                                                    onClick={() =>
+                                                        selectSearchResult(item)
+                                                    }
+                                                >
+                                                    <Search aria-hidden="true" />
+                                                    <span>{item.label}</span>
+                                                    <small>
+                                                        {item.section ===
+                                                        'task-planner'
+                                                            ? 'Tugas'
+                                                            : 'Dashboard'}
+                                                    </small>
+                                                </button>
+                                            ))
+                                        ) : (
+                                            <p>
+                                                Tidak ada hasil. Coba “tugas”,
+                                                “mood”, atau “screen time”.
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
                             </form>
                             <button
                                 className="seimba-dashboard__notification"
@@ -312,126 +330,160 @@ export default function Dashboard() {
                     </header>
 
                     <div className="seimba-dashboard__content">
-                        <div className="seimba-dashboard__top-grid">
-                            <section
-                                className="seimba-dashboard__recommendation"
-                                id="ai-assistant"
-                            >
-                                <img
-                                    src="/images/seimba_ilustrasi_pengingat_pagi.jpeg"
-                                    alt=""
-                                />
-                                <div>
-                                    <span className="seimba-dashboard__eyebrow">
-                                        REKOMENDASI PERSONAL
-                                    </span>
-                                    <h2>
-                                        Tutup sisa 1.760 langkah dengan jalan
-                                        santai 15 menit sore ini.
-                                    </h2>
-                                    <p>
-                                        Gerak ringan yang sesuai dengan energimu
-                                        hari ini bisa bantu tubuh tetap segar.
-                                    </p>
-                                    <a href="#task-planner">
-                                        <Sparkles aria-hidden="true" />
-                                        Mulai sesi 15 menit
-                                    </a>
-                                </div>
-                            </section>
+                        <section
+                            className="seimba-dashboard__recommendation"
+                            id="ai-assistant"
+                        >
+                            <img
+                                src="/images/seimba_ilustrasi_pengingat_pagi.jpeg"
+                                alt=""
+                            />
+                            <div>
+                                <span className="seimba-dashboard__eyebrow">
+                                    REKOMENDASI PERSONAL
+                                </span>
+                                <h2>
+                                    Tutup sisa 1.760 langkah dengan jalan santai
+                                    15 menit sore ini.
+                                </h2>
+                                <p>
+                                    Berdasarkan energi Anda di level 4/5 dan
+                                    waktu layar 4j 15m hari ini, bergerak ringan
+                                    akan membantu menyegarkan fokus.
+                                </p>
+                                <a href="#task-planner">
+                                    <Sparkles aria-hidden="true" />
+                                    Mulai sesi 15 menit
+                                </a>
+                            </div>
+                        </section>
 
+                        <div className="seimba-dashboard__top-grid">
                             <section
                                 className="seimba-dashboard__mood"
                                 id="mood-energy"
                             >
                                 <div className="seimba-dashboard__card-heading">
                                     <div>
-                                        <h2>Mood & energi check-in</h2>
-                                        <p>Kondisi diri hari ini</p>
+                                        <h2>Mood & Energy</h2>
+                                        <p>Perhatikan kondisi dirimu</p>
                                     </div>
-                                    <span>{mood}</span>
+                                </div>
+                                {todayCheckIn ? (
+                                    <div className="seimba-dashboard__checkin-result">
+                                        <span className="seimba-dashboard__checkin-success">
+                                            <span>
+                                                <Check aria-hidden="true" />
+                                            </span>
+                                            <Sparkles aria-hidden="true" />
+                                        </span>
+                                        <strong>
+                                            Check-in hari ini tercatat
+                                        </strong>
+                                        <div className="seimba-dashboard__checkin-pills">
+                                            <span>
+                                                <Smile aria-hidden="true" />
+                                                Mood: {todayCheckIn.mood}
+                                            </span>
+                                            <span>
+                                                <Zap aria-hidden="true" />
+                                                Energi {todayCheckIn.energy}/5
+                                            </span>
+                                            <span>
+                                                <Crosshair aria-hidden="true" />
+                                                Fokus {todayCheckIn.focus}/5
+                                            </span>
+                                        </div>
+                                        {todayCheckIn.note && (
+                                            <p className="seimba-dashboard__checkin-note">
+                                                “{todayCheckIn.note}”
+                                            </p>
+                                        )}
+                                        <Link
+                                            href="/mood-energy"
+                                            className="seimba-dashboard__checkin is-saved"
+                                        >
+                                            Perbarui Check-in
+                                            <ArrowRight aria-hidden="true" />
+                                        </Link>
+                                    </div>
+                                ) : (
+                                    <div className="seimba-dashboard__checkin-empty">
+                                        <span>
+                                            <Smile aria-hidden="true" />
+                                        </span>
+                                        <strong>
+                                            Belum ada check-in hari ini
+                                        </strong>
+                                        <p>
+                                            Catat mood dan level energimu hari
+                                            ini dalam hitungan detik.
+                                        </p>
+                                        <Link
+                                            href="/mood-energy"
+                                            className="seimba-dashboard__checkin"
+                                        >
+                                            <Sparkles aria-hidden="true" />
+                                            Check-in Sekarang
+                                        </Link>
+                                    </div>
+                                )}
+                            </section>
+                            <section
+                                className="seimba-dashboard__card seimba-dashboard__screen"
+                                id="digital-detox"
+                            >
+                                <div className="seimba-dashboard__card-heading">
+                                    <div>
+                                        <h2>Ringkasan screen time</h2>
+                                        <p>Pemakaian layar hari ini</p>
+                                    </div>
+                                    <span className="seimba-dashboard__screen-change">
+                                        -15% vs kemarin
+                                    </span>
+                                </div>
+                                <div className="seimba-dashboard__screen-total">
+                                    <strong>4j 15m</strong>
+                                    <small>Batas: 6j 00m</small>
                                 </div>
                                 <div
-                                    className="seimba-dashboard__moods"
-                                    role="group"
-                                    aria-label="Pilih suasana hati"
+                                    className="seimba-dashboard__screen-bar"
+                                    aria-label="Pemakaian layar 4 jam 15 menit dari batas 6 jam"
                                 >
-                                    {moodOptions.map(({ name, icon: Icon }) => (
-                                        <button
-                                            type="button"
-                                            key={name}
-                                            aria-pressed={mood === name}
-                                            className={
-                                                mood === name
-                                                    ? 'is-selected'
-                                                    : undefined
-                                            }
-                                            onClick={() => setMood(name)}
-                                        >
-                                            <Icon aria-hidden="true" />
-                                            {name}
-                                        </button>
-                                    ))}
+                                    <i className="productive" />
+                                    <i className="communication" />
+                                    <i className="entertainment" />
                                 </div>
-                                <div className="seimba-dashboard__energy">
-                                    <div>
-                                        <strong>Level energi</strong>
-                                        <span>{energy} / 5</span>
-                                    </div>
-                                    <div
-                                        className="seimba-dashboard__energy-steps"
-                                        role="group"
-                                        aria-label="Pilih level energi"
-                                    >
-                                        {[1, 2, 3, 4, 5].map((level) => (
-                                            <button
-                                                type="button"
-                                                key={level}
-                                                aria-label={`Energi ${level} dari 5`}
-                                                aria-pressed={energy === level}
-                                                className={
-                                                    energy === level
-                                                        ? 'is-selected'
-                                                        : undefined
-                                                }
-                                                onClick={() => setEnergy(level)}
-                                            >
-                                                {level}
-                                            </button>
-                                        ))}
-                                    </div>
+                                <div className="seimba-dashboard__screen-legend">
+                                    <span>
+                                        <i className="productive" />
+                                        Produktif <strong>2j 45m</strong>
+                                    </span>
+                                    <span>
+                                        <i className="communication" />
+                                        Komunikasi <strong>50m</strong>
+                                    </span>
+                                    <span>
+                                        <i className="entertainment" />
+                                        Hiburan <strong>40m</strong>
+                                    </span>
                                 </div>
-                                <button
-                                    className="seimba-dashboard__checkin"
-                                    type="button"
-                                    onClick={submitCheckIn}
-                                >
-                                    Check-in
-                                </button>
-                                {checkInStatus && (
-                                    <p
-                                        className="seimba-dashboard__feedback"
-                                        role="status"
-                                    >
-                                        {checkInStatus}
-                                    </p>
-                                )}
                             </section>
                         </div>
 
                         <section
                             className="seimba-dashboard__summary"
-                            id="seimba-garden"
+                            id="activity-summary"
                         >
                             <div className="seimba-dashboard__section-title">
                                 <div>
-                                    <h2>Ringkasan aktivitas harian</h2>
-                                    <span>DATA CONTOH</span>
+                                    <h2>Ringkasan aktivitas</h2>
+                                    <span>HARI INI</span>
                                 </div>
                                 <small>Diperbarui pukul 16.40 WIB</small>
                             </div>
                             <div className="seimba-dashboard__metric-grid">
-                                {metrics.map(
+                                {dashboardMetrics.map(
                                     ({
                                         title,
                                         value,
@@ -473,17 +525,14 @@ export default function Dashboard() {
                                 <div className="seimba-dashboard__card-heading">
                                     <div>
                                         <h2>Daftar tugas</h2>
-                                        <p>
-                                            Agenda kesehatan & jeda kerja hari
-                                            ini
-                                        </p>
+                                        <p>3 tugas terbaru hari ini</p>
                                     </div>
                                     <span>
                                         {completedTasks}/{tasks.length} selesai
                                     </span>
                                 </div>
                                 <div className="seimba-dashboard__task-list">
-                                    {tasks.map((task) => (
+                                    {latestTasks.map((task) => (
                                         <label
                                             className={`seimba-dashboard__task${task.done ? ' is-done' : ''}`}
                                             key={task.id}
@@ -492,16 +541,7 @@ export default function Dashboard() {
                                                 type="checkbox"
                                                 checked={task.done}
                                                 onChange={() =>
-                                                    setTasks((current) =>
-                                                        current.map((item) =>
-                                                            item.id === task.id
-                                                                ? {
-                                                                      ...item,
-                                                                      done: !item.done,
-                                                                  }
-                                                                : item,
-                                                        ),
-                                                    )
+                                                    toggleTask(task.id)
                                                 }
                                             />
                                             <span className="seimba-dashboard__task-check">
@@ -510,7 +550,7 @@ export default function Dashboard() {
                                             <span className="seimba-dashboard__task-title">
                                                 {task.title}
                                             </span>
-                                            <time>{task.time}</time>
+                                            <time>{task.duration}</time>
                                         </label>
                                     ))}
                                 </div>
@@ -539,30 +579,30 @@ export default function Dashboard() {
                             <section className="seimba-dashboard__card seimba-dashboard__challenges">
                                 <div className="seimba-dashboard__card-heading">
                                     <div>
-                                        <h2>Progress tantangan</h2>
-                                        <p>2 tantangan aktif minggu ini</p>
+                                        <h2>Digital Detox Quest</h2>
+                                        <p>Tantangan aktif di SEIMBA Garden</p>
                                     </div>
                                     <Trophy aria-hidden="true" />
                                 </div>
                                 <article className="seimba-dashboard__challenge">
                                     <div>
-                                        <strong>14 Hari Hidrasi Stabil</strong>
-                                        <span>12 / 14 hari</span>
+                                        <strong>Take a Short Break</strong>
+                                        <span>2 / 3 sesi</span>
                                     </div>
                                     <div className="seimba-dashboard__progress">
                                         <i style={{ width: '86%' }} />
                                     </div>
-                                    <p>86% selesai • 2 hari lagi</p>
+                                    <p>10 menit • +20 poin</p>
                                 </article>
                                 <article className="seimba-dashboard__challenge">
                                     <div>
-                                        <strong>Pekan 8.000 Langkah</strong>
-                                        <span>5 / 7 hari</span>
+                                        <strong>Focus Session</strong>
+                                        <span>1 / 2 sesi</span>
                                     </div>
                                     <div className="seimba-dashboard__progress">
                                         <i style={{ width: '71%' }} />
                                     </div>
-                                    <p>71% selesai • Streak 5 hari</p>
+                                    <p>25 menit • +40 poin</p>
                                 </article>
                             </section>
                         </div>
@@ -615,44 +655,55 @@ export default function Dashboard() {
                             </section>
 
                             <section
-                                className="seimba-dashboard__card seimba-dashboard__screen"
-                                id="digital-detox"
+                                className="seimba-dashboard__card seimba-dashboard__garden"
+                                id="seimba-garden"
                             >
-                                <div className="seimba-dashboard__card-heading">
+                                <div className="seimba-dashboard__garden-banner">
+                                    <SeimbaGardenScene
+                                        compact
+                                        growthPoints={gardenGrowthPoints}
+                                        plantedItems={plantedGardenItems}
+                                    />
+                                    <span>
+                                        TAHAP {gardenProgress.stage} •{' '}
+                                        {gardenProgress.stage === 4
+                                            ? 'SUAKA HIJAU'
+                                            : gardenProgress.stage === 3
+                                              ? 'TAMAN RINDANG'
+                                              : gardenProgress.stage === 2
+                                                ? 'KEBUN MUDA'
+                                                : 'TUNAS'}
+                                    </span>
+                                </div>
+                                <div className="seimba-dashboard__garden-heading">
                                     <div>
-                                        <h2>Ringkasan screen time</h2>
-                                        <p>Pemakaian layar hari ini</p>
+                                        <small>TAMAN VIRTUAL</small>
+                                        <h2>SEIMBA Garden</h2>
                                     </div>
-                                    <span className="seimba-dashboard__screen-change">
-                                        -15% vs kemarin
-                                    </span>
+                                    <span>{gardenPoints} Poin</span>
                                 </div>
-                                <div className="seimba-dashboard__screen-total">
-                                    <strong>4j 15m</strong>
-                                    <small>Batas: 6j 00m</small>
-                                </div>
+                                <p>
+                                    {gardenProgress.stage === 4
+                                        ? 'Suaka Hijau tercapai'
+                                        : `${gardenGrowthPoints} / ${gardenProgress.target} poin menuju tahap selanjutnya`}
+                                </p>
                                 <div
-                                    className="seimba-dashboard__screen-bar"
-                                    aria-label="Pemakaian layar 4 jam 15 menit dari batas 6 jam"
+                                    className="seimba-dashboard__progress"
+                                    aria-label={`${gardenProgress.progress}% perkembangan taman`}
                                 >
-                                    <i className="productive" />
-                                    <i className="communication" />
-                                    <i className="entertainment" />
+                                    <i
+                                        style={{
+                                            width: `${gardenProgress.progress}%`,
+                                        }}
+                                    />
                                 </div>
-                                <div className="seimba-dashboard__screen-legend">
-                                    <span>
-                                        <i className="productive" />
-                                        Produktif <strong>2j 45m</strong>
-                                    </span>
-                                    <span>
-                                        <i className="communication" />
-                                        Komunikasi <strong>50m</strong>
-                                    </span>
-                                    <span>
-                                        <i className="entertainment" />
-                                        Hiburan <strong>40m</strong>
-                                    </span>
-                                </div>
+                                <small className="seimba-dashboard__garden-progress">
+                                    {gardenProgress.progress}%
+                                </small>
+                                <Link href="/seimba-garden">
+                                    Kunjungi SEIMBA Garden
+                                    <ArrowRight aria-hidden="true" />
+                                </Link>
                             </section>
                         </div>
 
@@ -673,6 +724,10 @@ export default function Dashboard() {
                     </div>
                 </main>
             </div>
+            <SeimbaAiAssistant
+                open={assistantOpen}
+                onOpenChange={setAssistantOpen}
+            />
         </>
     );
 }
