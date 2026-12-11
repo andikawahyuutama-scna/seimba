@@ -154,7 +154,11 @@ export default function ProfileEditDialog({
                 <form className="profile-edit-form" onSubmit={handleSubmit}>
                     <div className="profile-photo-row">
                         <span className="profile-photo-row__avatar">
-                            {photoUrl ? <img src={photoUrl} alt="" /> : initials}
+                            {photoUrl ? (
+                                <img src={photoUrl} alt="" />
+                            ) : (
+                                initials
+                            )}
                             <Camera aria-hidden="true" />
                         </span>
                         <div className="profile-photo-row__copy">

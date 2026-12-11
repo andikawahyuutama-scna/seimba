@@ -1,5 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Check, Crosshair, Smile, Sparkles, Zap } from 'lucide-react';
+import {
+    ArrowRight,
+    Check,
+    Crosshair,
+    Smile,
+    Sparkles,
+    Zap,
+} from 'lucide-react';
 
 type CheckInData = {
     mood: string;

@@ -29,8 +29,8 @@ export default function DetoxSavedDialog({
                 </span>
                 <DialogTitle>Target Harian Tersimpan!</DialogTitle>
                 <DialogDescription>
-                    Target keseimbangan harianmu untuk Aktivitas & Batas
-                    Layar sudah diperbarui di dashboard.
+                    Target keseimbangan harianmu untuk Aktivitas & Batas Layar
+                    sudah diperbarui di dashboard.
                 </DialogDescription>
                 <div className="digital-detox__saved-targets">
                     <span>

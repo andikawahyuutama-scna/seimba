@@ -7,7 +7,10 @@ type Props = {
     onDismiss: () => void;
 };
 
-export default function DashboardTaskNotice({ pendingTasks, onDismiss }: Props) {
+export default function DashboardTaskNotice({
+    pendingTasks,
+    onDismiss,
+}: Props) {
     if (pendingTasks.length === 0) return null;
 
     const preview = pendingTasks
@@ -29,7 +32,8 @@ export default function DashboardTaskNotice({ pendingTasks, onDismiss }: Props) 
                 <strong>{pendingTasks.length} Tugas Terbaru</strong>
                 <p>
                     {summary}
-                    {remainingCount > 0 && `, dan ${remainingCount} tugas lainnya`}
+                    {remainingCount > 0 &&
+                        `, dan ${remainingCount} tugas lainnya`}
                     {' menunggu Anda hari ini.'}
                 </p>
             </div>

@@ -43,7 +43,9 @@ export default function DetoxChallengeDetail({
                 <b>+{challenge.rewardPoints} Poin</b>
             </div>
 
-            <p className="digital-detox__description">{challenge.description}</p>
+            <p className="digital-detox__description">
+                {challenge.description}
+            </p>
 
             <div className="digital-detox__detail-progress">
                 <div>
@@ -100,9 +102,7 @@ export default function DetoxChallengeDetail({
                     onClick={onCompleteSession}
                 >
                     <CircleCheck aria-hidden="true" />
-                    {isCompleted
-                        ? 'Tantangan Selesai'
-                        : 'Selesaikan Tantangan'}
+                    {isCompleted ? 'Tantangan Selesai' : 'Selesaikan Tantangan'}
                 </button>
 
                 <button

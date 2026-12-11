@@ -170,7 +170,9 @@ export default function MoodEnergyHistory() {
                                         />
                                         <MoodHistoryDistributionCard
                                             distribution={moodDistribution}
-                                            totalReflections={reflections.length}
+                                            totalReflections={
+                                                reflections.length
+                                            }
                                         />
                                     </>
                                 ) : (

@@ -68,7 +68,8 @@ export default function MoodHistoryEntryList({
                 })
             ) : (
                 <p className="mood-history__empty">
-                    Belum ada catatan yang cocok dengan pencarian atau filter ini.
+                    Belum ada catatan yang cocok dengan pencarian atau filter
+                    ini.
                 </p>
             )}
         </section>

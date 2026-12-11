@@ -4,7 +4,6 @@ import {
     CircleHelp,
     LayoutDashboard,
     Leaf,
-    LogIn,
     LogOut,
     ListTodo,
     Smartphone,

@@ -69,7 +69,10 @@ export default function DashboardTasksCard({
                     </label>
                 ))}
             </div>
-            <form className="seimba-dashboard__add-task" onSubmit={handleSubmit}>
+            <form
+                className="seimba-dashboard__add-task"
+                onSubmit={handleSubmit}
+            >
                 <input
                     aria-label="Tugas baru"
                     placeholder="Tambah tugas baru..."

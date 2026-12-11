@@ -1,7 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 
-export default function WelcomeCtaSection({ startHref }: { startHref: string }) {
+export default function WelcomeCtaSection({
+    startHref,
+}: {
+    startHref: string;
+}) {
     return (
         <section className="cta-section">
             <div>

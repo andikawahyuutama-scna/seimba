@@ -11,10 +11,7 @@ export default function InsightHabitsCard() {
             </header>
             <div className="personal-insight__habit-list">
                 {habitProgress.map((habit) => (
-                    <div
-                        className="personal-insight__habit"
-                        key={habit.title}
-                    >
+                    <div className="personal-insight__habit" key={habit.title}>
                         <div>
                             <strong>{habit.title}</strong>
                             <span>

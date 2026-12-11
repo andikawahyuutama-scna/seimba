@@ -76,7 +76,9 @@ export default function PlannerSidebarPanel({
                             maxLength={120}
                             placeholder="Contoh: Review materi biokimia"
                             value={newTitle}
-                            onChange={(event) => onTitleChange(event.target.value)}
+                            onChange={(event) =>
+                                onTitleChange(event.target.value)
+                            }
                         />
                     </label>
                     <div className="smart-task-planner__form-row">

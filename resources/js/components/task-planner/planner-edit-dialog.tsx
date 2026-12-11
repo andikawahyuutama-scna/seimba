@@ -1,10 +1,6 @@
 import { Check, ListTodo } from 'lucide-react';
 import type { FormEvent } from 'react';
-import {
-    Dialog,
-    DialogContent,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
     categories,
     isPlannerCategory,

@@ -20,7 +20,9 @@ export default function PlannerTaskList({
             <header className="smart-task-planner__panel-heading">
                 <div>
                     <h2>Daftar tugas aktif</h2>
-                    <p>Centang untuk menandai selesai, atau ubah detail tugas</p>
+                    <p>
+                        Centang untuk menandai selesai, atau ubah detail tugas
+                    </p>
                 </div>
                 <span>{tasks.length} tugas</span>
             </header>

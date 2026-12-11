@@ -29,9 +29,7 @@ export default function WelcomeFeaturesSection() {
                             <div className={`feature-icon ${tone}`}>
                                 <Icon size={17} />
                             </div>
-                            <span className="feature-number">
-                                0{index + 1}
-                            </span>
+                            <span className="feature-number">0{index + 1}</span>
                             <h3>{title}</h3>
                             <p>{description}</p>
                         </article>

@@ -41,7 +41,9 @@ export default function MoodEnergyCheckinForm({
                     {moodOptions.map(({ name, icon: Icon }) => (
                         <button
                             type="button"
-                            className={mood === name ? 'is-selected' : undefined}
+                            className={
+                                mood === name ? 'is-selected' : undefined
+                            }
                             aria-pressed={mood === name}
                             key={name}
                             onClick={() => onMoodChange(name)}

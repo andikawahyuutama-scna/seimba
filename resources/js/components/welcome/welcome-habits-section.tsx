@@ -7,12 +7,11 @@ export default function WelcomeHabitsSection() {
             <div className="habits-intro" data-reveal="left">
                 <span className="eyebrow eyebrow-green">TENTANG SEIMBA</span>
                 <h2>
-                    Kebiasaan kecil yang konsisten mengalahkan resolusi
-                    ekstrem.
+                    Kebiasaan kecil yang konsisten mengalahkan resolusi ekstrem.
                 </h2>
                 <p>
-                    Platform digital yang membantu masyarakat menciptakan kehidupan
-                    yang lebih seimbang dengan memanfaatkan teknologi,
+                    Platform digital yang membantu masyarakat menciptakan
+                    kehidupan yang lebih seimbang dengan memanfaatkan teknologi,
                     kecerdasan buatan, dan personalisasi.
                 </p>
             </div>

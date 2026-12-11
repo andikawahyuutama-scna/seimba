@@ -1,11 +1,4 @@
-import {
-    Flower2,
-    Lamp,
-    Leaf,
-    Sprout,
-    Trees,
-    Waves,
-} from 'lucide-react';
+import { Flower2, Lamp, Leaf, Sprout, Trees, Waves } from 'lucide-react';
 import type { GardenItemId } from '@/components/seimba-demo-context';
 
 export type GardenCatalogItem = {

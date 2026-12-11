@@ -13,10 +13,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    reminderItems,
-    type ReminderPreferences,
-} from './profile-constants';
+import { reminderItems, type ReminderPreferences } from './profile-constants';
 
 type Props = {
     successType: 'profile' | 'reminders' | null;
