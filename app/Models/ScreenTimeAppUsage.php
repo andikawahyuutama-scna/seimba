@@ -21,6 +21,9 @@ class ScreenTimeAppUsage extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<ScreenTimeEntry, $this>
+     */
     public function screenTimeEntry(): BelongsTo
     {
         return $this->belongsTo(ScreenTimeEntry::class);

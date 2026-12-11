@@ -24,11 +24,17 @@ class RecommendationLog extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Recommendation, $this>
+     */
     public function recommendation(): BelongsTo
     {
         return $this->belongsTo(Recommendation::class);

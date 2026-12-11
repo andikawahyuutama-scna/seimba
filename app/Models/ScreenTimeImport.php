@@ -28,11 +28,17 @@ class ScreenTimeImport extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<ScreenTimeEntry, $this>
+     */
     public function entries(): HasMany
     {
         return $this->hasMany(ScreenTimeEntry::class);

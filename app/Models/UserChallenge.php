@@ -25,11 +25,17 @@ class UserChallenge extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Challenge, $this>
+     */
     public function challenge(): BelongsTo
     {
         return $this->belongsTo(Challenge::class);

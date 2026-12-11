@@ -31,6 +31,9 @@ class Challenge extends Model
         ];
     }
 
+    /**
+     * @return HasMany<UserChallenge, $this>
+     */
     public function userChallenges(): HasMany
     {
         return $this->hasMany(UserChallenge::class);

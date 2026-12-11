@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -45,42 +46,66 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         ];
     }
 
+    /**
+     * @return HasOne<UserPreference, $this>
+     */
     public function preferences(): HasOne
     {
         return $this->hasOne(UserPreference::class);
     }
 
+    /**
+     * @return HasMany<DailyCheckIn, $this>
+     */
     public function dailyCheckIns(): HasMany
     {
         return $this->hasMany(DailyCheckIn::class);
     }
 
+    /**
+     * @return HasMany<Task, $this>
+     */
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
     }
 
+    /**
+     * @return HasMany<Activity, $this>
+     */
     public function activities(): HasMany
     {
         return $this->hasMany(Activity::class);
     }
 
+    /**
+     * @return HasMany<Recommendation, $this>
+     */
     public function recommendations(): HasMany
     {
         return $this->hasMany(Recommendation::class);
     }
 
+    /**
+     * @return HasMany<RecommendationLog, $this>
+     */
     public function recommendationLogs(): HasMany
     {
         return $this->hasMany(RecommendationLog::class);
     }
 
+    /**
+     * @return HasMany<UserChallenge, $this>
+     */
     public function userChallenges(): HasMany
     {
         return $this->hasMany(UserChallenge::class);
     }
 
-    public function challenges()
+    /**
+     * @return BelongsToMany<Challenge, $this>
+     */
+    public function challenges(): BelongsToMany
     {
         return $this->belongsToMany(Challenge::class, 'user_challenges')
             ->withPivot([
@@ -93,31 +118,49 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ->withTimestamps();
     }
 
+    /**
+     * @return HasOne<UserGarden, $this>
+     */
     public function userGarden(): HasOne
     {
         return $this->hasOne(UserGarden::class);
     }
 
+    /**
+     * @return HasMany<PointsTransaction, $this>
+     */
     public function pointsTransactions(): HasMany
     {
         return $this->hasMany(PointsTransaction::class);
     }
 
+    /**
+     * @return HasMany<ScreenTimeImport, $this>
+     */
     public function screenTimeImports(): HasMany
     {
         return $this->hasMany(ScreenTimeImport::class);
     }
 
+    /**
+     * @return HasMany<ScreenTimeEntry, $this>
+     */
     public function screenTimeEntries(): HasMany
     {
         return $this->hasMany(ScreenTimeEntry::class);
     }
 
+    /**
+     * @return HasMany<AiConversation, $this>
+     */
     public function aiConversations(): HasMany
     {
         return $this->hasMany(AiConversation::class);
     }
 
+    /**
+     * @return HasMany<UserDataConsent, $this>
+     */
     public function userDataConsents(): HasMany
     {
         return $this->hasMany(UserDataConsent::class);
