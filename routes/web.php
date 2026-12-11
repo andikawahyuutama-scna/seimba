@@ -27,6 +27,9 @@ Route::inertia('dashboard', 'dashboard')->name('dashboard');
 Route::inertia('mood-energy', 'mood-energy')->name('mood-energy');
 Route::inertia('mood-energy/history', 'mood-energy-history')->name('mood-energy.history');
 Route::inertia('task-planner', 'task-planner')->name('task-planner');
+Route::inertia('digital-detox', 'digital-detox')->name('digital-detox');
 Route::inertia('seimba-garden', 'seimba-garden')->name('seimba-garden');
+Route::inertia('personal-insight', 'personal-insight')->name('personal-insight');
+Route::inertia('profile', 'profile')->name('profile.demo');
 
 require __DIR__.'/settings.php';

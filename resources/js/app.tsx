@@ -18,7 +18,10 @@ void createInertiaApp({
             case name === 'mood-energy':
             case name === 'mood-energy-history':
             case name === 'task-planner':
+            case name === 'digital-detox':
             case name === 'seimba-garden':
+            case name === 'personal-insight':
+            case name === 'profile':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

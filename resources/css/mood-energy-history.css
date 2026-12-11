@@ -69,8 +69,7 @@
     line-height: 1;
 }
 
-.mood-history__header .seimba-dashboard__notification,
-.mood-history__header .seimba-dashboard__avatar {
+.mood-history__header .seimba-dashboard__notification {
     width: 27px;
     height: 27px;
     flex-basis: 27px;

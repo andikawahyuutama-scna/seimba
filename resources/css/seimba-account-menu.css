@@ -1,0 +1,126 @@
+.seimba-account-menu__trigger {
+    cursor: pointer;
+}
+
+.seimba-dashboard .seimba-account-menu__trigger.seimba-dashboard__avatar {
+    display: grid;
+    width: 33px;
+    height: 33px;
+    flex: 0 0 33px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #43552f;
+    border-radius: 50%;
+    background: #43552f;
+    color: #fff;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+}
+
+.seimba-account-menu {
+    z-index: 60;
+    width: 240px;
+    padding: 10px;
+    border: 1px solid #e1e6d6;
+    border-radius: 17px;
+    background: #fbfaf6;
+    color: #303b29;
+    box-shadow: 0 14px 36px rgb(34 44 26 / 16%);
+}
+
+.seimba-account-menu__identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 2px 8px;
+}
+
+.seimba-account-menu__initials {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border-radius: 50%;
+    background: #43552f;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.seimba-account-menu__user {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+}
+
+.seimba-account-menu__user strong,
+.seimba-account-menu__user small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.seimba-account-menu__user strong {
+    font-size: 11px;
+}
+
+.seimba-account-menu__user small {
+    color: #72796b;
+    font-size: 9px;
+}
+
+.seimba-account-menu [data-slot='dropdown-menu-separator'] {
+    margin: 8px 0;
+    background: #e6e9dc;
+}
+
+.seimba-account-menu [data-slot='dropdown-menu-item'] {
+    min-height: 34px;
+    padding: 0;
+    border-radius: 999px;
+}
+
+.seimba-account-menu__profile-link,
+.seimba-account-menu__logout {
+    display: flex;
+    width: 100%;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.seimba-account-menu__profile-link {
+    background: #43552f;
+    color: #fff;
+}
+
+.seimba-account-menu__profile-link:hover {
+    background: #344524;
+    color: #fff;
+}
+
+.seimba-account-menu__logout {
+    border-color: #efb4ae;
+    color: #b94a43;
+}
+
+.seimba-account-menu__logout:hover {
+    background: #fff1ef;
+    color: #a63d37;
+}
+
+.seimba-account-menu__profile-link svg,
+.seimba-account-menu__logout svg {
+    width: 13px;
+    height: 13px;
+}

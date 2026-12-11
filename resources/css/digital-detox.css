@@ -1,0 +1,837 @@
+.digital-detox-page {
+    --detox-ink: #303b29;
+    --detox-muted: #72796b;
+    --detox-green: #43552f;
+    --detox-border: #e8e8dc;
+    background: #fbfaf6;
+}
+
+.digital-detox__header {
+    min-height: 100px;
+}
+
+.digital-detox__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.digital-detox__header-actions button,
+.digital-detox__header-actions > span {
+    display: grid;
+    width: 31px;
+    height: 31px;
+    place-items: center;
+    border: 1px solid #e6e5d9;
+    border-radius: 50%;
+    background: #fff;
+    color: #48563b;
+    font: inherit;
+    font-size: 9px;
+}
+
+.digital-detox__header-actions button {
+    cursor: pointer;
+}
+
+.digital-detox__header-actions svg {
+    width: 14px;
+    height: 14px;
+}
+
+.digital-detox__header-actions > span {
+    border-color: #43552f;
+    background: #43552f;
+    color: #fff;
+    font-weight: 700;
+}
+
+.digital-detox__content {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 3vw, 40px) 24px;
+}
+
+.digital-detox__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.digital-detox__stat-card {
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--detox-border);
+    border-radius: 18px;
+    padding: 12px 15px;
+    background: #fff;
+}
+
+.digital-detox__stat-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.digital-detox__stat-icon.is-green {
+    background: #eaf2dd;
+    color: #4a6037;
+}
+
+.digital-detox__stat-icon.is-sand {
+    background: #f0ead4;
+    color: #596342;
+}
+
+.digital-detox__stat-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.digital-detox__stat-card > div {
+    min-width: 0;
+    flex: 1;
+}
+
+.digital-detox__stat-card small {
+    display: block;
+    color: #747b6c;
+    font-size: 9px;
+}
+
+.digital-detox__stat-card p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    margin: 2px 0 0;
+}
+
+.digital-detox__stat-card p strong {
+    color: #3e4c32;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    line-height: 1.1;
+}
+
+.digital-detox__stat-card p span {
+    color: #6d775d;
+    font-size: 8px;
+}
+
+.digital-detox__stat-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.digital-detox__stat-label b {
+    color: #515c42;
+    font-size: 10px;
+}
+
+.digital-detox__progress {
+    height: 7px;
+    overflow: hidden;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: #eee9d6;
+}
+
+.digital-detox__progress i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--detox-green);
+    transition: width 220ms ease;
+}
+
+.digital-detox__main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.28fr) minmax(280px, 0.9fr);
+    align-items: start;
+    gap: 16px;
+    margin-top: 17px;
+}
+
+.digital-detox__challenge-panel,
+.digital-detox__detail-panel,
+.digital-detox__history-panel {
+    border: 1px solid var(--detox-border);
+    border-radius: 19px;
+    background: #fff;
+}
+
+.digital-detox__challenge-panel {
+    min-width: 0;
+    padding: 17px;
+}
+
+.digital-detox__panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.digital-detox__panel-heading h2,
+.digital-detox__history-panel h2 {
+    margin: 0;
+    color: var(--detox-ink);
+    font-size: 13px;
+}
+
+.digital-detox__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.digital-detox__filters button {
+    min-height: 24px;
+    border: 1px solid #e4e6d9;
+    border-radius: 999px;
+    padding: 0 9px;
+    background: #fff;
+    color: #69705e;
+    cursor: pointer;
+    font: inherit;
+    font-size: 8px;
+}
+
+.digital-detox__filters button.is-active {
+    border-color: #43552f;
+    background: #43552f;
+    color: #fff;
+}
+
+.digital-detox__challenge-list {
+    display: grid;
+    gap: 9px;
+}
+
+.digital-detox__challenge {
+    display: grid;
+    min-height: 72px;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #e6e8da;
+    border-radius: 17px;
+    padding: 10px 11px;
+    background: #fbfaf6;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+    transition:
+        border-color 160ms ease,
+        background-color 160ms ease;
+}
+
+.digital-detox__challenge:hover {
+    border-color: #aab893;
+}
+
+.digital-detox__challenge.is-selected {
+    border-color: #718258;
+    background: #f5f8ee;
+}
+
+.digital-detox__challenge.is-complete {
+    background: #fbfaf5;
+}
+
+.digital-detox__challenge-icon {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 50%;
+    background: #eaf2dd;
+    color: #4b6038;
+}
+
+.digital-detox__challenge.is-complete .digital-detox__challenge-icon {
+    background: #43552f;
+    color: #fff;
+}
+
+.digital-detox__challenge-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.digital-detox__challenge-body {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+}
+
+.digital-detox__challenge-title {
+    overflow: hidden;
+    color: #3d4933;
+    font-size: 10px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.digital-detox__challenge-meta {
+    color: #747b6c;
+    font-size: 8px;
+}
+
+.digital-detox__challenge-progress {
+    height: 5px;
+    overflow: hidden;
+    margin-top: 3px;
+    border-radius: 999px;
+    background: #eee9d6;
+}
+
+.digital-detox__challenge-progress i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #43552f;
+}
+
+.digital-detox__challenge-status {
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+}
+
+.digital-detox__challenge-status b {
+    border-radius: 999px;
+    padding: 5px 8px;
+    background: #f0ead4;
+    color: #596342;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.digital-detox__challenge-status b.is-complete {
+    background: #43552f;
+    color: #fff;
+}
+
+.digital-detox__challenge-status small {
+    color: #636b5b;
+    font-size: 8px;
+}
+
+.digital-detox__empty {
+    margin: 10px 0;
+    color: var(--detox-muted);
+    font-size: 10px;
+    text-align: center;
+}
+
+.digital-detox__side-column {
+    display: grid;
+    gap: 15px;
+}
+
+.digital-detox__detail-panel {
+    padding: 17px;
+}
+
+.digital-detox__detail-title {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+}
+
+.digital-detox__detail-title > span {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 50%;
+    background: #eaf2dd;
+    color: #4b6038;
+}
+
+.digital-detox__detail-title > span svg {
+    width: 16px;
+    height: 16px;
+}
+
+.digital-detox__detail-title small {
+    color: #77806b;
+    font-family: monospace;
+    font-size: 7px;
+    letter-spacing: 0.04em;
+}
+
+.digital-detox__detail-title h2 {
+    margin: 3px 0 0;
+    color: #3c4932;
+    font-size: 12px;
+}
+
+.digital-detox__detail-title > b {
+    border-radius: 999px;
+    padding: 5px 8px;
+    background: #eaf2dd;
+    color: #536540;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.digital-detox__description {
+    min-height: 49px;
+    margin: 15px 0;
+    color: #666e5c;
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.digital-detox__detail-progress {
+    border: 1px solid #e9e8dc;
+    border-radius: 15px;
+    padding: 10px;
+    background: #fbfaf6;
+}
+
+.digital-detox__detail-progress > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: #68705d;
+    font-size: 8px;
+}
+
+.digital-detox__detail-progress strong {
+    color: #4b5541;
+}
+
+.digital-detox__detail-progress .digital-detox__progress {
+    height: 6px;
+    margin-top: 7px;
+}
+
+.digital-detox__target-form {
+    margin-top: 15px;
+    border-top: 1px solid #edeee7;
+    padding-top: 13px;
+}
+
+.digital-detox__target-form h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 9px;
+    color: #4d5941;
+    font-size: 9px;
+}
+
+.digital-detox__target-form h3 svg {
+    width: 12px;
+    height: 12px;
+}
+
+.digital-detox__target-form > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.digital-detox__target-form label {
+    display: grid;
+    gap: 4px;
+    color: #6d745f;
+    font-size: 8px;
+}
+
+.digital-detox__target-form input {
+    width: 100%;
+    height: 31px;
+    border: 1px solid #e0e4d4;
+    border-radius: 999px;
+    padding: 0 10px;
+    background: #fbfaf6;
+    color: #46523a;
+    font: inherit;
+    font-size: 9px;
+}
+
+.digital-detox__target-form input:focus-visible {
+    border-color: #718258;
+    outline: 2px solid rgb(113 130 88 / 20%);
+}
+
+.digital-detox__complete-button,
+.digital-detox__save-button {
+    display: flex;
+    width: 100%;
+    min-height: 31px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 9px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.digital-detox__complete-button {
+    margin-top: 11px;
+    background: #43552f;
+    color: #fff;
+}
+
+.digital-detox__complete-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.digital-detox__complete-button svg {
+    width: 13px;
+    height: 13px;
+}
+
+.digital-detox__save-button {
+    margin-top: 6px;
+    border: 1px solid #d5dac2;
+    background: #f0ead4;
+    color: #4c583e;
+}
+
+.digital-detox__notice {
+    min-height: 14px;
+    margin: 7px 0 0;
+    color: #536540;
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.digital-detox__history-panel {
+    padding: 16px;
+    background: #f0ead4;
+}
+
+.digital-detox__history-panel > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.digital-detox__history-panel h2 {
+    font-size: 12px;
+}
+
+.digital-detox__history-panel > header > span {
+    color: #727966;
+    font-size: 8px;
+}
+
+.digital-detox__history-panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.digital-detox__history-panel li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid rgb(112 115 85 / 13%);
+    padding: 10px 0;
+}
+
+.digital-detox__history-panel li:first-child {
+    border-top: 0;
+}
+
+.digital-detox__history-panel li p {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    color: #69705e;
+    font-size: 8px;
+}
+
+.digital-detox__history-panel li strong {
+    color: #4a563c;
+    font-size: 9px;
+}
+
+.digital-detox__history-panel li b {
+    border-radius: 999px;
+    padding: 5px 7px;
+    background: #e5edd9;
+    color: #536540;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.digital-detox__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 15px;
+    border-top: 1px solid #e8e8dc;
+    padding-top: 11px;
+    color: #73796a;
+    font-size: 8px;
+}
+
+.digital-detox__footer span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.digital-detox__footer svg {
+    width: 12px;
+    height: 12px;
+}
+
+.digital-detox__saved-dialog {
+    display: grid;
+    width: min(420px, calc(100vw - 32px));
+    max-width: 420px;
+    justify-items: center;
+    gap: 11px;
+    border: 1px solid #d7e3ca;
+    border-radius: 20px;
+    padding: 28px 25px 22px;
+    background:
+        radial-gradient(ellipse at 0 0, #e3efd7 0 55px, transparent 56px),
+        radial-gradient(ellipse at 100% 100%, #e3efd7 0 55px, transparent 56px),
+        #fff;
+    color: #34402d;
+    text-align: center;
+}
+
+.digital-detox__saved-dialog > button:last-child {
+    display: none;
+}
+
+.digital-detox__saved-icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    margin-bottom: 3px;
+    border: 8px solid #eff5e7;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 3px 8px rgb(52 64 45 / 12%);
+    color: #43552f;
+}
+
+.digital-detox__saved-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.digital-detox__saved-dialog > [data-slot='dialog-title'] {
+    margin: 0;
+    color: #34402d;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.digital-detox__saved-dialog > [data-slot='dialog-description'] {
+    max-width: 320px;
+    margin: 0;
+    color: #5d684f;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.digital-detox__saved-targets {
+    display: flex;
+    width: 100%;
+    min-height: 39px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 1px solid #dce5ce;
+    border-radius: 999px;
+    padding: 5px 10px;
+    background: #fbfaf6;
+    color: #455538;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.digital-detox__saved-targets span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.digital-detox__saved-targets svg {
+    width: 13px;
+    height: 13px;
+}
+
+.digital-detox__saved-targets i {
+    width: 1px;
+    height: 18px;
+    background: #d7ddcb;
+}
+
+.digital-detox__saved-close {
+    display: flex;
+    width: 100%;
+    min-height: 37px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: #43552f;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    transition: background-color 160ms ease;
+}
+
+.digital-detox__saved-close:hover {
+    background: #5a7040;
+}
+
+.digital-detox__saved-close svg {
+    width: 12px;
+    height: 12px;
+}
+
+@media (max-width: 420px) {
+    .digital-detox__saved-dialog {
+        gap: 10px;
+        padding: 25px 17px 19px;
+    }
+
+    .digital-detox__saved-dialog > [data-slot='dialog-title'] {
+        font-size: 19px;
+    }
+
+    .digital-detox__saved-targets {
+        gap: 8px;
+        padding-inline: 8px;
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 1040px) {
+    .digital-detox__main-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr);
+    }
+
+    .digital-detox__challenge-panel,
+    .digital-detox__detail-panel {
+        padding: 13px;
+    }
+}
+
+@media (max-width: 800px) {
+    .digital-detox__stats {
+        grid-template-columns: 1fr;
+    }
+
+    .digital-detox__stat-card {
+        min-height: 66px;
+    }
+
+    .digital-detox__main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .digital-detox__side-column {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .digital-detox__content {
+        padding-inline: 13px;
+    }
+
+    .digital-detox__header {
+        align-items: flex-start;
+        gap: 8px;
+        padding-inline: 14px;
+    }
+
+    .digital-detox__header h1 {
+        max-width: 260px;
+        font-size: 22px;
+    }
+
+    .digital-detox__header p {
+        max-width: 270px;
+        line-height: 1.45;
+    }
+
+    .digital-detox__header-actions {
+        gap: 6px;
+    }
+
+    .digital-detox__header-actions button,
+    .digital-detox__header-actions > span {
+        width: 28px;
+        height: 28px;
+    }
+
+    .digital-detox__challenge-panel {
+        padding: 12px;
+    }
+
+    .digital-detox__panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .digital-detox__filters {
+        width: 100%;
+    }
+
+    .digital-detox__filters button {
+        flex: 1;
+    }
+
+    .digital-detox__challenge {
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        gap: 6px;
+        padding: 9px 8px;
+    }
+
+    .digital-detox__challenge-status b {
+        padding-inline: 6px;
+        font-size: 7px;
+    }
+
+    .digital-detox__footer {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .digital-detox-page *,
+    .digital-detox-page *::before,
+    .digital-detox-page *::after {
+        transition-duration: 0.01ms !important;
+    }
+}

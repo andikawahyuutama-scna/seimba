@@ -11,6 +11,7 @@ type Message = {
 type Props = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    showLauncher?: boolean;
 };
 
 const initialMessages: Message[] = [
@@ -51,7 +52,11 @@ function getAssistantReply(message: string) {
     return 'Aku siap membantu mengatur target harian, waktu layar, dan kebiasaan sehatmu. Ceritakan apa yang ingin kamu capai.';
 }
 
-export default function SeimbaAiAssistant({ open, onOpenChange }: Props) {
+export default function SeimbaAiAssistant({
+    open,
+    onOpenChange,
+    showLauncher = true,
+}: Props) {
     const [messages, setMessages] = useState(initialMessages);
     const [draft, setDraft] = useState('');
     const [showQuickReplies, setShowQuickReplies] = useState(true);
@@ -90,20 +95,22 @@ export default function SeimbaAiAssistant({ open, onOpenChange }: Props) {
 
     return (
         <>
-            <div className="seimba-ai-launcher">
-                <div className="seimba-ai-launcher__prompt">
-                    Butuh bantuan atur target hari ini?
-                    <Sparkles aria-hidden="true" />
+            {showLauncher && (
+                <div className="seimba-ai-launcher">
+                    <div className="seimba-ai-launcher__prompt">
+                        Butuh bantuan atur target hari ini?
+                        <Sparkles aria-hidden="true" />
+                    </div>
+                    <button
+                        className="seimba-ai-launcher__button"
+                        type="button"
+                        onClick={() => onOpenChange(true)}
+                    >
+                        <Sparkles aria-hidden="true" />
+                        Tanya SEIMBA AI
+                    </button>
                 </div>
-                <button
-                    className="seimba-ai-launcher__button"
-                    type="button"
-                    onClick={() => onOpenChange(true)}
-                >
-                    <Sparkles aria-hidden="true" />
-                    Tanya SEIMBA AI
-                </button>
-            </div>
+            )}
 
             {open && (
                 <div

@@ -1,0 +1,631 @@
+.personal-insight-page {
+    --insight-ink: #303b29;
+    --insight-muted: #72796b;
+    --insight-green: #43552f;
+    --insight-border: #e8e8dc;
+    background: #fbfaf6;
+}
+
+.personal-insight__header {
+    min-height: 100px;
+}
+
+.personal-insight__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.personal-insight__header-actions button,
+.personal-insight__header-actions > span {
+    display: grid;
+    width: 31px;
+    height: 31px;
+    place-items: center;
+    border: 1px solid #e6e5d9;
+    border-radius: 50%;
+    background: #fff;
+    color: #48563b;
+    font: inherit;
+    font-size: 9px;
+}
+
+.personal-insight__header-actions button {
+    cursor: pointer;
+}
+
+.personal-insight__header-actions svg {
+    width: 14px;
+    height: 14px;
+}
+
+.personal-insight__header-actions > span {
+    border-color: #43552f;
+    background: #43552f;
+    color: #fff;
+    font-weight: 700;
+}
+
+.personal-insight__content {
+    display: grid;
+    max-width: 1500px;
+    gap: 15px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 3vw, 40px) 25px;
+}
+
+.personal-insight__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.personal-insight__stat-card,
+.personal-insight__card {
+    border: 1px solid var(--insight-border);
+    border-radius: 18px;
+    background: #fff;
+}
+
+.personal-insight__stat-card {
+    min-width: 0;
+    min-height: 70px;
+    padding: 11px 13px;
+}
+
+.personal-insight__stat-card > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+}
+
+.personal-insight__stat-card small {
+    overflow: hidden;
+    color: #667052;
+    font-size: 8px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.personal-insight__stat-card > div svg {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+    color: #566a42;
+}
+
+.personal-insight__stat-card > p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    margin: 4px 0 0;
+}
+
+.personal-insight__stat-card > p strong {
+    color: #3c4932;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.personal-insight__stat-card > p span {
+    color: #717966;
+    font-size: 8px;
+}
+
+.personal-insight__stat-card > p span.is-positive {
+    color: #52663e;
+}
+
+.personal-insight__stat-card > i {
+    display: block;
+    height: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+    border-radius: 999px;
+    background: #eee9d6;
+}
+
+.personal-insight__stat-card > i b {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #718258;
+}
+
+.personal-insight__charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.personal-insight__card {
+    min-width: 0;
+    padding: 15px;
+}
+
+.personal-insight__chart-card {
+    min-height: 198px;
+}
+
+.personal-insight__card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.personal-insight__card-heading h2 {
+    margin: 0;
+    color: #35422e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.personal-insight__card-heading p {
+    margin: 3px 0 0;
+    color: #747b6c;
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.personal-insight__card-heading > span {
+    flex: 0 0 auto;
+    border-radius: 999px;
+    padding: 5px 8px;
+    background: #e7f0dd;
+    color: #52643f;
+    font-size: 7px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.personal-insight__card-heading > span.is-sand {
+    background: #f0ead4;
+    color: #61684d;
+}
+
+.personal-insight__line-chart,
+.personal-insight__bar-chart {
+    height: 137px;
+    margin-top: 10px;
+}
+
+.personal-insight__line-chart svg,
+.personal-insight__bar-chart svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.personal-insight__grid-line {
+    stroke: #e8eadf;
+    stroke-dasharray: 2 4;
+    stroke-width: 1;
+}
+
+.personal-insight__axis-label,
+.personal-insight__day-label,
+.personal-insight__bar-value {
+    fill: #737b6b;
+    font-family: var(--font-sans);
+    font-size: 8px;
+}
+
+.personal-insight__line-area {
+    fill: #eef2e7;
+    opacity: 0.9;
+}
+
+.personal-insight__line-path {
+    fill: none;
+    stroke: #596c45;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+}
+
+.personal-insight__line-point {
+    fill: #596c45;
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+.personal-insight__bar {
+    fill: #e4efd7;
+}
+
+.personal-insight__bar.is-dark {
+    fill: #43552f;
+}
+
+.personal-insight__bar-value {
+    fill: #556046;
+    font-size: 9px;
+}
+
+.personal-insight__lower-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.28fr) minmax(270px, 0.9fr);
+    align-items: stretch;
+    gap: 15px;
+}
+
+.personal-insight__habits {
+    min-height: 176px;
+}
+
+.personal-insight__positive-label {
+    color: #62734d;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.personal-insight__habit-list {
+    display: grid;
+    gap: 11px;
+    margin-top: 14px;
+}
+
+.personal-insight__habit > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+    color: #59634b;
+    font-size: 8px;
+}
+
+.personal-insight__habit strong {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.personal-insight__habit span {
+    flex: 0 0 auto;
+    color: #6f7765;
+    white-space: nowrap;
+}
+
+.personal-insight__habit > i {
+    display: block;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #eee9d6;
+}
+
+.personal-insight__habit > i b {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #78905d;
+}
+
+.personal-insight__habit > i b.is-sage {
+    background: #43552f;
+}
+
+.personal-insight__habit > i b.is-olive {
+    background: #768958;
+}
+
+.personal-insight__habit > i b.is-moss {
+    background: #8ca675;
+}
+
+.personal-insight__habit > i b.is-forest {
+    background: #43552f;
+}
+
+.personal-insight__checkins {
+    background: #f0ead4;
+}
+
+.personal-insight__checkins .personal-insight__card-heading {
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.personal-insight__checkins .personal-insight__card-heading a {
+    color: #52643f;
+    font-size: 8px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.personal-insight__checkins .personal-insight__card-heading a:hover {
+    text-decoration: underline;
+}
+
+.personal-insight__checkins ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.personal-insight__checkins li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    border-top: 1px solid rgb(112 115 85 / 13%);
+    padding: 9px 0;
+}
+
+.personal-insight__checkins li:first-child {
+    border-top: 0;
+}
+
+.personal-insight__checkins li p {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+    margin: 0;
+    color: #656d59;
+    font-size: 8px;
+}
+
+.personal-insight__checkins li strong {
+    color: #4a563c;
+    font-size: 8px;
+}
+
+.personal-insight__checkins li p span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-height: 1.4;
+}
+
+.personal-insight__checkins li b {
+    flex: 0 0 auto;
+    border-radius: 999px;
+    padding: 5px 7px;
+    background: #e5edd9;
+    color: #52643f;
+    font-size: 7px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.personal-insight__empty {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 13px 10px;
+    color: #67705c;
+    text-align: center;
+}
+
+.personal-insight__empty > svg {
+    width: 19px;
+    height: 19px;
+    color: #65794d;
+}
+
+.personal-insight__empty p {
+    max-width: 250px;
+    margin: 0;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.personal-insight__empty a {
+    color: #43552f;
+    font-size: 9px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.personal-insight__recommendations {
+    padding: 15px;
+}
+
+.personal-insight__recommendations .personal-insight__card-heading {
+    align-items: center;
+    margin-bottom: 11px;
+}
+
+.personal-insight__recommendations .personal-insight__card-heading > span {
+    background: transparent;
+    color: #6a735e;
+    font-family: monospace;
+    font-size: 7px;
+    letter-spacing: 0.04em;
+}
+
+.personal-insight__recommendation-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.personal-insight__recommendation-list article {
+    min-width: 0;
+    min-height: 70px;
+    border: 1px solid #e6e7dc;
+    border-radius: 16px;
+    padding: 10px;
+    background: #fbfaf6;
+}
+
+.personal-insight__recommendation-list h3 {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: #4b5940;
+    font-size: 8px;
+    line-height: 1.35;
+}
+
+.personal-insight__recommendation-list h3 svg {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    color: #63784c;
+}
+
+.personal-insight__recommendation-list p {
+    margin: 6px 0 0;
+    color: #68705f;
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+.personal-insight__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #e8e8dc;
+    padding-top: 10px;
+    color: #73796a;
+    font-size: 8px;
+}
+
+.personal-insight__footer span,
+.personal-insight__footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.personal-insight__footer svg {
+    width: 12px;
+    height: 12px;
+}
+
+.personal-insight__footer a {
+    color: #50623d;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+@media (max-width: 1120px) {
+    .personal-insight__stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .personal-insight__lower-grid {
+        grid-template-columns: minmax(0, 1.1fr) minmax(250px, 0.9fr);
+    }
+}
+
+@media (max-width: 820px) {
+    .personal-insight__header {
+        align-items: flex-start;
+    }
+
+    .personal-insight__charts,
+    .personal-insight__lower-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .personal-insight__checkins ul {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .personal-insight__checkins li {
+        align-items: flex-start;
+        flex-direction: column;
+        border: 1px solid rgb(112 115 85 / 13%);
+        border-radius: 12px;
+        padding: 9px;
+    }
+}
+
+@media (max-width: 680px) {
+    .personal-insight__header {
+        min-height: 115px;
+        padding-bottom: 53px;
+    }
+
+    .personal-insight__header-actions {
+        position: absolute;
+        right: 20px;
+        bottom: 12px;
+    }
+
+    .personal-insight__content {
+        padding: 0 20px 22px;
+    }
+
+    .personal-insight__recommendation-list {
+        grid-template-columns: 1fr;
+    }
+
+    .personal-insight__recommendation-list article {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .personal-insight__header {
+        padding-inline: 14px;
+    }
+
+    .personal-insight__header h1 {
+        font-size: 22px;
+    }
+
+    .personal-insight__content {
+        gap: 11px;
+        padding-inline: 13px;
+    }
+
+    .personal-insight__stats {
+        gap: 8px;
+    }
+
+    .personal-insight__stat-card {
+        min-height: 66px;
+        padding: 9px;
+    }
+
+    .personal-insight__stat-card > p strong {
+        font-size: 15px;
+    }
+
+    .personal-insight__card {
+        padding: 12px;
+    }
+
+    .personal-insight__checkins ul {
+        grid-template-columns: 1fr;
+    }
+
+    .personal-insight__checkins li {
+        align-items: center;
+        flex-direction: row;
+        border: 0;
+        border-top: 1px solid rgb(112 115 85 / 13%);
+        border-radius: 0;
+        padding: 9px 0;
+    }
+
+    .personal-insight__footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .personal-insight-page *,
+    .personal-insight-page *::before,
+    .personal-insight-page *::after {
+        transition-duration: 0.01ms !important;
+    }
+}

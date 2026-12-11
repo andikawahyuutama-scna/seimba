@@ -39,8 +39,7 @@
     font-size: 9px;
 }
 
-.smart-task-planner__header .seimba-dashboard__notification,
-.smart-task-planner__header .seimba-dashboard__avatar {
+.smart-task-planner__header .seimba-dashboard__notification {
     width: 30px;
     height: 30px;
     flex-basis: 30px;

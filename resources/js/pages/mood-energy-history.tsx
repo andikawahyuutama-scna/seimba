@@ -1,53 +1,35 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    Activity,
-    ArrowLeft,
-    ArrowRight,
-    Battery,
-    Bell,
-    BookOpen,
-    Focus,
-    Leaf,
-    Search,
-    ShieldCheck,
-    Smile,
-    Sprout,
-} from 'lucide-react';
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, Search, ShieldCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import '../../css/dashboard.css';
 import '../../css/mood-energy.css';
 import '../../css/mood-energy-history.css';
 import {
+    formatOneDecimal,
+    moods,
+} from '@/components/mood-energy-history/mood-history-constants';
+import MoodHistoryDetailCard from '@/components/mood-energy-history/mood-history-detail-card';
+import MoodHistoryDistributionCard from '@/components/mood-energy-history/mood-history-distribution-card';
+import MoodHistoryEntryList from '@/components/mood-energy-history/mood-history-entry-list';
+import MoodHistoryFilterBar from '@/components/mood-energy-history/mood-history-filter-bar';
+import MoodHistorySummaryGrid from '@/components/mood-energy-history/mood-history-summary-grid';
+import SeimbaAccountMenu from '@/components/seimba-account-menu';
+import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
+import {
     useSeimbaDemoTasks,
     type MoodName,
 } from '@/components/seimba-demo-context';
-import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
+import SeimbaNotificationMenu from '@/components/seimba-notification-menu';
 import SeimbaSidebar from '@/components/seimba-sidebar';
 
-const moods: MoodName[] = ['Tenang', 'Bahagia', 'Fokus', 'Lelah', 'Tegang'];
-const moodIcons = {
-    Tenang: Sprout,
-    Bahagia: Smile,
-    Fokus: Focus,
-    Lelah: Battery,
-    Tegang: Activity,
-};
-
 export default function MoodEnergyHistory() {
-    const { auth } = usePage().props;
     const { reflections, selectedReflectionId, setSelectedReflectionId } =
         useSeimbaDemoTasks();
+
     const [assistantOpen, setAssistantOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<MoodName | 'Semua'>('Semua');
-    const userName = auth.user?.name || 'Nadia Kusuma';
-    const initials = userName
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0])
-        .join('')
-        .toUpperCase();
+
     const sortedReflections = useMemo(
         () =>
             [...reflections].sort(
@@ -55,6 +37,7 @@ export default function MoodEnergyHistory() {
             ),
         [reflections],
     );
+
     const filteredReflections = useMemo(() => {
         const query = search.trim().toLowerCase();
 
@@ -70,32 +53,30 @@ export default function MoodEnergyHistory() {
             return matchesMood && matchesSearch;
         });
     }, [filter, search, sortedReflections]);
+
     const selectedReflection =
         filteredReflections.find(
             (reflection) => reflection.id === selectedReflectionId,
         ) ?? filteredReflections[0];
+
     const averageEnergy = reflections.length
-        ? (
+        ? formatOneDecimal(
               reflections.reduce(
                   (total, reflection) => total + reflection.energy,
                   0,
-              ) / reflections.length
-          ).toLocaleString('id-ID', {
-              minimumFractionDigits: 1,
-              maximumFractionDigits: 1,
-          })
+              ) / reflections.length,
+          )
         : '—';
+
     const averageFocus = reflections.length
-        ? (
+        ? formatOneDecimal(
               reflections.reduce(
                   (total, reflection) => total + reflection.focus,
                   0,
-              ) / reflections.length
-          ).toLocaleString('id-ID', {
-              minimumFractionDigits: 1,
-              maximumFractionDigits: 1,
-          })
+              ) / reflections.length,
+          )
         : '—';
+
     const moodDistribution = moods
         .map((mood) => ({
             mood,
@@ -103,6 +84,7 @@ export default function MoodEnergyHistory() {
                 .length,
         }))
         .sort((first, second) => second.count - first.count);
+
     const dominantMood = moodDistribution[0];
     const dominantMoodPercent = reflections.length
         ? Math.round((dominantMood.count / reflections.length) * 100)
@@ -127,11 +109,11 @@ export default function MoodEnergyHistory() {
                                 className="mood-history__breadcrumb"
                             >
                                 <ArrowLeft aria-hidden="true" />
-                                Mood &amp; Energy
+                                Mood & Energy
                                 <span>/</span>
                                 Detail Riwayat
                             </Link>
-                            <h1>Detail Riwayat Mood &amp; Refleksi</h1>
+                            <h1>Detail Riwayat Mood & Refleksi</h1>
                         </div>
                         <div className="seimba-dashboard__header-actions">
                             <label className="seimba-dashboard__search">
@@ -152,253 +134,44 @@ export default function MoodEnergyHistory() {
                                 <span aria-hidden="true">+</span>
                                 Tambah Refleksi
                             </Link>
-                            <button
-                                className="seimba-dashboard__notification"
-                                type="button"
-                                aria-label="Notifikasi"
-                            >
-                                <Bell aria-hidden="true" />
-                            </button>
-                            <span
-                                className="seimba-dashboard__avatar"
-                                aria-label={`Akun ${userName}`}
-                                title={userName}
-                            >
-                                {initials}
-                            </span>
+                            <SeimbaNotificationMenu />
+                            <SeimbaAccountMenu />
                         </div>
                     </header>
 
                     <div className="mood-history__content">
-                        <section
-                            className="mood-history__summary"
-                            aria-label="Ringkasan refleksi"
-                        >
-                            <article>
-                                <span>Total Refleksi</span>
-                                <strong>{reflections.length} Catatan</strong>
-                                <small>{uniqueDays} hari tercatat</small>
-                                <i>
-                                    <BookOpen aria-hidden="true" />
-                                </i>
-                            </article>
-                            <article>
-                                <span>Mood Dominan</span>
-                                <strong>{dominantMood?.mood ?? '—'}</strong>
-                                <small>
-                                    {dominantMoodPercent}% dari catatan bulan
-                                    ini
-                                </small>
-                                <i>
-                                    <Leaf aria-hidden="true" />
-                                </i>
-                            </article>
-                            <article>
-                                <span>Rata-rata Energi &amp; Fokus</span>
-                                <strong>{averageEnergy} / 5</strong>
-                                <small>
-                                    {averageFocus} / 5 fokus • Stabil 7 hari
-                                    terakhir
-                                </small>
-                                <i>
-                                    <Activity aria-hidden="true" />
-                                </i>
-                            </article>
-                        </section>
+                        <MoodHistorySummaryGrid
+                            totalReflections={reflections.length}
+                            uniqueDays={uniqueDays}
+                            dominantMoodLabel={dominantMood?.mood ?? '—'}
+                            dominantMoodPercent={dominantMoodPercent}
+                            averageEnergy={averageEnergy}
+                            averageFocus={averageFocus}
+                        />
 
-                        <div className="mood-history__filters">
-                            <div
-                                className="mood-history__filter-list"
-                                role="group"
-                                aria-label="Filter mood"
-                            >
-                                {(['Semua', ...moods] as const).map((mood) => (
-                                    <button
-                                        type="button"
-                                        key={mood}
-                                        className={
-                                            filter === mood ? 'is-active' : ''
-                                        }
-                                        aria-pressed={filter === mood}
-                                        onClick={() => setFilter(mood)}
-                                    >
-                                        {mood}
-                                    </button>
-                                ))}
-                            </div>
-                            <span aria-live="polite">
-                                Menampilkan {filteredReflections.length} catatan
-                            </span>
-                        </div>
+                        <MoodHistoryFilterBar
+                            filter={filter}
+                            filteredCount={filteredReflections.length}
+                            onFilterChange={setFilter}
+                        />
 
                         <div className="mood-history__columns">
-                            <section
-                                className="mood-history__list"
-                                aria-label="Daftar riwayat refleksi"
-                            >
-                                {filteredReflections.length > 0 ? (
-                                    filteredReflections.map((reflection) => {
-                                        const Icon = moodIcons[reflection.mood];
-
-                                        return (
-                                            <button
-                                                type="button"
-                                                className={`mood-history__entry${selectedReflection?.id === reflection.id ? ' is-selected' : ''}`}
-                                                key={reflection.id}
-                                                aria-pressed={
-                                                    selectedReflection?.id ===
-                                                    reflection.id
-                                                }
-                                                onClick={() =>
-                                                    setSelectedReflectionId(
-                                                        reflection.id,
-                                                    )
-                                                }
-                                            >
-                                                <span className="mood-history__entry-icon">
-                                                    <Icon aria-hidden="true" />
-                                                </span>
-                                                <span className="mood-history__entry-body">
-                                                    <span className="mood-history__entry-title">
-                                                        <strong>
-                                                            {
-                                                                reflection.dateLabel
-                                                            }
-                                                        </strong>
-                                                        <small>
-                                                            {
-                                                                reflection.timeLabel
-                                                            }
-                                                        </small>
-                                                    </span>
-                                                    <span className="mood-history__entry-badges">
-                                                        <span>
-                                                            {reflection.mood}
-                                                        </span>
-                                                        <span>+10 Poin</span>
-                                                    </span>
-                                                    <span className="mood-history__entry-note">
-                                                        {reflection.note}
-                                                    </span>
-                                                    <span className="mood-history__entry-footer">
-                                                        Energi:{' '}
-                                                        {reflection.energy}
-                                                        /5
-                                                        <span>
-                                                            Fokus:{' '}
-                                                            {reflection.focus}/5
-                                                        </span>
-                                                        Detail catatan
-                                                        <ArrowRight aria-hidden="true" />
-                                                    </span>
-                                                </span>
-                                            </button>
-                                        );
-                                    })
-                                ) : (
-                                    <p className="mood-history__empty">
-                                        Belum ada catatan yang cocok dengan
-                                        pencarian atau filter ini.
-                                    </p>
-                                )}
-                            </section>
+                            <MoodHistoryEntryList
+                                reflections={filteredReflections}
+                                selectedId={selectedReflection?.id}
+                                onSelect={setSelectedReflectionId}
+                            />
 
                             <aside className="mood-history__details">
                                 {selectedReflection ? (
                                     <>
-                                        <section className="mood-history__detail-card">
-                                            <div className="mood-history__detail-heading">
-                                                <div>
-                                                    <h2>Detail Catatan</h2>
-                                                    <span>
-                                                        {
-                                                            selectedReflection.mood
-                                                        }
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <strong>
-                                                {selectedReflection.dateLabel}
-                                            </strong>
-                                            <small>
-                                                {selectedReflection.timeLabel}
-                                            </small>
-                                            <div className="mood-history__levels">
-                                                <span>
-                                                    <small>
-                                                        Tingkat Energi
-                                                    </small>
-                                                    <strong>
-                                                        {
-                                                            selectedReflection.energy
-                                                        }
-                                                        /5
-                                                    </strong>
-                                                </span>
-                                                <span>
-                                                    <small>Tingkat Fokus</small>
-                                                    <strong>
-                                                        {
-                                                            selectedReflection.focus
-                                                        }
-                                                        /5
-                                                    </strong>
-                                                </span>
-                                            </div>
-                                            <h3>Refleksi</h3>
-                                            <p>{selectedReflection.note}</p>
-                                            <div className="mood-history__tags">
-                                                <span>Jeda Sejenak</span>
-                                                <span>Tanpa Ponsel</span>
-                                                <span>+10 Garden Poin</span>
-                                            </div>
-                                        </section>
-
-                                        <section className="mood-history__distribution">
-                                            <div>
-                                                <h2>Distribusi Mood</h2>
-                                                <span>
-                                                    {reflections.length} catatan
-                                                </span>
-                                            </div>
-                                            {moodDistribution.map(
-                                                ({ mood, count }) => {
-                                                    const percent =
-                                                        reflections.length > 0
-                                                            ? Math.round(
-                                                                  (count /
-                                                                      reflections.length) *
-                                                                      100,
-                                                              )
-                                                            : 0;
-
-                                                    return (
-                                                        <div
-                                                            className="mood-history__mood-row"
-                                                            key={mood}
-                                                        >
-                                                            <span>
-                                                                {mood}
-                                                                <strong>
-                                                                    {percent}%
-                                                                </strong>
-                                                            </span>
-                                                            <i>
-                                                                <b
-                                                                    style={{
-                                                                        width: `${percent}%`,
-                                                                    }}
-                                                                />
-                                                            </i>
-                                                        </div>
-                                                    );
-                                                },
-                                            )}
-                                            <Link href="/mood-energy">
-                                                Kembali ke Mood &amp; Energy
-                                                <ArrowRight aria-hidden="true" />
-                                            </Link>
-                                        </section>
+                                        <MoodHistoryDetailCard
+                                            reflection={selectedReflection}
+                                        />
+                                        <MoodHistoryDistributionCard
+                                            distribution={moodDistribution}
+                                            totalReflections={reflections.length}
+                                        />
                                     </>
                                 ) : (
                                     <p className="mood-history__empty">
@@ -407,6 +180,7 @@ export default function MoodEnergyHistory() {
                                 )}
                             </aside>
                         </div>
+
                         <footer className="mood-history__footer">
                             <ShieldCheck aria-hidden="true" />
                             Riwayat refleksi demo tersimpan selama sesi ini.

@@ -32,7 +32,12 @@ const navigation = [
         icon: ListTodo,
         key: 'task-planner',
     },
-    { title: 'Digital Detox Quest', icon: Smartphone, key: 'digital-detox' },
+    {
+        title: 'Digital Detox Quest',
+        href: '/digital-detox',
+        icon: Smartphone,
+        key: 'digital-detox',
+    },
     {
         title: 'SEIMBA Garden',
         href: '/seimba-garden',
@@ -41,13 +46,21 @@ const navigation = [
     },
     {
         title: 'Personal Insight Report',
+        href: '/personal-insight',
         icon: Activity,
         key: 'personal-insight',
     },
 ];
 
 type Props = {
-    activePage: 'dashboard' | 'mood-energy' | 'task-planner' | 'seimba-garden';
+    activePage:
+        | 'dashboard'
+        | 'mood-energy'
+        | 'task-planner'
+        | 'digital-detox'
+        | 'seimba-garden'
+        | 'personal-insight'
+        | 'profile';
     onOpenAssistant: () => void;
 };
 
@@ -106,7 +119,7 @@ export default function SeimbaSidebar({ activePage, onOpenAssistant }: Props) {
                     <CircleHelp aria-hidden="true" />
                     Bantuan
                 </button>
-                {auth.user ? (
+                {auth.user && (
                     <Link
                         href={logout()}
                         as="button"
@@ -114,11 +127,6 @@ export default function SeimbaSidebar({ activePage, onOpenAssistant }: Props) {
                     >
                         <LogOut aria-hidden="true" />
                         Keluar
-                    </Link>
-                ) : (
-                    <Link href="/login" className="seimba-dashboard__logout">
-                        <LogIn aria-hidden="true" />
-                        Masuk
                     </Link>
                 )}
             </div>

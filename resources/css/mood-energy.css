@@ -33,8 +33,7 @@
     font-size: 8px;
 }
 
-.mood-energy-page__header .seimba-dashboard__notification,
-.mood-energy-page__header .seimba-dashboard__avatar {
+.mood-energy-page__header .seimba-dashboard__notification {
     width: 26px;
     height: 26px;
     flex-basis: 26px;
@@ -43,10 +42,6 @@
 .mood-energy-page__header .seimba-dashboard__notification svg {
     width: 12px;
     height: 12px;
-}
-
-.mood-energy-page__header .seimba-dashboard__avatar {
-    font-size: 7px;
 }
 
 .mood-energy-page__content {

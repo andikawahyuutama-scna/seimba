@@ -58,6 +58,24 @@ export type GardenItemId =
     | 'lantern'
     | 'pond';
 
+export type DetoxChallenge = {
+    id: number;
+    title: string;
+    description: string;
+    durationMinutes: number;
+    targetSessions: number;
+    completedSessions: number;
+    rewardPoints: number;
+    icon: 'cup' | 'book' | 'tree' | 'focus' | 'bell' | 'moon';
+};
+
+export type DetoxHistoryItem = {
+    id: number;
+    challengeTitle: string;
+    timeLabel: string;
+    points: number;
+};
+
 type NewPlannerTask = Omit<PlannerTask, 'id' | 'done'>;
 
 function getLocalDateValue(date: Date) {
@@ -140,6 +158,96 @@ function createInitialPlannerTasks(): PlannerTask[] {
         },
     ];
 }
+
+const initialDetoxChallenges: DetoxChallenge[] = [
+    {
+        id: 1,
+        title: 'Take a Short Break',
+        description:
+            'Jauhkan pandangan dari layar sejenak, regangkan bahu, dan minum air agar mata serta pikiran kembali segar.',
+        durationMinutes: 10,
+        targetSessions: 3,
+        completedSessions: 2,
+        rewardPoints: 20,
+        icon: 'cup',
+    },
+    {
+        id: 2,
+        title: 'Read for 15 Minutes',
+        description:
+            'Nikmati bacaan favorit tanpa berpindah aplikasi selama beberapa menit.',
+        durationMinutes: 15,
+        targetSessions: 1,
+        completedSessions: 1,
+        rewardPoints: 30,
+        icon: 'book',
+    },
+    {
+        id: 3,
+        title: 'Outdoor Activity',
+        description:
+            'Luangkan waktu di luar ruangan dan biarkan tubuh bergerak tanpa terganggu notifikasi.',
+        durationMinutes: 30,
+        targetSessions: 1,
+        completedSessions: 0,
+        rewardPoints: 50,
+        icon: 'tree',
+    },
+    {
+        id: 4,
+        title: 'Focus Session',
+        description:
+            'Pilih satu aktivitas penting dan kerjakan dalam satu sesi fokus tanpa membuka media sosial.',
+        durationMinutes: 25,
+        targetSessions: 2,
+        completedSessions: 1,
+        rewardPoints: 40,
+        icon: 'focus',
+    },
+    {
+        id: 5,
+        title: 'Notification-Free Time',
+        description:
+            'Matikan notifikasi sementara agar kamu bisa hadir penuh pada kegiatan yang sedang dilakukan.',
+        durationMinutes: 45,
+        targetSessions: 1,
+        completedSessions: 0,
+        rewardPoints: 45,
+        icon: 'bell',
+    },
+    {
+        id: 6,
+        title: 'No-Screen Before Bed',
+        description:
+            'Jauhkan perangkat sebelum tidur untuk memberi waktu bagi tubuh beristirahat dengan tenang.',
+        durationMinutes: 60,
+        targetSessions: 1,
+        completedSessions: 1,
+        rewardPoints: 60,
+        icon: 'moon',
+    },
+];
+
+const initialDetoxHistory: DetoxHistoryItem[] = [
+    {
+        id: 1,
+        challengeTitle: 'Read for 15 Minutes',
+        timeLabel: 'Hari ini, 09.15 WIB',
+        points: 30,
+    },
+    {
+        id: 2,
+        challengeTitle: 'No-Screen Before Bed',
+        timeLabel: 'Kemarin, 21.30 WIB',
+        points: 60,
+    },
+    {
+        id: 3,
+        challengeTitle: 'Take a Short Break',
+        timeLabel: 'Kemarin, 15.10 WIB',
+        points: 20,
+    },
+];
 
 const initialTasks: DemoTask[] = [
     {
@@ -248,6 +356,19 @@ type DemoTaskContextValue = {
     awardGardenPoints: (points: number) => void;
     careForGarden: () => boolean;
     unlockGardenItem: (id: GardenItemId, cost: number) => boolean;
+    detoxChallenges: DetoxChallenge[];
+    detoxHistory: DetoxHistoryItem[];
+    detoxDailyStepsTarget: number;
+    detoxScreenTimeLimit: number;
+    updateDetoxChallengeTarget: (
+        id: number,
+        durationMinutes: number,
+        targetSessions: number,
+    ) => void;
+    completeDetoxChallenge: (id: number) => {
+        completed: boolean;
+        rewarded: boolean;
+    };
 };
 
 const DemoTaskContext = createContext<DemoTaskContextValue | null>(null);
@@ -274,7 +395,12 @@ export function SeimbaDemoProvider({ children }: PropsWithChildren) {
             'terracotta',
         ] as GardenItemId[],
     });
+    const [detoxChallenges, setDetoxChallenges] = useState(
+        initialDetoxChallenges,
+    );
+    const [detoxHistory, setDetoxHistory] = useState(initialDetoxHistory);
     const rewardedActivities = useRef(new Set<string>());
+    const rewardedDetoxChallenges = useRef(new Set([2, 6]));
     const completedTasks = tasks.filter((task) => task.done).length;
     const allTasksDone = tasks.length > 0 && completedTasks === tasks.length;
 
@@ -293,6 +419,33 @@ export function SeimbaDemoProvider({ children }: PropsWithChildren) {
 
         rewardedActivities.current.add(key);
         awardGardenPoints(points);
+    };
+
+    const rewardCompletedDetoxChallenge = (challenge: DetoxChallenge) => {
+        if (rewardedDetoxChallenges.current.has(challenge.id)) {
+            return false;
+        }
+
+        rewardedDetoxChallenges.current.add(challenge.id);
+        const now = new Date();
+        const time = new Intl.DateTimeFormat('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+        }).format(now);
+
+        setDetoxHistory((current) => [
+            {
+                id: now.getTime(),
+                challengeTitle: challenge.title,
+                timeLabel: `Hari ini, ${time} WIB`,
+                points: challenge.rewardPoints,
+            },
+            ...current,
+        ]);
+        awardGardenPoints(challenge.rewardPoints);
+
+        return true;
     };
 
     const addTask = (title: string) => {
@@ -396,6 +549,62 @@ export function SeimbaDemoProvider({ children }: PropsWithChildren) {
         return true;
     };
 
+    const updateDetoxChallengeTarget = (
+        id: number,
+        durationMinutes: number,
+        targetSessions: number,
+    ) => {
+        const challenge = detoxChallenges.find((item) => item.id === id);
+        const newlyCompleted =
+            challenge !== undefined &&
+            challenge.completedSessions < challenge.targetSessions &&
+            challenge.completedSessions >= targetSessions;
+
+        setDetoxChallenges((current) =>
+            current.map((challenge) =>
+                challenge.id === id
+                    ? {
+                          ...challenge,
+                          durationMinutes,
+                          targetSessions,
+                      }
+                    : challenge,
+            ),
+        );
+
+        if (challenge && newlyCompleted) {
+            rewardCompletedDetoxChallenge(challenge);
+        }
+    };
+
+    const completeDetoxChallenge = (id: number) => {
+        const challenge = detoxChallenges.find((item) => item.id === id);
+
+        if (
+            !challenge ||
+            challenge.completedSessions >= challenge.targetSessions
+        ) {
+            return { completed: false, rewarded: false };
+        }
+
+        const completedSessions = challenge.completedSessions + 1;
+        const completed =
+            challenge.completedSessions < challenge.targetSessions &&
+            completedSessions >= challenge.targetSessions;
+
+        setDetoxChallenges((current) =>
+            current.map((item) =>
+                item.id === id ? { ...item, completedSessions } : item,
+            ),
+        );
+
+        const rewarded = completed
+            ? rewardCompletedDetoxChallenge(challenge)
+            : false;
+
+        return { completed, rewarded };
+    };
+
     const addReflection = (
         reflection: Omit<
             DemoReflection,
@@ -460,6 +669,12 @@ export function SeimbaDemoProvider({ children }: PropsWithChildren) {
                 awardGardenPoints,
                 careForGarden,
                 unlockGardenItem,
+                detoxChallenges,
+                detoxHistory,
+                detoxDailyStepsTarget: 8000,
+                detoxScreenTimeLimit: 360,
+                updateDetoxChallengeTarget,
+                completeDetoxChallenge,
             }}
         >
             {children}
