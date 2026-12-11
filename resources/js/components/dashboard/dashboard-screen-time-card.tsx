@@ -1,4 +1,49 @@
-export default function DashboardScreenTimeCard() {
+export type ScreenTimeCategorySummary = {
+    key: string;
+    label: string;
+    minutes: number;
+};
+
+export type DashboardScreenTime = {
+    totalMinutes: number;
+    limitMinutes: number;
+    byCategory: ScreenTimeCategorySummary[];
+};
+
+function formatMinutes(minutes: number): string {
+    if (minutes <= 0) {
+        return '0m';
+    }
+
+    const hours = Math.floor(minutes / 60);
+    const remaining = minutes % 60;
+
+    if (hours === 0) {
+        return `${remaining}m`;
+    }
+
+    return remaining > 0 ? `${hours}j ${remaining}m` : `${hours}j`;
+}
+
+function categoryClass(key: string): string {
+    if (key === 'productivity' || key === 'education') {
+        return 'productive';
+    }
+
+    if (key === 'communication') {
+        return 'communication';
+    }
+
+    return 'entertainment';
+}
+
+export default function DashboardScreenTimeCard({
+    screenTime,
+}: {
+    screenTime: DashboardScreenTime;
+}) {
+    const denominator = Math.max(screenTime.totalMinutes, 1);
+
     return (
         <section
             className="seimba-dashboard__card seimba-dashboard__screen"
@@ -10,34 +55,39 @@ export default function DashboardScreenTimeCard() {
                     <p>Pemakaian layar hari ini</p>
                 </div>
                 <span className="seimba-dashboard__screen-change">
-                    -15% vs kemarin
+                    Hari ini
                 </span>
             </div>
             <div className="seimba-dashboard__screen-total">
-                <strong>4j 15m</strong>
-                <small>Batas: 6j 00m</small>
+                <strong>{formatMinutes(screenTime.totalMinutes)}</strong>
+                <small>Batas: {formatMinutes(screenTime.limitMinutes)}</small>
             </div>
             <div
                 className="seimba-dashboard__screen-bar"
-                aria-label="Pemakaian layar 4 jam 15 menit dari batas 6 jam"
+                aria-label={`Pemakaian layar ${formatMinutes(screenTime.totalMinutes)} dari batas ${formatMinutes(screenTime.limitMinutes)}`}
             >
-                <i className="productive" />
-                <i className="communication" />
-                <i className="entertainment" />
+                {screenTime.byCategory.map((category) => (
+                    <i
+                        key={category.key}
+                        className={categoryClass(category.key)}
+                        style={{
+                            width: `${Math.round((category.minutes / denominator) * 100)}%`,
+                        }}
+                    />
+                ))}
             </div>
             <div className="seimba-dashboard__screen-legend">
-                <span>
-                    <i className="productive" />
-                    Produktif <strong>2j 45m</strong>
-                </span>
-                <span>
-                    <i className="communication" />
-                    Komunikasi <strong>50m</strong>
-                </span>
-                <span>
-                    <i className="entertainment" />
-                    Hiburan <strong>40m</strong>
-                </span>
+                {screenTime.byCategory.length > 0 ? (
+                    screenTime.byCategory.map((category) => (
+                        <span key={category.key}>
+                            <i className={categoryClass(category.key)} />
+                            {category.label}{' '}
+                            <strong>{formatMinutes(category.minutes)}</strong>
+                        </span>
+                    ))
+                ) : (
+                    <span>Belum ada data screen time hari ini.</span>
+                )}
             </div>
         </section>
     );

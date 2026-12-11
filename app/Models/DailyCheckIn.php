@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\MoodType;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DailyCheckIn extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'user_id',
         'check_in_date',
@@ -24,6 +28,7 @@ class DailyCheckIn extends Model
             'mood_score' => 'integer',
             'energy_level' => 'integer',
             'focus_level' => 'integer',
+            'mood_label' => MoodType::class,
         ];
     }
 

@@ -1,17 +1,87 @@
-import { chartDays } from './mood-energy-constants';
-
 const gridRows = [30, 58, 86, 114, 142];
-const chartPoints = [
-    { x: 58, energyY: 58, focusY: 58 },
-    { x: 158, energyY: 86, focusY: 58 },
-    { x: 258, energyY: 30, focusY: 58 },
-    { x: 358, energyY: 114, focusY: 86 },
-    { x: 458, energyY: 58, focusY: 86 },
-    { x: 558, energyY: 58, focusY: 58 },
-    { x: 648, energyY: 58, focusY: 58 },
-];
 
-export default function MoodEnergyChartCard() {
+export type MoodEnergyChartData = {
+    labels: string[];
+    energy: (number | null)[];
+    focus: (number | null)[];
+    average: number | null;
+    has_data: boolean;
+};
+
+function xPositions(count: number): number[] {
+    const divisor = Math.max(count - 1, 1);
+
+    return Array.from({ length: count }, (_, index) => 58 + (index * 590) / divisor);
+}
+
+function yForValue(value: number): number {
+    return 142 - (value - 1) * 28;
+}
+
+function buildLine(
+    values: (number | null)[],
+    positions: number[],
+): string {
+    let path = '';
+    let started = false;
+
+    values.forEach((value, index) => {
+        if (value === null || value === undefined) {
+            started = false;
+            return;
+        }
+
+        const x = positions[index] ?? 58;
+        const y = yForValue(value);
+
+        path += `${started ? 'L' : 'M'}${x} ${y} `;
+        started = true;
+    });
+
+    return path.trim();
+}
+
+function buildArea(
+    values: (number | null)[],
+    positions: number[],
+): string {
+    const points = values
+        .map((value, index) => ({ value, index }))
+        .filter(
+            (point): point is { value: number; index: number } =>
+                point.value !== null && point.value !== undefined,
+        );
+
+    if (points.length === 0) {
+        return '';
+    }
+
+    const top = points
+        .map((point) => `${positions[point.index]} ${yForValue(point.value)}`)
+        .join(' L');
+    const firstX = positions[points[0].index];
+    const lastX = positions[points[points.length - 1].index];
+
+    return `M${top} L${lastX} 142 L${firstX} 142 Z`;
+}
+
+export default function MoodEnergyChartCard({
+    chart,
+}: {
+    chart: MoodEnergyChartData;
+}) {
+    const positions = xPositions(chart.labels.length);
+    const energyLine = buildLine(chart.energy, positions);
+    const focusLine = buildLine(chart.focus, positions);
+    const energyArea = buildArea(chart.energy, positions);
+    const averageLabel =
+        chart.average !== null
+            ? chart.average.toLocaleString('id-ID', {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+              })
+            : '—';
+
     return (
         <section
             className="mood-energy__chart-card"
@@ -20,7 +90,7 @@ export default function MoodEnergyChartCard() {
             <div className="mood-energy__chart-heading">
                 <div className="mood-energy__chart-title">
                     <h2 id="trend-title">Tren Energi & Fokus (7 Hari)</h2>
-                    <span>Rata-rata 3,8</span>
+                    <span>Rata-rata {averageLabel}</span>
                 </div>
                 <div className="mood-energy__chart-legend">
                     <span>
@@ -31,7 +101,11 @@ export default function MoodEnergyChartCard() {
                         <i className="is-focus" />
                         Fokus
                     </span>
-                    <strong>+35% tugas saat E+4</strong>
+                    <strong>
+                        {chart.has_data
+                            ? 'Data 7 hari terakhir'
+                            : 'Belum ada data'}
+                    </strong>
                 </div>
             </div>
             <div className="mood-energy__chart">
@@ -59,42 +133,55 @@ export default function MoodEnergyChartCard() {
                             </text>
                         </g>
                     ))}
-                    <path
-                        className="mood-energy__area"
-                        d="M58 58 C94 58 112 86 158 86 S218 30 258 30 S315 114 358 114 S419 58 458 58 S524 58 558 58 S618 58 648 58 L648 142 L58 142 Z"
-                    />
-                    <path
-                        className="mood-energy__line mood-energy__line--energy"
-                        d="M58 58 C94 58 112 86 158 86 S218 30 258 30 S315 114 358 114 S419 58 458 58 S524 58 558 58 S618 58 648 58"
-                    />
-                    <path
-                        className="mood-energy__line mood-energy__line--focus"
-                        d="M58 58 C95 58 119 58 158 58 S218 58 258 58 S319 86 358 86 S420 86 458 86 S522 58 558 58 S615 58 648 58"
-                    />
-                    {chartPoints.map(({ x, energyY, focusY }, index) => (
-                        <g key={x}>
-                            <circle
-                                cx={x}
-                                cy={energyY}
-                                r="4"
-                                className="mood-energy__point mood-energy__point--energy"
-                            />
-                            <circle
-                                cx={x}
-                                cy={focusY}
-                                r="3.5"
-                                className="mood-energy__point mood-energy__point--focus"
-                            />
-                            <text
-                                x={x}
-                                y="160"
-                                textAnchor="middle"
-                                className="mood-energy__chart-day"
-                            >
-                                {chartDays[index]}
-                            </text>
-                        </g>
-                    ))}
+                    {energyArea && (
+                        <path className="mood-energy__area" d={energyArea} />
+                    )}
+                    {energyLine && (
+                        <path
+                            className="mood-energy__line mood-energy__line--energy"
+                            d={energyLine}
+                        />
+                    )}
+                    {focusLine && (
+                        <path
+                            className="mood-energy__line mood-energy__line--focus"
+                            d={focusLine}
+                        />
+                    )}
+                    {chart.labels.map((label, index) => {
+                        const energy = chart.energy[index];
+                        const focus = chart.focus[index];
+                        const x = positions[index] ?? 58;
+
+                        return (
+                            <g key={`${label}-${index}`}>
+                                {energy !== null && energy !== undefined && (
+                                    <circle
+                                        cx={x}
+                                        cy={yForValue(energy)}
+                                        r="4"
+                                        className="mood-energy__point mood-energy__point--energy"
+                                    />
+                                )}
+                                {focus !== null && focus !== undefined && (
+                                    <circle
+                                        cx={x}
+                                        cy={yForValue(focus)}
+                                        r="3.5"
+                                        className="mood-energy__point mood-energy__point--focus"
+                                    />
+                                )}
+                                <text
+                                    x={x}
+                                    y="160"
+                                    textAnchor="middle"
+                                    className="mood-energy__chart-day"
+                                >
+                                    {label}
+                                </text>
+                            </g>
+                        );
+                    })}
                 </svg>
             </div>
         </section>

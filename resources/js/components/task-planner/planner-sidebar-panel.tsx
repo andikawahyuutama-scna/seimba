@@ -23,6 +23,7 @@ type Props = {
     onPriorityChange: (value: PlannerPriority) => void;
     onDeadlineChange: (value: string) => void;
     onAddTask: (event: FormEvent<HTMLFormElement>) => void;
+    busy?: boolean;
 };
 
 export default function PlannerSidebarPanel({
@@ -38,6 +39,7 @@ export default function PlannerSidebarPanel({
     onPriorityChange,
     onDeadlineChange,
     onAddTask,
+    busy = false,
 }: Props) {
     return (
         <aside className="smart-task-planner__side-column">
@@ -76,6 +78,7 @@ export default function PlannerSidebarPanel({
                             maxLength={120}
                             placeholder="Contoh: Review materi biokimia"
                             value={newTitle}
+                            disabled={busy}
                             onChange={(event) =>
                                 onTitleChange(event.target.value)
                             }
@@ -123,6 +126,7 @@ export default function PlannerSidebarPanel({
                             required
                             type="datetime-local"
                             value={newDeadline}
+                            disabled={busy}
                             onChange={(event) =>
                                 onDeadlineChange(event.target.value)
                             }
@@ -131,9 +135,10 @@ export default function PlannerSidebarPanel({
                     <button
                         className="smart-task-planner__submit"
                         type="submit"
+                        disabled={busy}
                     >
                         <span aria-hidden="true">+</span>
-                        Tambahkan tugas
+                        {busy ? 'Menyimpan...' : 'Tambahkan tugas'}
                     </button>
                 </form>
             </section>

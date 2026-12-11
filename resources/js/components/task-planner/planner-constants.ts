@@ -25,6 +25,22 @@ export const categories = [
 export const priorities = ['Rendah', 'Sedang', 'Tinggi'] as const;
 export type CategoryFilter = 'Semua' | PlannerCategory;
 
+export const categoryValues: Record<PlannerCategory, string> = {
+    Study: 'study',
+    Work: 'work',
+    Personal: 'personal',
+    Exercise: 'exercise',
+    Rest: 'rest',
+    Other: 'other',
+};
+
+export const priorityValues: Record<PlannerPriority, 'low' | 'medium' | 'high'> =
+    {
+        Rendah: 'low',
+        Sedang: 'medium',
+        Tinggi: 'high',
+    };
+
 export const categoryIcons: Record<PlannerCategory, LucideIcon> = {
     Study: BookOpen,
     Work: BriefcaseBusiness,

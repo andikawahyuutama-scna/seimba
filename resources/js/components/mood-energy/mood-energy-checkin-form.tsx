@@ -14,6 +14,7 @@ type Props = {
     onFocusChange: (focus: number) => void;
     onNoteChange: (note: string) => void;
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    busy?: boolean;
 };
 
 export default function MoodEnergyCheckinForm({
@@ -27,6 +28,7 @@ export default function MoodEnergyCheckinForm({
     onFocusChange,
     onNoteChange,
     onSubmit,
+    busy = false,
 }: Props) {
     return (
         <form className="mood-energy__checkin" onSubmit={onSubmit}>
@@ -120,9 +122,13 @@ export default function MoodEnergyCheckinForm({
             </label>
 
             <div className="mood-energy__save-row">
-                <button className="mood-energy__save" type="submit">
+                <button
+                    className="mood-energy__save"
+                    type="submit"
+                    disabled={busy}
+                >
                     <CheckCircle2 aria-hidden="true" />
-                    Simpan Refleksi
+                    {busy ? 'Menyimpan...' : 'Simpan Refleksi'}
                 </button>
             </div>
         </form>

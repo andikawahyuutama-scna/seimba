@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, Search, ShieldCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import '../../css/dashboard.css';
@@ -15,20 +15,26 @@ import MoodHistoryFilterBar from '@/components/mood-energy-history/mood-history-
 import MoodHistorySummaryGrid from '@/components/mood-energy-history/mood-history-summary-grid';
 import SeimbaAccountMenu from '@/components/seimba-account-menu';
 import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
-import {
-    useSeimbaDemoTasks,
-    type MoodName,
+import type {
+    DemoReflection,
+    MoodName,
 } from '@/components/seimba-demo-context';
 import SeimbaNotificationMenu from '@/components/seimba-notification-menu';
 import SeimbaSidebar from '@/components/seimba-sidebar';
 
+type MoodHistoryProps = {
+    reflections: DemoReflection[];
+};
+
 export default function MoodEnergyHistory() {
-    const { reflections, selectedReflectionId, setSelectedReflectionId } =
-        useSeimbaDemoTasks();
+    const { reflections } = usePage<MoodHistoryProps>().props;
 
     const [assistantOpen, setAssistantOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<MoodName | 'Semua'>('Semua');
+    const [selectedReflectionId, setSelectedReflectionId] = useState<
+        number | null
+    >(reflections[0]?.id ?? null);
 
     const sortedReflections = useMemo(
         () =>
@@ -86,9 +92,10 @@ export default function MoodEnergyHistory() {
         .sort((first, second) => second.count - first.count);
 
     const dominantMood = moodDistribution[0];
-    const dominantMoodPercent = reflections.length
-        ? Math.round((dominantMood.count / reflections.length) * 100)
-        : 0;
+    const dominantMoodPercent =
+        reflections.length && dominantMood
+            ? Math.round((dominantMood.count / reflections.length) * 100)
+            : 0;
     const uniqueDays = new Set(
         reflections.map((reflection) => reflection.dateLabel),
     ).size;
@@ -143,7 +150,11 @@ export default function MoodEnergyHistory() {
                         <MoodHistorySummaryGrid
                             totalReflections={reflections.length}
                             uniqueDays={uniqueDays}
-                            dominantMoodLabel={dominantMood?.mood ?? '—'}
+                            dominantMoodLabel={
+                                reflections.length && dominantMood
+                                    ? dominantMood.mood
+                                    : '—'
+                            }
                             dominantMoodPercent={dominantMoodPercent}
                             averageEnergy={averageEnergy}
                             averageFocus={averageFocus}
@@ -185,8 +196,8 @@ export default function MoodEnergyHistory() {
 
                         <footer className="mood-history__footer">
                             <ShieldCheck aria-hidden="true" />
-                            Riwayat refleksi demo tersimpan selama sesi ini.
-                            Rata-rata fokus {averageFocus}/5.
+                            Riwayat refleksi tersimpan di akunmu. Rata-rata
+                            fokus {averageFocus}/5.
                         </footer>
                     </div>
                 </main>

@@ -15,7 +15,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
 
         User::factory()->create([
             'name' => 'Test User',
@@ -24,6 +26,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             UserSeeder::class,
+            ChallengeSeeder::class,
+            GardenItemSeeder::class,
         ]);
     }
 }

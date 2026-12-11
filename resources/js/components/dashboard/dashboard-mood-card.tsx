@@ -12,7 +12,7 @@ type CheckInData = {
     mood: string;
     energy: number;
     focus: number;
-    note?: string;
+    note?: string | null;
 } | null;
 
 export default function DashboardMoodCard({

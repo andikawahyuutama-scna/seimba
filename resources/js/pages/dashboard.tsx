@@ -1,79 +1,126 @@
-import { Head, usePage } from '@inertiajs/react';
-import { Clock3, ShieldCheck, Smartphone, Sprout } from 'lucide-react';
+import { Head, router, usePage } from '@inertiajs/react';
+import {
+    Clock3,
+    ListTodo,
+    ShieldCheck,
+    Smartphone,
+    Smile,
+    Sprout,
+    type LucideIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import '../../css/dashboard.css';
 import '../../css/seimba-garden.css';
 import DashboardActivitySummary from '@/components/dashboard/dashboard-activity-summary';
-import {
-    dashboardHabits,
-    initialMetrics,
-    weekDays,
-} from '@/components/dashboard/dashboard-data';
-import DashboardDetoxCard from '@/components/dashboard/dashboard-detox-card';
+import { weekDays, type DashboardHabit, type DashboardMetric } from '@/components/dashboard/dashboard-data';
+import DashboardDetoxCard, {
+    type DashboardChallengeItem,
+} from '@/components/dashboard/dashboard-detox-card';
 import DashboardGardenCard from '@/components/dashboard/dashboard-garden-card';
 import DashboardHabitsCard from '@/components/dashboard/dashboard-habits-card';
 import DashboardHeader from '@/components/dashboard/dashboard-header';
 import DashboardMoodCard from '@/components/dashboard/dashboard-mood-card';
-import DashboardRecommendation from '@/components/dashboard/dashboard-recommendation';
-import DashboardScreenTimeCard from '@/components/dashboard/dashboard-screen-time-card';
+import DashboardRecommendation, {
+    type DashboardRecommendationItem,
+} from '@/components/dashboard/dashboard-recommendation';
+import DashboardScreenTimeCard, {
+    type DashboardScreenTime,
+} from '@/components/dashboard/dashboard-screen-time-card';
 import DashboardTaskNotice from '@/components/dashboard/dashboard-task-notice';
 import DashboardTasksCard from '@/components/dashboard/dashboard-tasks-card';
 import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
-import { useSeimbaDemoTasks } from '@/components/seimba-demo-context';
+import type { GardenItemId } from '@/components/seimba-demo-context';
 import { getGardenProgress } from '@/components/seimba-garden-scene';
 import SeimbaSidebar from '@/components/seimba-sidebar';
 
+type DashboardTaskItem = {
+    id: number;
+    title: string;
+    category?: string | null;
+    duration: string;
+    done: boolean;
+};
+
+type DashboardCheckIn = {
+    mood: string;
+    energy: number;
+    focus: number;
+    note?: string | null;
+} | null;
+
+type DashboardProps = {
+    auth: {
+        user: {
+            name: string;
+        } | null;
+    };
+    userName: string;
+    totalTasks: number;
+    completedTasks: number;
+    pendingTasks: DashboardTaskItem[];
+    latestTasks: DashboardTaskItem[];
+    todayCheckIn: DashboardCheckIn;
+    screenTime: DashboardScreenTime;
+    recommendations: DashboardRecommendationItem[];
+    challenges: DashboardChallengeItem[];
+    garden: {
+        points: number;
+        growthPoints: number;
+        plantedItems: GardenItemId[];
+        stage: number;
+        target: number;
+        progress: number;
+    };
+    habits: DashboardHabit[];
+    activitySummary: {
+        key: string;
+        title: string;
+        value: string;
+        note: string;
+        progress: number;
+    }[];
+};
+
+const metricIcons: Record<string, LucideIcon> = {
+    tasks: ListTodo,
+    mood: Smile,
+    detox: Smartphone,
+    garden: Sprout,
+};
+
 export default function Dashboard() {
-    const { auth } = usePage().props;
     const {
-        tasks,
+        auth,
+        userName,
+        totalTasks,
         completedTasks,
+        pendingTasks,
+        latestTasks,
         todayCheckIn,
-        addTask,
-        toggleTask,
-        gardenPoints,
-        gardenGrowthPoints,
-        plantedGardenItems,
-        detoxChallenges,
-    } = useSeimbaDemoTasks();
+        screenTime,
+        recommendations,
+        challenges,
+        garden,
+        habits,
+        activitySummary,
+    } = usePage<DashboardProps>().props;
 
     const [assistantOpen, setAssistantOpen] = useState(false);
     const [taskNotificationOpen, setTaskNotificationOpen] = useState(true);
+    const [processing, setProcessing] = useState(false);
 
-    const latestTasks = [...tasks]
-        .sort((first, second) => second.id - first.id)
-        .slice(0, 3);
-    const pendingTasks = tasks
-        .filter((task) => !task.done)
-        .sort((first, second) => second.id - first.id);
+    const gardenProgress = getGardenProgress(garden.growthPoints);
+    const recommendation = recommendations[0] ?? null;
 
-    const gardenProgress = getGardenProgress(gardenGrowthPoints);
-    const detoxCompletedCount = detoxChallenges.filter(
-        (challenge) => challenge.completedSessions >= challenge.targetSessions,
-    ).length;
-
-    const dashboardMetrics = initialMetrics.map((metric) =>
-        metric.icon === Sprout
-            ? {
-                  ...metric,
-                  title: `Tahap ${gardenProgress.stage} • SEIMBA Garden`,
-                  value: `${gardenProgress.progress}%`,
-                  note: `${gardenPoints} poin tersedia`,
-                  progress: gardenProgress.progress,
-              }
-            : metric.icon === Smartphone
-              ? {
-                    ...metric,
-                    value: `${detoxCompletedCount} / ${detoxChallenges.length}`,
-                    note: `${gardenPoints} poin terkumpul`,
-                    progress: Math.round(
-                        (detoxCompletedCount / detoxChallenges.length) * 100,
-                    ),
-                }
-              : metric,
+    const dashboardMetrics: DashboardMetric[] = activitySummary.map(
+        (metric) => ({
+            ...metric,
+            icon: metricIcons[metric.key] ?? ListTodo,
+        }),
     );
 
-    const userName = auth.user?.name || 'Nadia Kusuma';
+    const displayName = userName || auth.user?.name || 'Pengguna';
+
     const searchableItems = [
         {
             label: 'Dashboard',
@@ -93,12 +140,12 @@ export default function Dashboard() {
         {
             label: 'Ringkasan aktivitas',
             section: 'activity-summary',
-            keywords: initialMetrics.map((metric) => metric.title).join(' '),
+            keywords: dashboardMetrics.map((metric) => metric.title).join(' '),
         },
         {
             label: 'Rekomendasi personal',
             section: 'ai-assistant',
-            keywords: 'jalan santai langkah olahraga sesi',
+            keywords: 'rekomendasi personal langkah aktivitas',
         },
         {
             label: 'Daftar tugas',
@@ -108,19 +155,19 @@ export default function Dashboard() {
         ...latestTasks.map((task) => ({
             label: task.title,
             section: 'task-planner',
-            keywords: `${task.category} ${task.duration}`,
+            keywords: `${task.category ?? ''} ${task.duration}`,
         })),
         {
             label: 'Digital Detox Quest',
             section: 'task-planner',
-            keywords: 'take a short break focus session tantangan poin',
+            keywords: 'tantangan poin digital detox',
         },
         {
             label: 'Statistik kebiasaan',
             section: 'personal-insight',
-            keywords: dashboardHabits.map((habit) => habit.title).join(' '),
+            keywords: habits.map((habit) => habit.title).join(' '),
         },
-        ...dashboardHabits.map((habit) => ({
+        ...habits.map((habit) => ({
             label: habit.title,
             section: 'personal-insight',
             keywords: 'kebiasaan sehat',
@@ -131,6 +178,30 @@ export default function Dashboard() {
             keywords: 'taman virtual poin taman rindang suaka hijau',
         },
     ];
+
+    const addTask = (title: string) => {
+        setProcessing(true);
+        router.post(
+            '/tasks',
+            { title, category: 'other', priority: 'medium' },
+            {
+                preserveScroll: true,
+                onFinish: () => setProcessing(false),
+            },
+        );
+    };
+
+    const toggleTask = (id: number) => {
+        setProcessing(true);
+        router.patch(
+            `/tasks/${id}/toggle`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setProcessing(false),
+            },
+        );
+    };
 
     return (
         <>
@@ -150,56 +221,58 @@ export default function Dashboard() {
                     )}
 
                     <DashboardHeader
-                        userName={userName}
+                        userName={displayName}
                         searchableItems={searchableItems}
                     />
 
                     <div className="seimba-dashboard__content">
-                        <DashboardRecommendation />
+                        <DashboardRecommendation
+                            recommendation={recommendation}
+                        />
 
                         <div className="seimba-dashboard__top-grid">
                             <DashboardMoodCard todayCheckIn={todayCheckIn} />
-                            <DashboardScreenTimeCard />
+                            <DashboardScreenTimeCard
+                                screenTime={screenTime}
+                            />
                         </div>
 
                         <DashboardActivitySummary metrics={dashboardMetrics} />
 
                         <div className="seimba-dashboard__columns">
                             <DashboardTasksCard
-                                totalTasks={tasks.length}
+                                totalTasks={totalTasks}
                                 completedTasks={completedTasks}
                                 latestTasks={latestTasks}
                                 onAddTask={addTask}
                                 onToggleTask={toggleTask}
+                                busy={processing}
                             />
-                            <DashboardDetoxCard />
+                            <DashboardDetoxCard challenges={challenges} />
                         </div>
 
                         <div className="seimba-dashboard__columns seimba-dashboard__columns--bottom">
                             <DashboardHabitsCard
-                                habits={dashboardHabits}
+                                habits={habits}
                                 weekDays={weekDays}
                             />
                             <DashboardGardenCard
-                                gardenPoints={gardenPoints}
-                                gardenGrowthPoints={gardenGrowthPoints}
+                                gardenPoints={garden.points}
+                                gardenGrowthPoints={garden.growthPoints}
                                 gardenProgress={gardenProgress}
-                                plantedGardenItems={plantedGardenItems}
+                                plantedGardenItems={garden.plantedItems}
                             />
                         </div>
 
-                        <footer
-                            className="seimba-dashboard__footer"
-                            id="demo-note"
-                        >
+                        <footer className="seimba-dashboard__footer">
                             <span>
                                 <ShieldCheck aria-hidden="true" />
-                                Data ini hanya contoh dan belum tersimpan ke
+                                Data tersimpan pada akunmu dan diperbarui dari
                                 backend.
                             </span>
                             <span>
                                 <Clock3 aria-hidden="true" />
-                                Terakhir diperbarui 16.40 WIB
+                                Diperbarui otomatis saat dashboard dibuka
                             </span>
                         </footer>
                     </div>

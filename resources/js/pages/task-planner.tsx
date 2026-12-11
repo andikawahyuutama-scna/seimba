@@ -1,21 +1,22 @@
-import { Head } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import '../../css/dashboard.css';
 import '../../css/smart-task-planner.css';
 import SeimbaAccountMenu from '@/components/seimba-account-menu';
 import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
-import {
-    useSeimbaDemoTasks,
-    type PlannerCategory,
-    type PlannerPriority,
-    type PlannerTask,
+import type {
+    PlannerCategory,
+    PlannerPriority,
+    PlannerTask,
 } from '@/components/seimba-demo-context';
 import SeimbaNotificationMenu from '@/components/seimba-notification-menu';
 import SeimbaSidebar from '@/components/seimba-sidebar';
 import {
+    categoryValues,
     getInitialDeadline,
     getNewTaskFields,
+    priorityValues,
     type CategoryFilter,
     type NewTaskFields,
     type SuccessState,
@@ -27,14 +28,12 @@ import PlannerSidebarPanel from '@/components/task-planner/planner-sidebar-panel
 import PlannerSuccessDialog from '@/components/task-planner/planner-success-dialog';
 import PlannerTaskList from '@/components/task-planner/planner-task-list';
 
+type TaskPlannerProps = {
+    tasks: PlannerTask[];
+};
+
 export default function TaskPlanner() {
-    const {
-        plannerTasks,
-        addPlannerTask,
-        updatePlannerTask,
-        deletePlannerTask,
-        togglePlannerTask,
-    } = useSeimbaDemoTasks();
+    const { tasks, errors } = usePage<TaskPlannerProps>().props;
 
     const [assistantOpen, setAssistantOpen] = useState(false);
     const [activeFilter, setActiveFilter] = useState<CategoryFilter>('Semua');
@@ -47,15 +46,17 @@ export default function TaskPlanner() {
     const [editFields, setEditFields] = useState<NewTaskFields | null>(null);
     const [taskToDelete, setTaskToDelete] = useState<PlannerTask | null>(null);
     const [success, setSuccess] = useState<SuccessState | null>(null);
+    const [processing, setProcessing] = useState(false);
 
-    const completedCount = plannerTasks.filter((task) => task.done).length;
-    const progress = plannerTasks.length
-        ? Math.round((completedCount / plannerTasks.length) * 100)
+    const completedCount = tasks.filter((task) => task.done).length;
+    const progress = tasks.length
+        ? Math.round((completedCount / tasks.length) * 100)
         : 0;
     const searchQuery = search.trim().toLocaleLowerCase('id-ID');
+    const firstError = Object.values(errors).find(Boolean) as string | undefined;
 
     const filteredTasks = useMemo(() => {
-        return plannerTasks.filter((task) => {
+        return tasks.filter((task) => {
             const matchesCategory =
                 activeFilter === 'Semua' || task.category === activeFilter;
             const matchesSearch =
@@ -66,7 +67,16 @@ export default function TaskPlanner() {
 
             return matchesCategory && matchesSearch;
         });
-    }, [activeFilter, plannerTasks, searchQuery]);
+    }, [activeFilter, tasks, searchQuery]);
+
+    const toPayload = (fields: NewTaskFields) => ({
+        title: fields.title,
+        category: categoryValues[fields.category],
+        priority: priorityValues[fields.priority],
+        description: fields.note || null,
+        scheduled_start_at: `${fields.date}T${fields.startTime}`,
+        due_at: `${fields.date}T${fields.endTime}`,
+    });
 
     const addTask = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -76,15 +86,28 @@ export default function TaskPlanner() {
             return;
         }
 
-        const task = addPlannerTask(
-            getNewTaskFields(title, newCategory, newPriority, newDeadline),
+        const fields = getNewTaskFields(
+            title,
+            newCategory,
+            newPriority,
+            newDeadline,
         );
 
-        setNewTitle('');
-        setNewCategory('Study');
-        setNewPriority('Sedang');
-        setNewDeadline(getInitialDeadline());
-        setSuccess({ kind: 'added', task });
+        setProcessing(true);
+        router.post('/tasks', toPayload(fields), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setNewTitle('');
+                setNewCategory('Study');
+                setNewPriority('Sedang');
+                setNewDeadline(getInitialDeadline());
+                setSuccess({
+                    kind: 'added',
+                    task: { ...fields, id: Date.now(), done: false },
+                });
+            },
+            onFinish: () => setProcessing(false),
+        });
     };
 
     const openEditDialog = (task: PlannerTask) => {
@@ -107,15 +130,25 @@ export default function TaskPlanner() {
             return;
         }
 
-        const updatedTask = {
-            ...editingTask,
+        const currentTask = editingTask;
+        const updatedFields = {
             ...editFields,
             title: editFields.title.trim(),
         };
-        updatePlannerTask(editingTask.id, updatedTask);
-        setEditingTask(null);
-        setEditFields(null);
-        setSuccess({ kind: 'edited', task: updatedTask });
+
+        setProcessing(true);
+        router.patch(`/tasks/${currentTask.id}`, toPayload(updatedFields), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setEditingTask(null);
+                setEditFields(null);
+                setSuccess({
+                    kind: 'edited',
+                    task: { ...currentTask, ...updatedFields },
+                });
+            },
+            onFinish: () => setProcessing(false),
+        });
     };
 
     const confirmDelete = () => {
@@ -124,13 +157,28 @@ export default function TaskPlanner() {
         }
 
         const deletedTask = taskToDelete;
-        deletePlannerTask(deletedTask.id);
-        setTaskToDelete(null);
-        setSuccess({
-            kind: 'deleted',
-            task: deletedTask,
-            remaining: plannerTasks.length - 1,
+
+        setProcessing(true);
+        router.delete(`/tasks/${deletedTask.id}`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setTaskToDelete(null);
+                setSuccess({
+                    kind: 'deleted',
+                    task: deletedTask,
+                    remaining: Math.max(tasks.length - 1, 0),
+                });
+            },
+            onFinish: () => setProcessing(false),
         });
+    };
+
+    const toggleTask = (id: number) => {
+        router.patch(
+            `/tasks/${id}/toggle`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -170,6 +218,15 @@ export default function TaskPlanner() {
                     </header>
 
                     <div className="smart-task-planner__content">
+                        {firstError && (
+                            <p
+                                className="text-sm text-red-600"
+                                role="alert"
+                            >
+                                {firstError}
+                            </p>
+                        )}
+
                         <PlannerFilterBar
                             activeFilter={activeFilter}
                             onFilterChange={setActiveFilter}
@@ -178,14 +235,14 @@ export default function TaskPlanner() {
                         <div className="smart-task-planner__layout">
                             <PlannerTaskList
                                 tasks={filteredTasks}
-                                onToggleTask={togglePlannerTask}
+                                onToggleTask={toggleTask}
                                 onEditTask={openEditDialog}
                                 onDeleteTask={setTaskToDelete}
                             />
 
                             <PlannerSidebarPanel
                                 completedCount={completedCount}
-                                totalCount={plannerTasks.length}
+                                totalCount={tasks.length}
                                 progress={progress}
                                 newTitle={newTitle}
                                 newCategory={newCategory}
@@ -196,6 +253,7 @@ export default function TaskPlanner() {
                                 onPriorityChange={setNewPriority}
                                 onDeadlineChange={setNewDeadline}
                                 onAddTask={addTask}
+                                busy={processing}
                             />
                         </div>
                     </div>
@@ -210,6 +268,7 @@ export default function TaskPlanner() {
                     setEditFields(null);
                 }}
                 onSubmit={saveEdit}
+                busy={processing}
             />
 
             <PlannerDeleteDialog

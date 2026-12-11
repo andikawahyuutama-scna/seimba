@@ -14,6 +14,7 @@ type Props = {
     latestTasks: TaskItem[];
     onAddTask: (title: string) => void;
     onToggleTask: (id: number) => void;
+    busy?: boolean;
 };
 
 export default function DashboardTasksCard({
@@ -22,6 +23,7 @@ export default function DashboardTasksCard({
     latestTasks,
     onAddTask,
     onToggleTask,
+    busy = false,
 }: Props) {
     const [taskDraft, setTaskDraft] = useState('');
 
@@ -57,6 +59,7 @@ export default function DashboardTasksCard({
                         <input
                             type="checkbox"
                             checked={task.done}
+                            disabled={busy}
                             onChange={() => onToggleTask(task.id)}
                         />
                         <span className="seimba-dashboard__task-check">
@@ -77,11 +80,16 @@ export default function DashboardTasksCard({
                     aria-label="Tugas baru"
                     placeholder="Tambah tugas baru..."
                     value={taskDraft}
+                    disabled={busy}
                     onChange={(event) => setTaskDraft(event.target.value)}
                 />
-                <button type="submit" aria-label="Tambah tugas">
+                <button
+                    type="submit"
+                    aria-label="Tambah tugas"
+                    disabled={busy}
+                >
                     <Plus aria-hidden="true" />
-                    Tambah
+                    {busy ? 'Menyimpan...' : 'Tambah'}
                 </button>
             </form>
         </section>

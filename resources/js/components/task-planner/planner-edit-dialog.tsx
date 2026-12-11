@@ -13,6 +13,7 @@ type Props = {
     onChangeFields: (fields: NewTaskFields) => void;
     onClose: () => void;
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    busy?: boolean;
 };
 
 export default function PlannerEditDialog({
@@ -20,6 +21,7 @@ export default function PlannerEditDialog({
     onChangeFields,
     onClose,
     onSubmit,
+    busy = false,
 }: Props) {
     return (
         <Dialog
@@ -172,9 +174,9 @@ export default function PlannerEditDialog({
                             >
                                 Batal
                             </button>
-                            <button type="submit">
+                            <button type="submit" disabled={busy}>
                                 <Check aria-hidden="true" />
-                                Simpan Perubahan
+                                {busy ? 'Menyimpan...' : 'Simpan Perubahan'}
                             </button>
                         </div>
                     </form>

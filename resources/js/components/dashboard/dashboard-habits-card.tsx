@@ -6,6 +6,14 @@ type Props = {
 };
 
 export default function DashboardHabitsCard({ habits, weekDays }: Props) {
+    const percent = habits.length
+        ? Math.round(
+              (habits.reduce((total, habit) => total + habit.days, 0) /
+                  (habits.length * 7)) *
+                  100,
+          )
+        : 0;
+
     return (
         <section
             className="seimba-dashboard__card seimba-dashboard__habits"
@@ -16,7 +24,7 @@ export default function DashboardHabitsCard({ habits, weekDays }: Props) {
                     <h2>Statistik kebiasaan</h2>
                     <p>Konsistensi 7 hari terakhir (Sen–Min)</p>
                 </div>
-                <strong>86%</strong>
+                <strong>{percent}%</strong>
             </div>
             {habits.map((habit) => (
                 <div className="seimba-dashboard__habit" key={habit.title}>
