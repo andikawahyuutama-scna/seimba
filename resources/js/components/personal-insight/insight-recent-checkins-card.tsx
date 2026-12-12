@@ -1,16 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { BookOpen } from 'lucide-react';
-import type { MoodName } from '@/components/seimba-demo-context';
+import type { InsightReflection } from './insight-types';
 
-export type RecentReflectionItem = {
-    id: number | string;
-    mood: MoodName;
-    energy: number;
-    focus: number;
-    note: string;
-    dateLabel: string;
-    timeLabel: string;
-};
+export type RecentReflectionItem = InsightReflection;
 
 export default function InsightRecentCheckinsCard({
     reflections,

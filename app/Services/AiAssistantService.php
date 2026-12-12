@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Enums\ChallengeStatus;
+use App\Enums\MoodType;
 use App\Enums\RecommendationStatus;
 use App\Enums\TaskStatus;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
+use App\Models\DailyCheckIn;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +29,7 @@ class AiAssistantService
     public function __construct(
         private readonly PrivacyService $privacy,
         private readonly PointsService $points,
+        private readonly PersonalInsightService $insights,
     ) {}
 
     /**
@@ -34,7 +37,7 @@ class AiAssistantService
      */
     public function conversationsFor(User $user): array
     {
-        return $user->aiConversations()
+        $conversations = $user->aiConversations()
             ->withCount('messages')
             ->with(['messages' => fn ($query) => $query->latest('id')->limit(1)])
             ->latest('updated_at')
@@ -42,8 +45,9 @@ class AiAssistantService
             ->limit(20)
             ->get()
             ->map(fn (AiConversation $conversation): array => $this->summary($conversation))
-            ->values()
             ->all();
+
+        return array_values($conversations);
     }
 
     public function createConversation(User $user, ?string $title = null): AiConversation
@@ -300,6 +304,8 @@ Aturan wajib:
 4. Jika data tidak tersedia atau izin belum diberikan, katakan bahwa jawaban belum memakai data pribadi pengguna.
 5. Jangan meminta atau mengungkap data sensitif seperti email, kata sandi, nomor identitas, atau isi pesan pribadi.
 6. Berikan saran kecil yang aman dan dapat dilakukan hari ini. Jika keluhan tampak berat atau darurat, sarankan menghubungi profesional atau layanan darurat setempat.
+7. Bedakan fakta terhitung (angka dan statistik) dari interpretasi. Sebutkan bila data historis belum cukup, dan jangan mengarang tren.
+8. Data mood adalah catatan mandiri pengguna, bukan diagnosis. Jangan menyimpulkan kondisi medis atau psikologis dari data tersebut.
 PROMPT;
     }
 
@@ -307,6 +313,7 @@ PROMPT;
     {
         $allowed = array_flip($this->privacy->allowedCategories($user));
         $lines = [];
+        $trends = $this->insights->trendsForAi($user);
 
         if (isset($allowed['mood'])) {
             $checkIn = $user->dailyCheckIns()
@@ -316,9 +323,28 @@ PROMPT;
             if ($checkIn !== null) {
                 $lines[] = sprintf(
                     'Mood hari ini: %s; energi %s/5; fokus %s/5.',
-                    $checkIn->mood_label?->value ?? 'tidak dicatat',
+                    $this->moodValue($checkIn),
                     $checkIn->energy_level ?? '-',
                     $checkIn->focus_level ?? '-',
+                );
+            }
+
+            $moodTrend = $trends['mood'];
+
+            if ($moodTrend['averageEnergy'] !== null
+                || $moodTrend['averageFocus'] !== null
+                || $moodTrend['dominantMood'] !== null) {
+                $lines[] = sprintf(
+                    'Tren mood %d hari: rata-rata energi %s/5, rata-rata fokus %s/5, mood dominan %s, %d hari check-in.',
+                    $trends['days'],
+                    $moodTrend['averageEnergy'] !== null
+                        ? number_format($moodTrend['averageEnergy'], 1)
+                        : '-',
+                    $moodTrend['averageFocus'] !== null
+                        ? number_format($moodTrend['averageFocus'], 1)
+                        : '-',
+                    $moodTrend['dominantMood'] ?? 'tidak ada',
+                    $moodTrend['trackedDays'],
                 );
             }
         }
@@ -357,6 +383,16 @@ PROMPT;
             if ($titles !== []) {
                 $lines[] = 'Tugas terdekat: '.implode(', ', $titles).'.';
             }
+
+            $taskTrend = $trends['tasks'];
+            $lines[] = sprintf(
+                'Tren tugas %d hari: %d selesai, completion rate %d%%, %d belum selesai, %d lewat tenggat.',
+                $trends['days'],
+                $taskTrend['completedInRange'],
+                $taskTrend['completionRate'],
+                $taskTrend['pending'],
+                $taskTrend['overdue'],
+            );
         }
 
         if (isset($allowed['screen_time'])) {
@@ -372,6 +408,22 @@ PROMPT;
                     $limit,
                 )
                 : sprintf('Screen time hari ini belum dicatat. Batas harian %d menit.', $limit);
+
+            $screenTrend = $trends['screen_time'];
+            $lines[] = $screenTrend['trackedDays'] > 0
+                ? sprintf(
+                    'Tren screen time %d hari: rata-rata %d menit/hari dari batas %d menit, %d hari tercatat, %d hari melebihi batas.',
+                    $trends['days'],
+                    (int) ($screenTrend['averageMinutes'] ?? 0),
+                    $screenTrend['limitMinutes'],
+                    $screenTrend['trackedDays'],
+                    $screenTrend['overLimitDays'],
+                )
+                : sprintf(
+                    'Tren screen time %d hari: belum ada catatan. Batas harian %d menit.',
+                    $trends['days'],
+                    $screenTrend['limitMinutes'],
+                );
         }
 
         if (isset($allowed['detox'])) {
@@ -384,9 +436,11 @@ PROMPT;
 
             if ($active > 0 || $completed > 0) {
                 $lines[] = sprintf(
-                    'Digital detox: %d tantangan berjalan, %d tantangan selesai.',
+                    'Digital detox: %d tantangan berjalan, %d tantangan selesai, %d selesai dalam %d hari terakhir.',
                     $active,
                     $completed,
+                    $trends['detox']['completedInRange'],
+                    $trends['days'],
                 );
             }
         }
@@ -396,9 +450,11 @@ PROMPT;
 
             if ($garden !== null) {
                 $lines[] = sprintf(
-                    'Garden: level %d, %d experience, %d poin tersedia.',
+                    'Garden: level %d, %d experience, stage %d, progress %d%%, %d poin tersedia.',
                     (int) $garden->level,
                     (int) $garden->experience,
+                    $trends['garden']['stage'],
+                    $trends['garden']['progress'],
                     $this->points->balanceFor($user),
                 );
             }
@@ -429,6 +485,17 @@ PROMPT;
             max(200, (int) config('services.ai.max_context_length', 4000)),
             '',
         );
+    }
+
+    private function moodValue(DailyCheckIn $checkIn): string
+    {
+        $value = $checkIn->getAttribute('mood_label');
+
+        if ($value instanceof MoodType) {
+            return $value->value;
+        }
+
+        return is_string($value) && $value !== '' ? $value : 'tidak dicatat';
     }
 
     /**

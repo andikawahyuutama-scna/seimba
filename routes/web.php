@@ -5,6 +5,7 @@ use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\DailyCheckInController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GardenController;
+use App\Http\Controllers\PersonalInsightController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ScreenTimeController;
 use App\Http\Controllers\TaskController;
@@ -128,8 +129,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:ai')
         ->name('privacy.consents.update');
 
-    Route::inertia('personal-insight', 'personal-insight')
+    Route::get('/personal-insight', [PersonalInsightController::class, 'index'])
         ->name('personal-insight');
+
+    Route::get('/personal-insight/weekly', [PersonalInsightController::class, 'weekly'])
+        ->name('personal-insight.weekly');
 
     Route::inertia('profile', 'profile')
         ->name('profile.demo');

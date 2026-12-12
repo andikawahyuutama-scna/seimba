@@ -1,10 +1,23 @@
 import { BookOpen, CheckCircle2, Smartphone, Sprout } from 'lucide-react';
+import {
+    formatInsightChange,
+    formatInsightMinutes,
+    type InsightStats,
+} from './insight-types';
 
 type Props = {
-    totalCheckIns: number;
+    stats: InsightStats;
 };
 
-export default function InsightStatsGrid({ totalCheckIns }: Props) {
+export default function InsightStatsGrid({ stats }: Props) {
+    const screenTimeChange = stats.screenTime.changePercent;
+    const screenTimeNote =
+        screenTimeChange === null
+            ? 'Belum ada pembanding'
+            : `${formatInsightChange(screenTimeChange)} vs periode lalu`;
+    const screenTimePositive =
+        screenTimeChange !== null && screenTimeChange <= 0;
+
     return (
         <section
             className="personal-insight__stats"
@@ -16,11 +29,13 @@ export default function InsightStatsGrid({ totalCheckIns }: Props) {
                     <CheckCircle2 aria-hidden="true" />
                 </div>
                 <p>
-                    <strong>28 / 32</strong>
-                    <span>88% selesai</span>
+                    <strong>
+                        {stats.tasks.completed} / {stats.tasks.total}
+                    </strong>
+                    <span>{stats.tasks.completionRate}% selesai</span>
                 </p>
                 <i>
-                    <b style={{ width: '88%' }} />
+                    <b style={{ width: `${stats.tasks.completionRate}%` }} />
                 </i>
             </article>
             <article className="personal-insight__stat-card">
@@ -29,8 +44,12 @@ export default function InsightStatsGrid({ totalCheckIns }: Props) {
                     <Smartphone aria-hidden="true" />
                 </div>
                 <p>
-                    <strong>4j 15m</strong>
-                    <span className="is-positive">-18% vs lalu</span>
+                    <strong>
+                        {formatInsightMinutes(stats.screenTime.averageMinutes)}
+                    </strong>
+                    <span className={screenTimePositive ? 'is-positive' : ''}>
+                        {screenTimeNote}
+                    </span>
                 </p>
             </article>
             <article className="personal-insight__stat-card">
@@ -39,8 +58,8 @@ export default function InsightStatsGrid({ totalCheckIns }: Props) {
                     <BookOpen aria-hidden="true" />
                 </div>
                 <p>
-                    <strong>{totalCheckIns} kali</strong>
-                    <span>Mood Baik</span>
+                    <strong>{stats.checkIns.totalInRange} kali</strong>
+                    <span>{stats.checkIns.dominantMood ?? 'Belum ada data'}</span>
                 </p>
             </article>
             <article className="personal-insight__stat-card">
@@ -49,8 +68,10 @@ export default function InsightStatsGrid({ totalCheckIns }: Props) {
                     <Sprout aria-hidden="true" />
                 </div>
                 <p>
-                    <strong>9 Quest</strong>
-                    <span className="is-positive">+290 Poin</span>
+                    <strong>{stats.challenges.completed} Quest</strong>
+                    <span className="is-positive">
+                        +{stats.points.earnedInRange} Poin
+                    </span>
                 </p>
             </article>
         </section>

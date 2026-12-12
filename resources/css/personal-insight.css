@@ -512,6 +512,204 @@
     text-decoration: none;
 }
 
+.personal-insight__range {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid var(--insight-border);
+    border-radius: 16px;
+    padding: 9px 13px;
+    background: #fff;
+}
+
+.personal-insight__range > div:first-child {
+    display: grid;
+    gap: 2px;
+}
+
+.personal-insight__range strong {
+    color: #4b5940;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+.personal-insight__range > div:first-child span {
+    color: #737b6b;
+    font-size: 8px;
+}
+
+.personal-insight__range-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.personal-insight__range-options button {
+    min-height: 26px;
+    padding: 0 10px;
+    border: 1px solid #d7dfcc;
+    border-radius: 999px;
+    background: #f8faf5;
+    color: #46563a;
+    cursor: pointer;
+    font: inherit;
+    font-size: 8px;
+    font-weight: 600;
+}
+
+.personal-insight__range-options button:hover {
+    background: #eaf0e0;
+}
+
+.personal-insight__range-options button.is-active {
+    border-color: #43552f;
+    background: #43552f;
+    color: #fff;
+}
+
+.personal-insight__range-options button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.personal-insight__status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 10px;
+    padding: 7px 12px;
+    background: #f1f5ea;
+    color: #5b684c;
+    font-size: 9px;
+}
+
+.personal-insight__spin {
+    width: 13px;
+    height: 13px;
+    animation: personal-insight-spin 0.9s linear infinite;
+}
+
+.personal-insight__error {
+    border: 1px solid #edd3cd;
+    border-radius: 12px;
+    padding: 8px 12px;
+    background: #fdf3f1;
+    color: #8c3c30;
+    font-size: 9px;
+}
+
+.personal-insight__notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #e5dcc0;
+    border-radius: 16px;
+    padding: 11px 13px;
+    background: #fbf7ea;
+    color: #5f5937;
+}
+
+.personal-insight__notice > svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    color: #7d7443;
+}
+
+.personal-insight__notice > div:nth-child(2) {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+}
+
+.personal-insight__notice strong {
+    color: #4d4c2b;
+    font-size: 9.5px;
+}
+
+.personal-insight__notice p {
+    margin: 0;
+    font-size: 8.5px;
+    line-height: 1.45;
+}
+
+.personal-insight__notice-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 5px;
+}
+
+.personal-insight__notice-actions a {
+    padding: 5px 9px;
+    border: 1px solid #d8c99f;
+    border-radius: 8px;
+    background: #fff;
+    color: #6b5c33;
+    font-size: 8px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.personal-insight__consent {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #e5dcc0;
+    border-radius: 12px;
+    padding: 8px 11px;
+    background: #fbf7ea;
+    color: #6b5c33;
+}
+
+.personal-insight__consent > svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+}
+
+.personal-insight__consent p {
+    flex: 1;
+    margin: 0;
+    font-size: 8.5px;
+    line-height: 1.45;
+}
+
+.personal-insight__consent button {
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    border: 1px solid #d8c99f;
+    border-radius: 8px;
+    background: #fff;
+    color: #6b5c33;
+    cursor: pointer;
+    font: inherit;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.personal-insight__chart-empty {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    padding: 8px 16px;
+    text-align: center;
+}
+
+.personal-insight__chart-empty p {
+    max-width: 260px;
+    margin: 0;
+    color: #737b6b;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+@keyframes personal-insight-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 @media (max-width: 1120px) {
     .personal-insight__stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -561,6 +759,25 @@
 
     .personal-insight__content {
         padding: 0 20px 22px;
+    }
+
+    .personal-insight__range {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .personal-insight__notice {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .personal-insight__notice-actions {
+        width: 100%;
+    }
+
+    .personal-insight__consent {
+        align-items: flex-start;
+        flex-wrap: wrap;
     }
 
     .personal-insight__recommendation-list {
@@ -627,5 +844,7 @@
     .personal-insight-page *::before,
     .personal-insight-page *::after {
         transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
     }
 }

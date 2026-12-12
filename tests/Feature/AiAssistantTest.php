@@ -7,6 +7,7 @@ use App\Enums\TaskPriority;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\DailyCheckIn;
+use App\Models\ScreenTimeEntry;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\UserDataConsent;
@@ -313,6 +314,127 @@ class AiAssistantTest extends TestCase
         $this->assertStringContainsString('Fokus', $system);
         $this->assertStringNotContainsString('Tugas tanpa izin', $system);
         $this->assertStringNotContainsString('Tugas:', $system);
+    }
+
+    public function test_consented_mood_data_adds_a_calculated_trend_line(): void
+    {
+        $this->fakeProvider();
+
+        $user = User::factory()->create();
+
+        DailyCheckIn::factory()->for($user)->create([
+            'check_in_date' => today()->toDateString(),
+            'mood_label' => MoodType::Tenang->value,
+            'energy_level' => 4,
+            'focus_level' => 3,
+        ]);
+
+        UserDataConsent::query()->create([
+            'user_id' => $user->id,
+            'data_category' => 'mood',
+            'is_allowed' => true,
+            'consented_at' => now(),
+            'consent_version' => '2026-12',
+        ]);
+
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), [
+                'message' => 'Bagaimana tren mood-ku?',
+            ])
+            ->assertOk();
+
+        $system = $this->systemPromptFromLastRequest();
+
+        $this->assertStringContainsString('Tren mood 7 hari', $system);
+        $this->assertStringContainsString('rata-rata energi 4', $system);
+    }
+
+    public function test_unconsented_analytics_are_not_sent_to_the_provider(): void
+    {
+        $this->fakeProvider();
+
+        $user = User::factory()->create();
+
+        ScreenTimeEntry::factory()->for($user)->create([
+            'recorded_date' => today()->toDateString(),
+            'total_duration_minutes' => 420,
+        ]);
+
+        DailyCheckIn::factory()->for($user)->create([
+            'check_in_date' => today()->toDateString(),
+            'mood_label' => MoodType::Lelah->value,
+            'energy_level' => 2,
+            'focus_level' => 2,
+        ]);
+
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), [
+                'message' => 'Bagaimana screen time-ku?',
+            ])
+            ->assertOk();
+
+        $system = $this->systemPromptFromLastRequest();
+
+        $this->assertStringNotContainsString('Tren screen time', $system);
+        $this->assertStringNotContainsString('Tren mood', $system);
+        $this->assertStringContainsString('Tidak ada data pribadi yang diizinkan', $system);
+    }
+
+    public function test_consented_screen_time_data_adds_a_trend_line(): void
+    {
+        $this->fakeProvider();
+
+        $user = User::factory()->create();
+
+        ScreenTimeEntry::factory()->for($user)->create([
+            'recorded_date' => today()->toDateString(),
+            'total_duration_minutes' => 240,
+        ]);
+
+        UserDataConsent::query()->create([
+            'user_id' => $user->id,
+            'data_category' => 'screen_time',
+            'is_allowed' => true,
+            'consented_at' => now(),
+            'consent_version' => '2026-12',
+        ]);
+
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), [
+                'message' => 'Bagaimana screen time-ku?',
+            ])
+            ->assertOk();
+
+        $system = $this->systemPromptFromLastRequest();
+
+        $this->assertStringContainsString('Tren screen time 7 hari', $system);
+        $this->assertStringContainsString('240 menit', $system);
+    }
+
+    public function test_system_prompt_separates_facts_from_interpretation_and_disclaims_diagnosis(): void
+    {
+        $this->fakeProvider();
+
+        $user = User::factory()->create();
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), [
+                'message' => 'Halo',
+            ])
+            ->assertOk();
+
+        $system = $this->systemPromptFromLastRequest();
+
+        $this->assertStringContainsString('fakta terhitung', $system);
+        $this->assertStringContainsString('interpretasi', $system);
+        $this->assertStringContainsString('bukan diagnosis', $system);
     }
 
     public function test_provider_failure_returns_a_safe_fallback_reply(): void
