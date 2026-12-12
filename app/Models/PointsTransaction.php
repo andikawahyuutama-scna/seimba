@@ -2,12 +2,27 @@
 
 namespace App\Models;
 
+use Database\Factories\PointsTransactionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string $transaction_type
+ * @property int $amount
+ * @property string|null $source_type
+ * @property int|null $source_id
+ * @property string|null $description
+ * @property array<string, mixed>|null $metadata
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class PointsTransaction extends Model
 {
+    /** @use HasFactory<PointsTransactionFactory> */
     use HasFactory;
 
     protected $fillable = [

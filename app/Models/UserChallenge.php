@@ -2,12 +2,28 @@
 
 namespace App\Models;
 
+use Database\Factories\UserChallengeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int $challenge_id
+ * @property string $status
+ * @property int $progress_value
+ * @property int $target_sessions
+ * @property int $duration_minutes
+ * @property Carbon|null $started_at
+ * @property Carbon|null $completed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class UserChallenge extends Model
 {
+    /** @use HasFactory<UserChallengeFactory> */
     use HasFactory;
 
     protected $fillable = [

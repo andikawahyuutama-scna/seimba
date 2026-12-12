@@ -1,0 +1,187 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Models\UserPreference;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PreferenceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_cannot_update_preferences(): void
+    {
+        $this->patchJson(route('preferences.update'), [
+            'theme' => 'dark',
+        ])->assertUnauthorized();
+    }
+
+    public function test_unverified_users_cannot_update_preferences(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)
+            ->patchJson(route('preferences.update'), [
+                'theme' => 'dark',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_profile_page_returns_safe_preference_defaults(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('profile.demo'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('profile')
+                ->where('preferences.theme', 'system')
+                ->where('preferences.timezone', config('app.timezone'))
+                ->where('preferences.notifications', true)
+                ->where('preferences.reminder_enabled', true)
+                ->where('preferences.daily_goal_minutes', 120)
+                ->where('preferences.preferred_work_duration', 25)
+                ->where('preferences.preferred_break_duration', 5)
+                ->where('preferences.daily_screen_time_limit_minutes', 360)
+                ->where('preferences.daily_check_in_time', '08:00')
+                ->has('preferences.reminder_categories')
+                ->has('privacy.consents')
+                ->has('privacy.categories')
+                ->has('options.themes')
+                ->has('options.timezones')
+                ->has('options.reminderCategories')
+                ->has('account.stats'));
+    }
+
+    public function test_user_can_persist_all_preferences(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), [
+                'theme' => 'dark',
+                'timezone' => 'Asia/Tokyo',
+                'notifications' => false,
+                'reminder_enabled' => false,
+                'daily_goal_minutes' => 90,
+                'preferred_work_duration' => 45,
+                'preferred_break_duration' => 10,
+                'daily_screen_time_limit_minutes' => 240,
+                'daily_check_in_time' => '07:30',
+                'reminder_categories' => [
+                    'upcoming_tasks' => false,
+                    'daily_check_in' => true,
+                ],
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $preferences = $user->preferences()->firstOrFail()->preferences;
+
+        $this->assertSame('dark', $preferences['theme']);
+        $this->assertSame('Asia/Tokyo', $preferences['timezone']);
+        $this->assertFalse($preferences['notifications']);
+        $this->assertFalse($preferences['reminder_enabled']);
+        $this->assertSame(90, $preferences['daily_goal_minutes']);
+        $this->assertSame(45, $preferences['preferred_work_duration']);
+        $this->assertSame(10, $preferences['preferred_break_duration']);
+        $this->assertSame(240, $preferences['daily_screen_time_limit_minutes']);
+        $this->assertSame('07:30', $preferences['daily_check_in_time']);
+        $this->assertFalse($preferences['reminder_categories']['upcoming_tasks']);
+        $this->assertTrue($preferences['reminder_categories']['daily_check_in']);
+        $this->assertTrue($preferences['reminder_categories']['overdue_tasks']);
+    }
+
+    public function test_preferences_are_merged_without_losing_existing_keys(): void
+    {
+        $user = User::factory()->create();
+
+        UserPreference::factory()->for($user)->create([
+            'preferences' => [
+                'timezone' => 'Asia/Makassar',
+                'daily_goal_minutes' => 150,
+                'reminder_categories' => [
+                    'weekly_insight' => false,
+                ],
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), [
+                'theme' => 'light',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $preferences = $user->preferences()->firstOrFail()->preferences;
+
+        $this->assertSame('light', $preferences['theme']);
+        $this->assertSame('Asia/Makassar', $preferences['timezone']);
+        $this->assertSame(150, $preferences['daily_goal_minutes']);
+        $this->assertFalse($preferences['reminder_categories']['weekly_insight']);
+        $this->assertTrue($preferences['reminder_categories']['daily_check_in']);
+    }
+
+    public function test_invalid_preferences_are_rejected(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), ['theme' => 'neon'])
+            ->assertSessionHasErrors('theme');
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), ['timezone' => 'Mars/Olympus'])
+            ->assertSessionHasErrors('timezone');
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), ['daily_goal_minutes' => 1])
+            ->assertSessionHasErrors('daily_goal_minutes');
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), ['preferred_break_duration' => 999])
+            ->assertSessionHasErrors('preferred_break_duration');
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), ['daily_screen_time_limit_minutes' => 0])
+            ->assertSessionHasErrors('daily_screen_time_limit_minutes');
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), ['daily_check_in_time' => '25:99'])
+            ->assertSessionHasErrors('daily_check_in_time');
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), [
+                'reminder_categories' => ['unknown_key' => true],
+            ])
+            ->assertSessionHasErrors('reminder_categories');
+    }
+
+    public function test_preferences_are_scoped_to_the_authenticated_user(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        UserPreference::factory()->for($other)->create([
+            'preferences' => ['theme' => 'dark'],
+        ]);
+
+        $this->actingAs($user)
+            ->patch(route('preferences.update'), [
+                'theme' => 'light',
+                'timezone' => 'Asia/Jakarta',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(
+            'dark',
+            $other->preferences()->firstOrFail()->preferences['theme'],
+        );
+        $this->assertSame(
+            'light',
+            $user->preferences()->firstOrFail()->preferences['theme'],
+        );
+    }
+}

@@ -22,12 +22,39 @@ class PrivacyService
         'recommendations' => 'Rekomendasi',
     ];
 
+    public const DESCRIPTIONS = [
+        'mood' => 'Mood, energi, fokus, dan catatan check-in harian.',
+        'tasks' => 'Daftar tugas, prioritas, tenggat, dan status penyelesaian.',
+        'screen_time' => 'Catatan durasi layar dan kategori penggunaan aplikasi.',
+        'detox' => 'Tantangan digital detox yang diikuti dan progresnya.',
+        'garden' => 'Level, pengalaman, dan kondisi SEIMBA Garden.',
+        'recommendations' => 'Rekomendasi personal yang dihasilkan untukmu.',
+    ];
+
     /**
      * @return array<string, string>
      */
     public function categories(): array
     {
         return self::CATEGORIES;
+    }
+
+    /**
+     * @return list<array{key: string, label: string, description: string}>
+     */
+    public function categoryDetails(): array
+    {
+        $details = [];
+
+        foreach (self::CATEGORIES as $key => $label) {
+            $details[] = [
+                'key' => $key,
+                'label' => $label,
+                'description' => self::DESCRIPTIONS[$key] ?? '',
+            ];
+        }
+
+        return $details;
     }
 
     /**
@@ -52,23 +79,29 @@ class PrivacyService
      */
     public function allowedCategories(User $user): array
     {
-        return $user->userDataConsents()
-            ->get()
-            ->filter(fn (UserDataConsent $consent): bool => $this->recordAllows($consent))
-            ->pluck('data_category')
-            ->filter(fn (mixed $category): bool => is_string($category)
-                && array_key_exists($category, self::CATEGORIES))
-            ->values()
-            ->all();
+        $allowed = [];
+
+        foreach ($user->userDataConsents()->get() as $consent) {
+            if (
+                $this->recordAllows($consent)
+                && array_key_exists($consent->data_category, self::CATEGORIES)
+            ) {
+                $allowed[] = $consent->data_category;
+            }
+        }
+
+        return $allowed;
     }
 
     /**
      * @return list<array{
      *     category: string,
      *     label: string,
+     *     description: string,
      *     allowed: bool,
-     *     consented_at: string|null,
-     *     revoked_at: string|null
+     *     consentedAt: string|null,
+     *     revokedAt: string|null,
+     *     version: string|null
      * }>
      */
     public function consentStateFor(User $user): array
@@ -77,20 +110,23 @@ class PrivacyService
             ->get()
             ->keyBy('data_category');
 
-        return collect(self::CATEGORIES)
-            ->map(function (string $label, string $category) use ($records): array {
-                $consent = $records->get($category);
+        $state = [];
 
-                return [
-                    'category' => $category,
-                    'label' => $label,
-                    'allowed' => $this->recordAllows($consent),
-                    'consentedAt' => $consent?->consented_at?->toIso8601String(),
-                    'revokedAt' => $consent?->revoked_at?->toIso8601String(),
-                ];
-            })
-            ->values()
-            ->all();
+        foreach (self::CATEGORIES as $category => $label) {
+            $consent = $records->get($category);
+
+            $state[] = [
+                'category' => $category,
+                'label' => $label,
+                'description' => self::DESCRIPTIONS[$category] ?? '',
+                'allowed' => $this->recordAllows($consent),
+                'consentedAt' => $consent?->consented_at?->toIso8601String(),
+                'revokedAt' => $consent?->revoked_at?->toIso8601String(),
+                'version' => $consent?->consent_version,
+            ];
+        }
+
+        return $state;
     }
 
     public function setConsent(

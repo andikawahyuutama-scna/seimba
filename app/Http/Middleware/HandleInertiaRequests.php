@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +43,15 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'notificationCenter' => function () use ($request): array {
+                $user = $request->user();
+
+                if ($user === null) {
+                    return ['unreadCount' => 0, 'items' => []];
+                }
+
+                return app(NotificationService::class)->summaryFor($user);
+            },
         ];
     }
 }

@@ -5,13 +5,31 @@ namespace App\Models;
 use App\Enums\RecommendationPriority;
 use App\Enums\RecommendationStatus;
 use App\Enums\RecommendationType;
+use Database\Factories\RecommendationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property RecommendationType $recommendation_type
+ * @property string $title
+ * @property string $message
+ * @property string|null $rationale
+ * @property RecommendationPriority $priority
+ * @property RecommendationStatus $status
+ * @property array<string, mixed>|null $context
+ * @property Carbon|null $generated_at
+ * @property Carbon|null $expires_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class Recommendation extends Model
 {
+    /** @use HasFactory<RecommendationFactory> */
     use HasFactory;
 
     protected $fillable = [

@@ -8,12 +8,16 @@ type Props = {
     reminders: ReminderPreferences;
     onToggleReminder: (key: ReminderKey, checked: boolean) => void;
     onApply: () => void;
+    disabled?: boolean;
+    error?: string | null;
 };
 
 export default function ProfileRemindersCard({
     reminders,
     onToggleReminder,
     onApply,
+    disabled = false,
+    error = null,
 }: Props) {
     return (
         <section className="profile-card profile-card--reminders">
@@ -36,13 +40,19 @@ export default function ProfileRemindersCard({
                     </label>
                 ))}
             </div>
+            {error && (
+                <small className="profile-field__error" role="alert">
+                    {error}
+                </small>
+            )}
             <div className="profile-reminder__actions">
                 <button
                     className="profile-button profile-button--primary"
                     type="button"
                     onClick={onApply}
+                    disabled={disabled}
                 >
-                    Terapkan
+                    {disabled ? 'Menyimpan…' : 'Terapkan'}
                 </button>
             </div>
         </section>

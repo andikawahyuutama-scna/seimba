@@ -133,6 +133,50 @@
     font-size: 9px;
 }
 
+.seimba-notification-menu__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.seimba-notification-menu__count {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #e9eee0;
+    color: #526444;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.seimba-notification-menu__dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: #d78a56;
+    vertical-align: middle;
+}
+
+.seimba-notification-menu__empty {
+    margin: 4px 8px;
+    padding: 12px 8px;
+    color: #72796b;
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.seimba-notification-menu__view-all {
+    justify-content: center;
+    padding: 8px;
+    color: #43552f;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+}
+
 @media (max-width: 680px) {
     .seimba-notification-menu {
         max-height: min(380px, calc(100dvh - 24px));

@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Services\PreferenceService;
+use App\Services\PrivacyService;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ProfilePageController extends Controller
+{
+    private const TIMEZONES = [
+        'Asia/Jakarta' => 'WIB · Asia/Jakarta',
+        'Asia/Makassar' => 'WITA · Asia/Makassar',
+        'Asia/Jayapura' => 'WIT · Asia/Jayapura',
+        'Asia/Singapore' => 'Singapura · Asia/Singapore',
+        'Asia/Kuala_Lumpur' => 'Kuala Lumpur · Asia/Kuala_Lumpur',
+        'Asia/Bangkok' => 'Bangkok · Asia/Bangkok',
+        'Asia/Tokyo' => 'Tokyo · Asia/Tokyo',
+        'Australia/Sydney' => 'Sydney · Australia/Sydney',
+        'Europe/London' => 'London · Europe/London',
+        'America/New_York' => 'New York · America/New_York',
+        'America/Los_Angeles' => 'Los Angeles · America/Los_Angeles',
+        'UTC' => 'UTC',
+    ];
+
+    public function __construct(
+        private readonly PreferenceService $preferences,
+        private readonly PrivacyService $privacy,
+    ) {}
+
+    public function __invoke(Request $request): Response
+    {
+        $user = $request->user();
+        $preferences = $this->preferences->for($user);
+
+        return Inertia::render('profile', [
+            'account' => [
+                'name' => $user->name,
+                'email' => $user->email,
+                'joinedAt' => $user->created_at?->toIso8601String(),
+                'joinedLabel' => $user->created_at !== null
+                    ? $this->localized(CarbonImmutable::parse($user->created_at))->translatedFormat('F Y')
+                    : null,
+                'stats' => [
+                    'streakDays' => $this->streakDays($user),
+                    'consistency' => $this->consistency($user),
+                    'challenges' => $user->userChallenges()
+                        ->where('status', 'completed')
+                        ->count(),
+                ],
+            ],
+            'preferences' => $preferences,
+            'privacy' => [
+                'consents' => $this->privacy->consentStateFor($user),
+                'categories' => $this->privacy->categoryDetails(),
+            ],
+            'options' => [
+                'themes' => [
+                    ['value' => 'light', 'label' => 'Terang'],
+                    ['value' => 'dark', 'label' => 'Gelap'],
+                    ['value' => 'system', 'label' => 'Ikuti sistem'],
+                ],
+                'timezones' => $this->timezoneOptions($preferences),
+                'reminderCategories' => [
+                    ['value' => 'upcoming_tasks', 'label' => 'Tugas mendekati tenggat', 'description' => 'Pengingat 24 jam sebelum tenggat.'],
+                    ['value' => 'overdue_tasks', 'label' => 'Tugas melewati tenggat', 'description' => 'Pengingat harian untuk tugas yang terlambat.'],
+                    ['value' => 'daily_check_in', 'label' => 'Check-in harian', 'description' => 'Pengingat sesuai jam check-in pilihanmu.'],
+                    ['value' => 'work_break', 'label' => 'Jeda kerja', 'description' => 'Saran jeda setelah satu blok fokus.'],
+                    ['value' => 'screen_time', 'label' => 'Screen time', 'description' => 'Pengingat saat durasi layar melewati batas.'],
+                    ['value' => 'digital_habits', 'label' => 'Kebiasaan digital', 'description' => 'Dorongan aktivitas offline di sore hari.'],
+                    ['value' => 'weekly_insight', 'label' => 'Insight mingguan', 'description' => 'Rangkuman mingguan setiap Minggu malam.'],
+                ],
+            ],
+        ]);
+    }
+
+    private function localized(CarbonImmutable $date): CarbonImmutable
+    {
+        $localized = $date->locale('id');
+
+        return is_string($localized) ? $date : $localized;
+    }
+
+    private function streakDays(User $user): int
+    {
+        $dates = $user->dailyCheckIns()
+            ->orderByDesc('check_in_date')
+            ->limit(400)
+            ->get(['check_in_date'])
+            ->map(fn ($checkIn): string => CarbonImmutable::parse($checkIn->check_in_date)->toDateString())
+            ->flip();
+
+        $streak = 0;
+        $cursor = CarbonImmutable::parse(today()->toDateString());
+
+        while ($dates->has($cursor->toDateString())) {
+            $streak++;
+            $cursor = $cursor->subDay();
+        }
+
+        return $streak;
+    }
+
+    private function consistency(User $user): int
+    {
+        $tracked = $user->dailyCheckIns()
+            ->whereDate('check_in_date', '>=', today()->subDays(29)->toDateString())
+            ->count();
+
+        return (int) min(100, round(($tracked / 30) * 100));
+    }
+
+    /**
+     * @param  array<string, mixed>  $preferences
+     * @return list<array{value: string, label: string}>
+     */
+    private function timezoneOptions(array $preferences): array
+    {
+        $options = self::TIMEZONES;
+        $current = is_string($preferences['timezone'] ?? null)
+            ? $preferences['timezone']
+            : (string) config('app.timezone');
+
+        if (! array_key_exists($current, $options)) {
+            $options = [$current => $current] + $options;
+        }
+
+        $result = [];
+
+        foreach ($options as $value => $label) {
+            $result[] = [
+                'value' => $value,
+                'label' => $label,
+            ];
+        }
+
+        return $result;
+    }
+}

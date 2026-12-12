@@ -5,8 +5,11 @@ use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\DailyCheckInController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GardenController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PersonalInsightController;
+use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\PrivacyController;
+use App\Http\Controllers\ProfilePageController;
 use App\Http\Controllers\ScreenTimeController;
 use App\Http\Controllers\TaskController;
 use App\Models\User;
@@ -122,6 +125,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:ai')
         ->name('ai.conversations.destroy');
 
+    Route::get('/privacy', [PrivacyController::class, 'show'])
+        ->name('privacy.index');
+
+    Route::get('/privacy/export', [PrivacyController::class, 'export'])
+        ->middleware('throttle:privacy')
+        ->name('privacy.export');
+
+    Route::delete('/privacy/ai-conversations', [PrivacyController::class, 'destroyAiConversations'])
+        ->middleware('throttle:privacy')
+        ->name('privacy.ai-conversations.destroy');
+
     Route::get('/privacy/consents', [PrivacyController::class, 'index'])
         ->name('privacy.consents.index');
 
@@ -129,13 +143,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:ai')
         ->name('privacy.consents.update');
 
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead'])
+        ->middleware('throttle:notifications')
+        ->name('notifications.read-all');
+
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])
+        ->middleware('throttle:notifications')
+        ->name('notifications.read');
+
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])
+        ->middleware('throttle:notifications')
+        ->name('notifications.destroy');
+
+    Route::patch('/preferences', [PreferenceController::class, 'update'])
+        ->middleware('throttle:preferences')
+        ->name('preferences.update');
+
     Route::get('/personal-insight', [PersonalInsightController::class, 'index'])
         ->name('personal-insight');
 
     Route::get('/personal-insight/weekly', [PersonalInsightController::class, 'weekly'])
         ->name('personal-insight.weekly');
 
-    Route::inertia('profile', 'profile')
+    Route::get('/profile', ProfilePageController::class)
         ->name('profile.demo');
 });
 

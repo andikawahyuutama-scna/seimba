@@ -1,5 +1,31 @@
-export type ReminderKey = 'morning' | 'screenBreak' | 'weeklyInsight';
+export type ReminderKey =
+    | 'morning'
+    | 'screenBreak'
+    | 'weeklyInsight'
+    | 'upcomingTasks'
+    | 'overdueTasks'
+    | 'workBreak'
+    | 'digitalHabits';
 export type ReminderPreferences = Record<ReminderKey, boolean>;
+
+export type PreferenceOption = {
+    value: string;
+    label: string;
+};
+
+export type PreferenceFormValues = {
+    theme: string;
+    timezone: string;
+    notifications: boolean;
+    reminder_enabled: boolean;
+    daily_goal_minutes: number;
+    preferred_work_duration: number;
+    preferred_break_duration: number;
+    daily_screen_time_limit_minutes: number;
+    daily_check_in_time: string;
+};
+
+export type ReminderCategoryValues = Record<string, boolean>;
 
 export type ProfileFormValues = {
     name: string;
@@ -15,25 +41,91 @@ export type ProfileFormValues = {
 
 export const reminderItems: {
     key: ReminderKey;
+    preferenceKey: string;
     title: string;
     description: string;
 }[] = [
     {
         key: 'morning',
+        preferenceKey: 'daily_check_in',
         title: 'Pengingat check-in pagi',
-        description: 'Setiap hari pukul 08.00 WIB',
+        description: 'Sesuai jam check-in pilihanmu',
+    },
+    {
+        key: 'upcomingTasks',
+        preferenceKey: 'upcoming_tasks',
+        title: 'Tugas mendekati tenggat',
+        description: 'Pengingat 24 jam sebelum tenggat',
+    },
+    {
+        key: 'overdueTasks',
+        preferenceKey: 'overdue_tasks',
+        title: 'Tugas melewati tenggat',
+        description: 'Pengingat harian untuk tugas terlambat',
+    },
+    {
+        key: 'workBreak',
+        preferenceKey: 'work_break',
+        title: 'Jeda kerja',
+        description: 'Saran jeda setelah satu blok fokus',
     },
     {
         key: 'screenBreak',
+        preferenceKey: 'screen_time',
         title: 'Jeda layar sore',
-        description: 'Peringatan saat screen time > 4 jam',
+        description: 'Peringatan saat screen time melewati batas',
+    },
+    {
+        key: 'digitalHabits',
+        preferenceKey: 'digital_habits',
+        title: 'Kebiasaan digital',
+        description: 'Dorongan aktivitas offline di sore hari',
     },
     {
         key: 'weeklyInsight',
+        preferenceKey: 'weekly_insight',
         title: 'Ringkasan insight mingguan',
         description: 'Setiap Minggu malam',
     },
 ];
+
+export type ProfilePageProps = {
+    account: {
+        name: string;
+        email: string;
+        joinedAt: string | null;
+        joinedLabel: string | null;
+        stats: {
+            streakDays: number;
+            consistency: number;
+            challenges: number;
+        };
+    };
+    preferences: PreferenceFormValues & {
+        reminder_categories: ReminderCategoryValues;
+    };
+    privacy: {
+        consents: {
+            category: string;
+            label: string;
+            description: string;
+            allowed: boolean;
+            consentedAt: string | null;
+            revokedAt: string | null;
+            version: string | null;
+        }[];
+        categories: { key: string; label: string; description: string }[];
+    };
+    options: {
+        themes: PreferenceOption[];
+        timezones: PreferenceOption[];
+        reminderCategories: {
+            value: string;
+            label: string;
+            description: string;
+        }[];
+    };
+};
 
 export function getInitials(name: string) {
     return name

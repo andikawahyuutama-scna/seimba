@@ -2,13 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Database\Factories\ScreenTimeEntryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $screen_time_import_id
+ * @property Carbon $recorded_date
+ * @property int $total_duration_minutes
+ * @property string $source_type
+ * @property string|null $notes
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class ScreenTimeEntry extends Model
 {
+    /** @use HasFactory<ScreenTimeEntryFactory> */
     use HasFactory;
 
     protected $fillable = [

@@ -3,12 +3,27 @@
 namespace App\Models;
 
 use App\Enums\MoodType;
-use Illuminate\Database\Eloquent\Model;
+use Database\Factories\DailyCheckInFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property Carbon $check_in_date
+ * @property int|null $mood_score
+ * @property int|null $energy_level
+ * @property int|null $focus_level
+ * @property MoodType|null $mood_label
+ * @property string|null $notes
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class DailyCheckIn extends Model
 {
+    /** @use HasFactory<DailyCheckInFactory> */
     use HasFactory;
 
     protected $fillable = [

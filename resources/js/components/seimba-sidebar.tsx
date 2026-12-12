@@ -1,12 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     Activity,
+    Bell,
     CircleHelp,
     LayoutDashboard,
     Leaf,
     LogOut,
     ListTodo,
     MonitorSmartphone,
+    ShieldCheck,
     Smartphone,
     Smile,
     Sprout,
@@ -56,6 +58,18 @@ const navigation = [
         icon: Activity,
         key: 'personal-insight',
     },
+    {
+        title: 'Notifikasi',
+        href: '/notifications',
+        icon: Bell,
+        key: 'notifications',
+    },
+    {
+        title: 'Privasi & Data',
+        href: '/privacy',
+        icon: ShieldCheck,
+        key: 'privacy',
+    },
 ];
 
 type Props = {
@@ -67,6 +81,8 @@ type Props = {
         | 'digital-detox'
         | 'seimba-garden'
         | 'personal-insight'
+        | 'notifications'
+        | 'privacy'
         | 'profile';
     onOpenAssistant: () => void;
 };

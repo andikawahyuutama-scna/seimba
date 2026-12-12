@@ -68,16 +68,12 @@ export default function ProfileSuccessDialog({
                                 <span key={item.key}>
                                     {item.key === 'morning' ? (
                                         <Clock3 aria-hidden="true" />
-                                    ) : item.key === 'screenBreak' ? (
-                                        <Bell aria-hidden="true" />
-                                    ) : (
+                                    ) : item.key === 'weeklyInsight' ? (
                                         <Flame aria-hidden="true" />
+                                    ) : (
+                                        <Bell aria-hidden="true" />
                                     )}
-                                    {item.key === 'morning'
-                                        ? 'Pagi 08.00 WIB'
-                                        : item.key === 'screenBreak'
-                                          ? 'Jeda > 4 Jam'
-                                          : 'Insight Mingguan'}
+                                    {item.title}
                                 </span>
                             ))
                         ) : (
