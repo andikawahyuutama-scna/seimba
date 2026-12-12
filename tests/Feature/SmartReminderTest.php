@@ -308,6 +308,44 @@ class SmartReminderTest extends TestCase
         $this->assertSame(1, $user->notifications()->count());
     }
 
+    public function test_corrupt_stored_timezone_falls_back_without_aborting(): void
+    {
+        $user = $this->userWithPreferences([
+            'timezone' => 'Not/A-Real-Zone',
+            'reminder_categories' => ['upcoming_tasks' => false, 'overdue_tasks' => false, 'daily_check_in' => true, 'work_break' => false, 'digital_habits' => false, 'screen_time' => false, 'weekly_insight' => false],
+        ]);
+
+        $sent = $this->reminders()->sendDueFor(
+            $user,
+            CarbonImmutable::parse('2026-12-14 08:05:00', 'Asia/Jakarta'),
+        );
+
+        $this->assertSame(['daily-check-in:2026-12-14'], $sent);
+    }
+
+    public function test_command_continues_after_one_user_fails(): void
+    {
+        $failing = User::factory()->create();
+        $healthy = User::factory()->create();
+
+        $reminders = \Mockery::mock(ReminderService::class);
+        $reminders->shouldReceive('sendDueFor')->andReturnUsing(
+            function (User $user) use ($failing): array {
+                if ($user->id === $failing->id) {
+                    throw new \RuntimeException('Corrupt preference row.');
+                }
+
+                return ['delivered'];
+            },
+        );
+
+        $this->app->instance(ReminderService::class, $reminders);
+
+        $this->artisan('seimba:send-reminders')
+            ->expectsOutputToContain('Sent 1 reminder(s).')
+            ->assertSuccessful();
+    }
+
     public function test_preference_service_reports_reminder_gating(): void
     {
         $user = $this->userWithPreferences(['notifications' => false]);

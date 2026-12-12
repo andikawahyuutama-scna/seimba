@@ -30,11 +30,10 @@ class DashboardService
     {
         $today = today();
 
-        $tasks = $user->tasks()->get();
-        $totalTasks = $tasks->count();
-        $completedTasks = $tasks->filter(
-            fn (Task $task): bool => $task->status === TaskStatus::Completed,
-        )->count();
+        $totalTasks = $user->tasks()->count();
+        $completedTasks = $user->tasks()
+            ->where('status', TaskStatus::Completed->value)
+            ->count();
         $taskProgress = $totalTasks > 0
             ? (int) round(($completedTasks / $totalTasks) * 100)
             : 0;

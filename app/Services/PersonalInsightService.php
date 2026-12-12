@@ -159,23 +159,24 @@ class PersonalInsightService
             $range['previousEnd'],
         );
 
-        $tasks = $user->tasks()->get();
-        $completedTasks = $tasks->filter(
-            fn (Task $task): bool => $this->taskStatus($task) === TaskStatus::Completed,
-        );
-        $pendingTasks = $tasks->filter(
-            fn (Task $task): bool => $this->taskStatus($task) === TaskStatus::Pending,
-        );
-        $overdueTasks = $pendingTasks->filter(function (Task $task): bool {
-            $dueAt = $this->dateOf($task, 'due_at');
-
-            return $dueAt !== null && $dueAt->lt(now());
-        });
-        $completedInRange = $tasks->filter(function (Task $task) use ($start, $end): bool {
-            $completedAt = $this->dateOf($task, 'completed_at');
-
-            return $completedAt !== null && $completedAt->between($start, $end->endOfDay());
-        });
+        $totalTasks = $user->tasks()->count();
+        $completedTasks = $user->tasks()
+            ->where('status', TaskStatus::Completed->value)
+            ->count();
+        $pendingTasks = $user->tasks()
+            ->where('status', TaskStatus::Pending->value)
+            ->count();
+        $overdueTasks = $user->tasks()
+            ->where('status', TaskStatus::Pending->value)
+            ->whereNotNull('due_at')
+            ->where('due_at', '<', now())
+            ->count();
+        // Only the selected window is needed for the productivity chart, so
+        // the full task history is never loaded into memory.
+        $completedInRange = $user->tasks()
+            ->whereNotNull('completed_at')
+            ->whereBetween('completed_at', [$start, $end->endOfDay()])
+            ->get();
         $completedPreviousPeriod = $user->tasks()
             ->whereNotNull('completed_at')
             ->whereBetween('completed_at', [$range['previousStart'], $range['previousEnd']->endOfDay()])
@@ -312,11 +313,11 @@ class PersonalInsightService
             ],
             'stats' => [
                 'tasks' => [
-                    'total' => $tasks->count(),
-                    'completed' => $completedTasks->count(),
-                    'pending' => $pendingTasks->count(),
-                    'overdue' => $overdueTasks->count(),
-                    'completionRate' => $this->percent($completedTasks->count(), $tasks->count()),
+                    'total' => $totalTasks,
+                    'completed' => $completedTasks,
+                    'pending' => $pendingTasks,
+                    'overdue' => $overdueTasks,
+                    'completionRate' => $this->percent($completedTasks, $totalTasks),
                     'completedInRange' => $completedInRange->count(),
                     'completedPreviousPeriod' => $completedPreviousPeriod,
                     'changePercent' => $this->percentChange(
@@ -408,8 +409,8 @@ class PersonalInsightService
                         (float) $completedInRange->count(),
                         (float) $completedPreviousPeriod,
                     ),
-                    'pendingTasks' => $pendingTasks->count(),
-                    'overdueTasks' => $overdueTasks->count(),
+                    'pendingTasks' => $pendingTasks,
+                    'overdueTasks' => $overdueTasks,
                     'activityCount' => $activities->count(),
                     'offlineMinutes' => (int) $activities->sum(
                         fn (Activity $activity): int => $activity->is_offline
@@ -785,17 +786,6 @@ class PersonalInsightService
         }
 
         return is_string($value) ? $value : null;
-    }
-
-    private function taskStatus(Task $task): ?TaskStatus
-    {
-        $value = $task->getAttribute('status');
-
-        if ($value instanceof TaskStatus) {
-            return $value;
-        }
-
-        return is_string($value) ? TaskStatus::tryFrom($value) : null;
     }
 
     private function screenTimeLimitFor(User $user): int

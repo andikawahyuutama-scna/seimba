@@ -21,4 +21,5 @@ Artisan::command('inspire', function () {
 */
 Schedule::command('seimba:send-reminders')
     ->everyFifteenMinutes()
-    ->withoutOverlapping();
+    ->withoutOverlapping()
+    ->onOneServer();

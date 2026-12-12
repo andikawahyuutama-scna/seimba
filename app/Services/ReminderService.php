@@ -33,13 +33,14 @@ class ReminderService
     {
         $preferences = $this->preferences->for($user);
 
-        if (! $this->preferences->remindersEnabled($user)) {
+        if (
+            ! (bool) ($preferences['notifications'] ?? true)
+            || ! (bool) ($preferences['reminder_enabled'] ?? true)
+        ) {
             return [];
         }
 
-        $timezone = is_string($preferences['timezone'] ?? null)
-            ? $preferences['timezone']
-            : (string) config('app.timezone', 'Asia/Jakarta');
+        $timezone = $this->safeTimezone($preferences['timezone'] ?? null);
 
         $localNow = CarbonImmutable::instance($now ?? now())->setTimezone($timezone);
         $categories = is_array($preferences['reminder_categories'] ?? null)
@@ -364,6 +365,22 @@ class ReminderService
     private function enabled(array $categories, string $key): bool
     {
         return (bool) ($categories[$key] ?? false);
+    }
+
+    /**
+     * A corrupted or outdated stored timezone must never abort the scheduler.
+     */
+    private function safeTimezone(mixed $value): string
+    {
+        if (is_string($value) && in_array($value, timezone_identifiers_list(), true)) {
+            return $value;
+        }
+
+        $fallback = (string) config('app.timezone', 'Asia/Jakarta');
+
+        return in_array($fallback, timezone_identifiers_list(), true)
+            ? $fallback
+            : 'UTC';
     }
 
     private function minutesOfDay(CarbonImmutable $time): int

@@ -6,7 +6,6 @@ use App\Enums\TaskStatus;
 use App\Models\DailyCheckIn;
 use App\Models\Task;
 use App\Models\User;
-use Illuminate\Support\Carbon;
 
 class LifeBalanceService
 {

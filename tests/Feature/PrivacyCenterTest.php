@@ -99,6 +99,18 @@ class PrivacyCenterTest extends TestCase
         $this->assertNotNull($consent->fresh()->revoked_at);
     }
 
+    public function test_export_is_not_cacheable(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('privacy.export'))
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertHeader('Pragma', 'no-cache')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
     public function test_export_returns_only_the_authenticated_users_data(): void
     {
         $user = User::factory()->create(['name' => 'Pemilik Data']);

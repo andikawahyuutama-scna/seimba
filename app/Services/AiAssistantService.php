@@ -312,6 +312,13 @@ PROMPT;
     private function contextText(User $user): string
     {
         $allowed = array_flip($this->privacy->allowedCategories($user));
+
+        if ($allowed === []) {
+            // Skip the heavier analytics bundle entirely when no personal
+            // data category has been consented to.
+            return 'Tidak ada data pribadi yang diizinkan. Jangan menebak kondisi pengguna.';
+        }
+
         $lines = [];
         $trends = $this->insights->trendsForAi($user);
 

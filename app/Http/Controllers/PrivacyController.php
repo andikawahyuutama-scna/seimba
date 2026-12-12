@@ -51,6 +51,8 @@ class PrivacyController extends Controller
             [
                 'Content-Disposition' => 'attachment; filename="'.$filename.'"',
                 'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'no-store, private',
+                'Pragma' => 'no-cache',
             ],
             JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         );
