@@ -1,5 +1,5 @@
 import { CircleCheck } from 'lucide-react';
-import type { DetoxChallenge } from '@/components/seimba-demo-context';
+import type { DetoxChallenge } from './detox-types';
 import {
     challengeIcons,
     detoxFilters,

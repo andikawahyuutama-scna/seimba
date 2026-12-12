@@ -6,6 +6,7 @@ import {
     Leaf,
     LogOut,
     ListTodo,
+    MonitorSmartphone,
     Smartphone,
     Smile,
     Sprout,
@@ -32,6 +33,12 @@ const navigation = [
         key: 'task-planner',
     },
     {
+        title: 'Screen Time',
+        href: '/screen-time',
+        icon: MonitorSmartphone,
+        key: 'screen-time',
+    },
+    {
         title: 'Digital Detox Quest',
         href: '/digital-detox',
         icon: Smartphone,
@@ -56,6 +63,7 @@ type Props = {
         | 'dashboard'
         | 'mood-energy'
         | 'task-planner'
+        | 'screen-time'
         | 'digital-detox'
         | 'seimba-garden'
         | 'personal-insight'

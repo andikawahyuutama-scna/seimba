@@ -7,7 +7,7 @@ import {
     Smartphone,
     TreePine,
 } from 'lucide-react';
-import type { DetoxChallenge } from '@/components/seimba-demo-context';
+import type { DetoxChallenge } from './detox-types';
 
 export type ChallengeFilter = 'Semua' | 'Aktif' | 'Selesai';
 

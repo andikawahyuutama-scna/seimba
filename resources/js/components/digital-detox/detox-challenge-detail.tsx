@@ -1,5 +1,5 @@
 import { Activity, CircleCheck } from 'lucide-react';
-import type { DetoxChallenge } from '@/components/seimba-demo-context';
+import type { DetoxChallenge } from './detox-types';
 import { challengeIcons } from './detox-constants';
 
 type Props = {
@@ -7,6 +7,7 @@ type Props = {
     durationDraft: number;
     sessionsDraft: number;
     notice: string;
+    busy: boolean;
     onDurationChange: (value: number) => void;
     onSessionsChange: (value: number) => void;
     onCompleteSession: () => void;
@@ -18,13 +19,25 @@ export default function DetoxChallengeDetail({
     durationDraft,
     sessionsDraft,
     notice,
+    busy,
     onDurationChange,
     onSessionsChange,
     onCompleteSession,
     onSaveTarget,
 }: Props) {
     const SelectedIcon = challengeIcons[challenge.icon];
-    const isCompleted = challenge.completedSessions >= challenge.targetSessions;
+    const isFailed = challenge.status === 'failed';
+    const isCompleted =
+        challenge.status === 'completed' ||
+        challenge.completedSessions >= challenge.targetSessions;
+    const notStarted = !challenge.started;
+    const primaryLabel = isFailed
+        ? 'Tantangan Gagal'
+        : isCompleted
+          ? 'Tantangan Selesai'
+          : notStarted
+            ? 'Mulai Tantangan'
+            : 'Selesaikan Tantangan';
     const progressPercent = Math.min(
         100,
         (challenge.completedSessions / challenge.targetSessions) * 100,
@@ -76,6 +89,7 @@ export default function DetoxChallengeDetail({
                             min={1}
                             max={180}
                             value={durationDraft}
+                            disabled={busy || isCompleted || isFailed}
                             onChange={(event) =>
                                 onDurationChange(Number(event.target.value))
                             }
@@ -88,6 +102,7 @@ export default function DetoxChallengeDetail({
                             min={1}
                             max={10}
                             value={sessionsDraft}
+                            disabled={busy || isCompleted || isFailed}
                             onChange={(event) =>
                                 onSessionsChange(Number(event.target.value))
                             }
@@ -98,16 +113,17 @@ export default function DetoxChallengeDetail({
                 <button
                     className="digital-detox__complete-button"
                     type="button"
-                    disabled={isCompleted}
+                    disabled={isCompleted || isFailed || busy}
                     onClick={onCompleteSession}
                 >
                     <CircleCheck aria-hidden="true" />
-                    {isCompleted ? 'Tantangan Selesai' : 'Selesaikan Tantangan'}
+                    {busy ? 'Memproses...' : primaryLabel}
                 </button>
 
                 <button
                     className="digital-detox__save-button"
                     type="button"
+                    disabled={busy || isCompleted || isFailed}
                     onClick={onSaveTarget}
                 >
                     Simpan Target

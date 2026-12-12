@@ -12,7 +12,11 @@ import { useState } from 'react';
 import '../../css/dashboard.css';
 import '../../css/seimba-garden.css';
 import DashboardActivitySummary from '@/components/dashboard/dashboard-activity-summary';
-import { weekDays, type DashboardHabit, type DashboardMetric } from '@/components/dashboard/dashboard-data';
+import {
+    weekDays,
+    type DashboardHabit,
+    type DashboardMetric,
+} from '@/components/dashboard/dashboard-data';
 import DashboardDetoxCard, {
     type DashboardChallengeItem,
 } from '@/components/dashboard/dashboard-detox-card';
@@ -29,8 +33,7 @@ import DashboardScreenTimeCard, {
 import DashboardTaskNotice from '@/components/dashboard/dashboard-task-notice';
 import DashboardTasksCard from '@/components/dashboard/dashboard-tasks-card';
 import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
-import type { GardenItemId } from '@/components/seimba-demo-context';
-import { getGardenProgress } from '@/components/seimba-garden-scene';
+import type { GardenItemId } from '@/components/seimba-garden/garden-types';
 import SeimbaSidebar from '@/components/seimba-sidebar';
 
 type DashboardTaskItem = {
@@ -109,7 +112,11 @@ export default function Dashboard() {
     const [taskNotificationOpen, setTaskNotificationOpen] = useState(true);
     const [processing, setProcessing] = useState(false);
 
-    const gardenProgress = getGardenProgress(garden.growthPoints);
+    const gardenProgress = {
+        stage: garden.stage,
+        target: garden.target,
+        progress: garden.progress,
+    };
     const recommendation = recommendations[0] ?? null;
 
     const dashboardMetrics: DashboardMetric[] = activitySummary.map(
@@ -232,9 +239,7 @@ export default function Dashboard() {
 
                         <div className="seimba-dashboard__top-grid">
                             <DashboardMoodCard todayCheckIn={todayCheckIn} />
-                            <DashboardScreenTimeCard
-                                screenTime={screenTime}
-                            />
+                            <DashboardScreenTimeCard screenTime={screenTime} />
                         </div>
 
                         <DashboardActivitySummary metrics={dashboardMetrics} />

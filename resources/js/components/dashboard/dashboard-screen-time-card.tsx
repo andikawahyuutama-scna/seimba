@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+
 export type ScreenTimeCategorySummary = {
     key: string;
     label: string;
@@ -7,6 +9,7 @@ export type ScreenTimeCategorySummary = {
 export type DashboardScreenTime = {
     totalMinutes: number;
     limitMinutes: number;
+    hasData?: boolean;
     byCategory: ScreenTimeCategorySummary[];
 };
 
@@ -62,6 +65,12 @@ export default function DashboardScreenTimeCard({
                 <strong>{formatMinutes(screenTime.totalMinutes)}</strong>
                 <small>Batas: {formatMinutes(screenTime.limitMinutes)}</small>
             </div>
+            <Link
+                href="/screen-time"
+                className="seimba-dashboard__screen-detail"
+            >
+                Kelola screen time
+            </Link>
             <div
                 className="seimba-dashboard__screen-bar"
                 aria-label={`Pemakaian layar ${formatMinutes(screenTime.totalMinutes)} dari batas ${formatMinutes(screenTime.limitMinutes)}`}

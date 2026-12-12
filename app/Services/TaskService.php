@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\DB;
 
 class TaskService
 {
+    public const TASK_COMPLETION_REWARD = 25;
+
+    public function __construct(private readonly PointsService $points) {}
+
     /**
      * @param  array{category?: string|null, status?: string|null}  $filters
      * @return Collection<int, Task>
@@ -37,7 +41,7 @@ class TaskService
         return DB::transaction(function () use ($user, $data): Task {
             $status = TaskStatus::tryFrom((string) ($data['status'] ?? '')) ?? TaskStatus::Pending;
 
-            return $user->tasks()->create([
+            $task = $user->tasks()->create([
                 'title' => $data['title'],
                 'description' => $data['description'] ?? null,
                 'category' => $data['category'],
@@ -48,6 +52,10 @@ class TaskService
                 'estimated_duration_minutes' => $data['estimated_duration_minutes'] ?? null,
                 'completed_at' => $status === TaskStatus::Completed ? now() : null,
             ]);
+
+            $this->rewardCompletion($task);
+
+            return $task->refresh();
         });
     }
 
@@ -87,6 +95,8 @@ class TaskService
 
             $task->save();
 
+            $this->rewardCompletion($task);
+
             return $task->refresh();
         });
     }
@@ -105,7 +115,31 @@ class TaskService
             $task->completed_at = $completed ? null : now();
             $task->save();
 
+            $this->rewardCompletion($task);
+
             return $task->refresh();
         });
+    }
+
+    private function rewardCompletion(Task $task): void
+    {
+        if ($task->status !== TaskStatus::Completed) {
+            return;
+        }
+
+        $user = $task->user;
+
+        if ($user === null) {
+            return;
+        }
+
+        $this->points->award(
+            $user,
+            self::TASK_COMPLETION_REWARD,
+            'task',
+            $task->id,
+            'Reward menyelesaikan tugas',
+            ['task_id' => $task->id],
+        );
     }
 }

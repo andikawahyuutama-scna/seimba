@@ -1,4 +1,4 @@
-import type { GardenItemId } from '@/components/seimba-demo-context';
+import type { GardenItemId } from '@/components/seimba-garden/garden-types';
 
 type Props = {
     growthPoints: number;

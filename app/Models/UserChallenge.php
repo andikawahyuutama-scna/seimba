@@ -15,6 +15,8 @@ class UserChallenge extends Model
         'challenge_id',
         'status',
         'progress_value',
+        'target_sessions',
+        'duration_minutes',
         'started_at',
         'completed_at',
     ];
@@ -23,6 +25,8 @@ class UserChallenge extends Model
     {
         return [
             'progress_value' => 'integer',
+            'target_sessions' => 'integer',
+            'duration_minutes' => 'integer',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
         ];

@@ -18,6 +18,7 @@ void createInertiaApp({
             case name === 'mood-energy':
             case name === 'mood-energy-history':
             case name === 'task-planner':
+            case name === 'screen-time':
             case name === 'digital-detox':
             case name === 'seimba-garden':
             case name === 'personal-insight':

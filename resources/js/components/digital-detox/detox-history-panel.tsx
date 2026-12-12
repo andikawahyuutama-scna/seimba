@@ -17,15 +17,24 @@ export default function DetoxHistoryPanel({
                 <span>Terbaru</span>
             </header>
             <ul>
-                {items.slice(0, 4).map((item) => (
-                    <li key={item.id}>
+                {items.length === 0 ? (
+                    <li>
                         <p>
-                            <strong>{item.challengeTitle}</strong>
-                            <span>{item.timeLabel}</span>
+                            <strong>Belum ada riwayat</strong>
+                            <span>Selesaikan tantangan pertamamu.</span>
                         </p>
-                        <b>+{item.points} Poin</b>
                     </li>
-                ))}
+                ) : (
+                    items.slice(0, 4).map((item) => (
+                        <li key={item.id}>
+                            <p>
+                                <strong>{item.challengeTitle}</strong>
+                                <span>{item.timeLabel}</span>
+                            </p>
+                            <b>+{item.points} Poin</b>
+                        </li>
+                    ))
+                )}
             </ul>
         </section>
     );

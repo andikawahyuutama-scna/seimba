@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\DailyCheckInController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GardenController;
+use App\Http\Controllers\ScreenTimeController;
 use App\Http\Controllers\TaskController;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -48,6 +51,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/task-planner', [TaskController::class, 'index'])
         ->name('task-planner');
 
+    Route::get('/screen-time', [ScreenTimeController::class, 'index'])
+        ->name('screen-time');
+
+    Route::post('/screen-time', [ScreenTimeController::class, 'store'])
+        ->name('screen-time.store');
+
+    Route::patch('/screen-time/{screenTime}', [ScreenTimeController::class, 'update'])
+        ->name('screen-time.update');
+
+    Route::delete('/screen-time/{screenTime}', [ScreenTimeController::class, 'destroy'])
+        ->name('screen-time.destroy');
+
     Route::post('/tasks', [TaskController::class, 'store'])
         ->name('tasks.store');
 
@@ -60,11 +75,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/tasks/{task}/toggle', [TaskController::class, 'toggle'])
         ->name('tasks.toggle');
 
-    Route::inertia('digital-detox', 'digital-detox')
+    Route::get('/digital-detox', [ChallengeController::class, 'index'])
         ->name('digital-detox');
 
-    Route::inertia('seimba-garden', 'seimba-garden')
+    Route::post('/digital-detox/challenges/{challenge}/start', [ChallengeController::class, 'start'])
+        ->name('digital-detox.start');
+
+    Route::patch('/digital-detox/challenges/{userChallenge}', [ChallengeController::class, 'update'])
+        ->name('digital-detox.update');
+
+    Route::post('/digital-detox/challenges/{userChallenge}/progress', [ChallengeController::class, 'progress'])
+        ->name('digital-detox.progress');
+
+    Route::post('/digital-detox/challenges/{userChallenge}/complete', [ChallengeController::class, 'complete'])
+        ->name('digital-detox.complete');
+
+    Route::get('/seimba-garden', [GardenController::class, 'index'])
         ->name('seimba-garden');
+
+    Route::post('/seimba-garden/care', [GardenController::class, 'care'])
+        ->name('seimba-garden.care');
+
+    Route::post('/seimba-garden/items/{gardenItem}/purchase', [GardenController::class, 'purchase'])
+        ->name('seimba-garden.purchase');
 
     Route::inertia('personal-insight', 'personal-insight')
         ->name('personal-insight');

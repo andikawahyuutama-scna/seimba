@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\ScreenTimeCategory;
 use App\Enums\TaskStatus;
 use App\Http\Resources\DailyCheckInResource;
 use App\Http\Resources\RecommendationResource;
@@ -17,7 +16,12 @@ class DashboardService
 {
     private const GARDEN_ITEMS = ['sage', 'olive', 'stones', 'terracotta', 'lantern', 'pond'];
 
-    public function __construct(private readonly RecommendationService $recommendations) {}
+    public function __construct(
+        private readonly RecommendationService $recommendations,
+        private readonly ScreenTimeService $screenTime,
+        private readonly PointsService $points,
+        private readonly GardenService $garden,
+    ) {}
 
     /**
      * @return array<string, mixed>
@@ -49,7 +53,7 @@ class DashboardService
             ->whereDate('check_in_date', $today->toDateString())
             ->first();
 
-        $screenTime = $this->screenTimeSummary($user);
+        $screenTime = $this->screenTime->summaryForDate($user, $today);
         $garden = $this->gardenSummary($user);
         $userChallenges = $this->challengeSummary($user);
         $challengesCompleted = $userChallenges
@@ -116,41 +120,6 @@ class DashboardService
     }
 
     /**
-     * @return array{totalMinutes: int, limitMinutes: int, byCategory: list<array<string, mixed>>}
-     */
-    private function screenTimeSummary(User $user): array
-    {
-        $entries = $user->screenTimeEntries()
-            ->whereDate('recorded_date', today()->toDateString())
-            ->with('appUsages')
-            ->get();
-
-        $preferences = $user->preferences?->preferences ?? [];
-        $limit = (int) ($preferences['daily_screen_time_limit_minutes'] ?? 360);
-
-        $byCategory = $entries
-            ->flatMap(fn ($entry): Collection => $entry->appUsages)
-            ->groupBy(fn ($usage): string => $usage->category ?: 'other')
-            ->map(function (Collection $usages, string $key): array {
-                return [
-                    'key' => $key,
-                    'label' => ScreenTimeCategory::tryFrom($key)?->label()
-                        ?? ucfirst(str_replace('_', ' ', $key)),
-                    'minutes' => (int) $usages->sum('duration_minutes'),
-                ];
-            })
-            ->sortByDesc('minutes')
-            ->values()
-            ->all();
-
-        return [
-            'totalMinutes' => (int) $entries->sum('total_duration_minutes'),
-            'limitMinutes' => $limit,
-            'byCategory' => $byCategory,
-        ];
-    }
-
-    /**
      * @return array{
      *     points: int,
      *     growthPoints: int,
@@ -162,13 +131,6 @@ class DashboardService
      */
     private function gardenSummary(User $user): array
     {
-        $earned = (int) $user->pointsTransactions()
-            ->where('transaction_type', 'earn')
-            ->sum('amount');
-        $spent = (int) $user->pointsTransactions()
-            ->where('transaction_type', 'spend')
-            ->sum('amount');
-
         $garden = $user->userGarden;
         $growthPoints = max(0, (int) ($garden?->experience ?? 0));
         $plantedItems = array_values(array_intersect(
@@ -176,10 +138,10 @@ class DashboardService
             self::GARDEN_ITEMS,
         ));
 
-        $progress = $this->gardenProgress($growthPoints);
+        $progress = $this->garden->progressFor($growthPoints);
 
         return [
-            'points' => max(0, $earned - $spent),
+            'points' => max(0, $this->points->balanceFor($user)),
             'growthPoints' => $growthPoints,
             'plantedItems' => $plantedItems,
             'stage' => $progress['stage'],
@@ -203,9 +165,14 @@ class DashboardService
                 'title' => $userChallenge->challenge?->title ?? 'Tantangan',
                 'description' => $userChallenge->challenge?->description,
                 'completedSessions' => (int) $userChallenge->progress_value,
-                'targetSessions' => max(1, (int) ($userChallenge->challenge?->target_value ?? 1)),
+                'targetSessions' => max(
+                    1,
+                    (int) ($userChallenge->target_sessions
+                        ?? $userChallenge->challenge?->target_value
+                        ?? 1),
+                ),
                 'rewardPoints' => (int) ($userChallenge->challenge?->points_reward ?? 0),
-                'durationMinutes' => 0,
+                'durationMinutes' => (int) ($userChallenge->duration_minutes ?? 0),
                 'status' => $userChallenge->status,
             ]);
     }
@@ -246,31 +213,6 @@ class DashboardService
             ['title' => 'Check-in mood harian', 'days' => $checkInDays],
             ['title' => 'Tugas diselesaikan', 'days' => $completedTaskDays],
             ['title' => 'Aktivitas offline', 'days' => $offlineActivityDays],
-        ];
-    }
-
-    /**
-     * @return array{stage: int, target: int, progress: int}
-     */
-    private function gardenProgress(int $growthPoints): array
-    {
-        $stage = match (true) {
-            $growthPoints >= 600 => 4,
-            $growthPoints >= 300 => 3,
-            $growthPoints >= 150 => 2,
-            default => 1,
-        };
-
-        $target = match ($stage) {
-            1 => 150,
-            2 => 300,
-            default => 600,
-        };
-
-        return [
-            'stage' => $stage,
-            'target' => $target,
-            'progress' => min(100, (int) round(($growthPoints / $target) * 100)),
         ];
     }
 }

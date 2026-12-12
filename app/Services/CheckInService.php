@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\DB;
 
 class CheckInService
 {
+    public const CHECK_IN_REWARD = 10;
+
+    public function __construct(private readonly PointsService $points) {}
+
     public function today(User $user): ?DailyCheckIn
     {
         return $user->dailyCheckIns()
@@ -25,7 +29,7 @@ class CheckInService
     public function upsertToday(User $user, array $data): DailyCheckIn
     {
         return DB::transaction(function () use ($user, $data): DailyCheckIn {
-            return $user->dailyCheckIns()->updateOrCreate(
+            $checkIn = $user->dailyCheckIns()->updateOrCreate(
                 ['check_in_date' => today()->startOfDay()],
                 [
                     'mood_label' => $data['mood_label'],
@@ -34,6 +38,16 @@ class CheckInService
                     'notes' => $data['notes'] ?? null,
                 ],
             );
+
+            $this->points->award(
+                $user,
+                self::CHECK_IN_REWARD,
+                'check_in',
+                $checkIn->id,
+                'Reward check-in mood & energy',
+            );
+
+            return $checkIn;
         });
     }
 

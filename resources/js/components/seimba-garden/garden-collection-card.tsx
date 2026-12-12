@@ -1,18 +1,22 @@
 import { CircleCheck } from 'lucide-react';
-import type { GardenItemId } from '@/components/seimba-demo-context';
-import { gardenItems, type GardenCatalogItem } from './garden-constants';
+import { gardenItemIcon } from './garden-constants';
+import type { GardenCatalogItem } from './garden-types';
 
 type Props = {
     gardenPoints: number;
-    plantedGardenItems: GardenItemId[];
+    items: GardenCatalogItem[];
+    busy: boolean;
     onPlantItem: (item: GardenCatalogItem) => void;
 };
 
 export default function GardenCollectionCard({
     gardenPoints,
-    plantedGardenItems,
+    items,
+    busy,
     onPlantItem,
 }: Props) {
+    const ownedCount = items.filter((item) => item.owned).length;
+
     return (
         <section className="seimba-garden__card seimba-garden__collection-card">
             <div className="seimba-garden__section-heading">
@@ -20,16 +24,15 @@ export default function GardenCollectionCard({
                     <h2>Item koleksi taman</h2>
                     <p>Tukar poin untuk menghias tamanmu</p>
                 </div>
-                <span>{plantedGardenItems.length} terpasang</span>
+                <span>{ownedCount} terpasang</span>
             </div>
             <div className="seimba-garden__collection-grid">
-                {gardenItems.map((item) => {
-                    const Icon = item.icon;
-                    const isPlanted = plantedGardenItems.includes(item.id);
+                {items.map((item) => {
+                    const Icon = gardenItemIcon(item.assetKey, item.itemType);
 
                     return (
                         <article
-                            className={`seimba-garden__item${isPlanted ? ' is-planted' : ''}`}
+                            className={`seimba-garden__item${item.owned ? ' is-planted' : ''}`}
                             key={item.id}
                         >
                             <span className="seimba-garden__item-icon">
@@ -40,8 +43,8 @@ export default function GardenCollectionCard({
                                 <p>{item.description}</p>
                             </div>
                             <div className="seimba-garden__item-action">
-                                <span>{item.cost} Poin</span>
-                                {isPlanted ? (
+                                <span>{item.costPoints} Poin</span>
+                                {item.owned ? (
                                     <span className="seimba-garden__planted-badge">
                                         <CircleCheck aria-hidden="true" />
                                         Terpasang
@@ -50,7 +53,10 @@ export default function GardenCollectionCard({
                                     <button
                                         type="button"
                                         onClick={() => onPlantItem(item)}
-                                        disabled={gardenPoints < item.cost}
+                                        disabled={
+                                            busy ||
+                                            gardenPoints < item.costPoints
+                                        }
                                     >
                                         Tukar
                                     </button>
@@ -59,6 +65,11 @@ export default function GardenCollectionCard({
                         </article>
                     );
                 })}
+                {items.length === 0 && (
+                    <p className="seimba-garden__collection-empty">
+                        Katalog item taman belum tersedia.
+                    </p>
+                )}
             </div>
         </section>
     );

@@ -1,6 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Clock3, Smartphone } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import '../../css/dashboard.css';
 import '../../css/digital-detox.css';
 import DetoxChallengeDetail from '@/components/digital-detox/detox-challenge-detail';
@@ -9,89 +9,191 @@ import { type ChallengeFilter } from '@/components/digital-detox/detox-constants
 import DetoxHistoryPanel from '@/components/digital-detox/detox-history-panel';
 import DetoxSavedDialog from '@/components/digital-detox/detox-saved-dialog';
 import DetoxStatsGrid from '@/components/digital-detox/detox-stats-grid';
+import {
+    type DetoxChallenge,
+    type DetoxPageProps,
+} from '@/components/digital-detox/detox-types';
 import SeimbaAccountMenu from '@/components/seimba-account-menu';
 import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
-import {
-    useSeimbaDemoTasks,
-    type DetoxChallenge,
-} from '@/components/seimba-demo-context';
 import SeimbaNotificationMenu from '@/components/seimba-notification-menu';
 import SeimbaSidebar from '@/components/seimba-sidebar';
 
+const MAX_DURATION = 180;
+const MAX_SESSIONS = 10;
+
+function clamp(value: number, min: number, max: number): number {
+    return Math.min(max, Math.max(min, value || min));
+}
+
+function firstError(errors: Record<string, string>): string {
+    return Object.values(errors)[0] ?? 'Terjadi kesalahan. Silakan coba lagi.';
+}
+
 export default function DigitalDetox() {
+    const page = usePage<DetoxPageProps>();
     const {
-        gardenPoints,
-        detoxChallenges,
-        detoxHistory,
-        detoxDailyStepsTarget,
-        detoxScreenTimeLimit,
-        updateDetoxChallengeTarget,
-        completeDetoxChallenge,
-    } = useSeimbaDemoTasks();
+        challenges,
+        history,
+        points,
+        completedCount,
+        totalCount,
+        weeklyRewardPoints,
+        streakDays,
+        screenTimeLimitMinutes,
+        dailyStepsTarget,
+    } = page.props;
+    const errors = (page.props.errors ?? {}) as Record<string, string>;
 
     const [assistantOpen, setAssistantOpen] = useState(false);
     const [filter, setFilter] = useState<ChallengeFilter>('Semua');
-    const [selectedId, setSelectedId] = useState(1);
-    const [durationDraft, setDurationDraft] = useState(10);
-    const [sessionsDraft, setSessionsDraft] = useState(3);
+    const [selectedId, setSelectedId] = useState<number | null>(
+        challenges[0]?.id ?? null,
+    );
+    const [durationDraft, setDurationDraft] = useState(
+        challenges[0]?.durationMinutes ?? 10,
+    );
+    const [sessionsDraft, setSessionsDraft] = useState(
+        challenges[0]?.targetSessions ?? 1,
+    );
     const [targetSaved, setTargetSaved] = useState(false);
     const [notice, setNotice] = useState('');
+    const [processing, setProcessing] = useState(false);
 
-    const completedCount = detoxChallenges.filter(
-        (challenge) => challenge.completedSessions >= challenge.targetSessions,
-    ).length;
+    const selectedChallenge: DetoxChallenge | null =
+        challenges.find((challenge) => challenge.id === selectedId) ??
+        challenges[0] ??
+        null;
 
-    const selectedChallenge =
-        detoxChallenges.find((challenge) => challenge.id === selectedId) ??
-        detoxChallenges[0];
+    const selectedDuration = selectedChallenge?.durationMinutes;
+    const selectedTarget = selectedChallenge?.targetSessions;
+
+    useEffect(() => {
+        if (selectedDuration === undefined || selectedTarget === undefined) {
+            return;
+        }
+
+        setDurationDraft(selectedDuration);
+        setSessionsDraft(selectedTarget);
+    }, [selectedDuration, selectedTarget]);
 
     const filteredChallenges = useMemo(
         () =>
-            detoxChallenges.filter((challenge) => {
+            challenges.filter((challenge) => {
                 const isComplete =
+                    challenge.status === 'completed' ||
                     challenge.completedSessions >= challenge.targetSessions;
+                const isFailed = challenge.status === 'failed';
 
                 return (
                     filter === 'Semua' ||
                     (filter === 'Selesai' && isComplete) ||
-                    (filter === 'Aktif' && !isComplete)
+                    (filter === 'Aktif' && !isComplete && !isFailed)
                 );
             }),
-        [detoxChallenges, filter],
+        [challenges, filter],
     );
 
     const selectChallenge = (challenge: DetoxChallenge) => {
         setSelectedId(challenge.id);
-        setDurationDraft(challenge.durationMinutes);
-        setSessionsDraft(challenge.targetSessions);
         setNotice('');
     };
 
     const saveTarget = () => {
-        const duration = Math.min(180, Math.max(1, durationDraft || 1));
-        const sessions = Math.min(10, Math.max(1, sessionsDraft || 1));
+        if (selectedChallenge === null) {
+            return;
+        }
+
+        const duration = clamp(durationDraft, 1, MAX_DURATION);
+        const sessions = clamp(sessionsDraft, 1, MAX_SESSIONS);
 
         setDurationDraft(duration);
         setSessionsDraft(sessions);
-        updateDetoxChallengeTarget(selectedChallenge.id, duration, sessions);
-        setTargetSaved(true);
-        setNotice('');
+        setProcessing(true);
+
+        const options = {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                setTargetSaved(true);
+                setNotice('Target tantangan berhasil disimpan.');
+            },
+            onError: (requestErrors: Record<string, string>) =>
+                setNotice(firstError(requestErrors)),
+            onFinish: () => setProcessing(false),
+        };
+
+        const payload = {
+            duration_minutes: duration,
+            target_sessions: sessions,
+        };
+
+        if (selectedChallenge.userChallengeId !== null) {
+            router.patch(
+                `/digital-detox/challenges/${selectedChallenge.userChallengeId}`,
+                payload,
+                options,
+            );
+        } else {
+            router.post(
+                `/digital-detox/challenges/${selectedChallenge.id}/start`,
+                payload,
+                options,
+            );
+        }
     };
 
     const completeSession = () => {
-        const result = completeDetoxChallenge(selectedChallenge.id);
-
-        if (result.rewarded) {
-            setNotice(
-                `Tantangan selesai! +${selectedChallenge.rewardPoints} poin masuk ke Garden Points.`,
-            );
-        } else if (result.completed) {
-            setNotice(
-                'Target tantangan selesai. Hadiah tantangan ini sudah diterima sebelumnya.',
-            );
-        } else {
-            setNotice('Sesi selesai. Satu langkah kecil menuju targetmu!');
+        if (selectedChallenge === null || processing) {
+            return;
         }
+
+        if (selectedChallenge.userChallengeId === null) {
+            setProcessing(true);
+            router.post(
+                `/digital-detox/challenges/${selectedChallenge.id}/start`,
+                {
+                    duration_minutes: clamp(durationDraft, 1, MAX_DURATION),
+                    target_sessions: clamp(sessionsDraft, 1, MAX_SESSIONS),
+                },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: () =>
+                        setNotice(
+                            'Tantangan dimulai. Tekan tombol lagi setelah menyelesaikan satu sesi.',
+                        ),
+                    onError: (requestErrors: Record<string, string>) =>
+                        setNotice(firstError(requestErrors)),
+                    onFinish: () => setProcessing(false),
+                },
+            );
+
+            return;
+        }
+
+        const willComplete =
+            selectedChallenge.completedSessions + 1 >=
+            selectedChallenge.targetSessions;
+
+        setProcessing(true);
+        router.post(
+            `/digital-detox/challenges/${selectedChallenge.userChallengeId}/progress`,
+            {},
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => {
+                    setNotice(
+                        willComplete
+                            ? `Tantangan selesai! +${selectedChallenge.rewardPoints} poin masuk ke Garden Points.`
+                            : 'Sesi selesai. Satu langkah kecil menuju targetmu!',
+                    );
+                },
+                onError: (requestErrors: Record<string, string>) =>
+                    setNotice(firstError(requestErrors)),
+                onFinish: () => setProcessing(false),
+            },
+        );
     };
 
     return (
@@ -120,41 +222,56 @@ export default function DigitalDetox() {
 
                     <div className="digital-detox__content">
                         <DetoxStatsGrid
-                            gardenPoints={gardenPoints}
+                            gardenPoints={points}
                             completedCount={completedCount}
-                            totalCount={detoxChallenges.length}
+                            totalCount={totalCount}
+                            weeklyPoints={weeklyRewardPoints}
+                            streakDays={streakDays}
                         />
 
                         <div className="digital-detox__main-grid">
                             <DetoxChallengeList
                                 challenges={filteredChallenges}
                                 filter={filter}
-                                selectedId={selectedChallenge.id}
+                                selectedId={selectedChallenge?.id ?? 0}
                                 onFilterChange={setFilter}
                                 onSelectChallenge={selectChallenge}
                             />
 
                             <aside className="digital-detox__side-column">
-                                <DetoxChallengeDetail
-                                    challenge={selectedChallenge}
-                                    durationDraft={durationDraft}
-                                    sessionsDraft={sessionsDraft}
-                                    notice={notice}
-                                    onDurationChange={setDurationDraft}
-                                    onSessionsChange={setSessionsDraft}
-                                    onCompleteSession={completeSession}
-                                    onSaveTarget={saveTarget}
-                                />
+                                {selectedChallenge !== null ? (
+                                    <DetoxChallengeDetail
+                                        challenge={selectedChallenge}
+                                        durationDraft={durationDraft}
+                                        sessionsDraft={sessionsDraft}
+                                        notice={
+                                            errors.progress ??
+                                            errors.challenge ??
+                                            notice
+                                        }
+                                        busy={processing}
+                                        onDurationChange={setDurationDraft}
+                                        onSessionsChange={setSessionsDraft}
+                                        onCompleteSession={completeSession}
+                                        onSaveTarget={saveTarget}
+                                    />
+                                ) : (
+                                    <section className="digital-detox__detail-panel">
+                                        <p className="digital-detox__empty">
+                                            Belum ada tantangan aktif. Silakan
+                                            kembali lagi nanti.
+                                        </p>
+                                    </section>
+                                )}
 
-                                <DetoxHistoryPanel items={detoxHistory} />
+                                <DetoxHistoryPanel items={history} />
                             </aside>
                         </div>
 
                         <footer className="digital-detox__footer">
                             <span>
                                 <Smartphone aria-hidden="true" />
-                                Tantangan adalah demo; progres tersimpan selama
-                                sesi ini.
+                                Progres tantangan tersimpan pada akunmu.
                             </span>
                             <span>
                                 <Clock3 aria-hidden="true" />
@@ -167,8 +284,8 @@ export default function DigitalDetox() {
 
             <DetoxSavedDialog
                 open={targetSaved}
-                dailyStepsTarget={detoxDailyStepsTarget}
-                screenTimeLimit={detoxScreenTimeLimit}
+                dailyStepsTarget={dailyStepsTarget}
+                screenTimeLimit={screenTimeLimitMinutes}
                 onOpenChange={setTargetSaved}
             />
 

@@ -4,12 +4,16 @@ type Props = {
     gardenPoints: number;
     completedCount: number;
     totalCount: number;
+    weeklyPoints: number;
+    streakDays: number;
 };
 
 export default function DetoxStatsGrid({
     gardenPoints,
     completedCount,
     totalCount,
+    weeklyPoints,
+    streakDays,
 }: Props) {
     const completionPercent =
         totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -27,7 +31,7 @@ export default function DetoxStatsGrid({
                     <small>Total Reward Points</small>
                     <p>
                         <strong>{gardenPoints} Poin</strong>
-                        <span>+90 minggu ini</span>
+                        <span>+{weeklyPoints} minggu ini</span>
                     </p>
                 </div>
             </article>
@@ -59,8 +63,8 @@ export default function DetoxStatsGrid({
                 <div>
                     <small>Streak Detox Aktif</small>
                     <p>
-                        <strong>5 Hari</strong>
-                        <span>Konsistensi 84%</span>
+                        <strong>{streakDays} Hari</strong>
+                        <span>Konsistensi {completionPercent}%</span>
                     </p>
                 </div>
             </article>

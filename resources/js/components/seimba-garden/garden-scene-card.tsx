@@ -1,13 +1,17 @@
 import { Droplets, Sprout, Trees } from 'lucide-react';
-import type { GardenItemId } from '@/components/seimba-demo-context';
 import SeimbaGardenScene from '@/components/seimba-garden-scene';
-import { gardenItems, stageNames } from './garden-constants';
+import { stageNames } from './garden-constants';
+import type { GardenCatalogItem, GardenItemId } from './garden-types';
 
 type Props = {
     stage: number;
     gardenPoints: number;
     gardenGrowthPoints: number;
     plantedGardenItems: GardenItemId[];
+    catalog: GardenCatalogItem[];
+    userName: string;
+    careCost: number;
+    busy: boolean;
     onCareGarden: () => void;
 };
 
@@ -16,11 +20,15 @@ export default function GardenSceneCard({
     gardenPoints,
     gardenGrowthPoints,
     plantedGardenItems,
+    catalog,
+    userName,
+    careCost,
+    busy,
     onCareGarden,
 }: Props) {
     const stageLabel = stageNames[stage - 1] ?? stageNames[0];
-    const plantedItemsList = gardenItems.filter((item) =>
-        plantedGardenItems.includes(item.id),
+    const plantedItemsList = catalog.filter((item) =>
+        plantedGardenItems.includes(item.assetKey as GardenItemId),
     );
 
     return (
@@ -31,7 +39,9 @@ export default function GardenSceneCard({
                         <Trees aria-hidden="true" />
                     </span>
                     <div>
-                        <h2>Taman {stageLabel} Nadia</h2>
+                        <h2>
+                            Taman {stageLabel} {userName}
+                        </h2>
                         <p>
                             Tahap {stage} · {plantedGardenItems.length} item
                             terpasang di taman
@@ -42,10 +52,10 @@ export default function GardenSceneCard({
                     className="seimba-garden__care-button"
                     type="button"
                     onClick={onCareGarden}
-                    disabled={gardenPoints < 30}
+                    disabled={busy || gardenPoints < careCost}
                 >
                     <Droplets aria-hidden="true" />
-                    Rawat Taman (-30 Poin)
+                    {busy ? 'Memproses...' : `Rawat Taman (-${careCost} Poin)`}
                 </button>
             </div>
             <div className="seimba-garden__scene-frame">
