@@ -1,0 +1,461 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ChallengeStatus;
+use App\Enums\RecommendationStatus;
+use App\Enums\TaskStatus;
+use App\Models\AiConversation;
+use App\Models\AiMessage;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+class AiAssistantService
+{
+    private const DEFAULT_TITLE = 'Percakapan baru';
+
+    private const MAX_HISTORY_MESSAGES = 10;
+
+    private const MAX_REPLY_LENGTH = 4000;
+
+    public function __construct(
+        private readonly PrivacyService $privacy,
+        private readonly PointsService $points,
+    ) {}
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function conversationsFor(User $user): array
+    {
+        return $user->aiConversations()
+            ->withCount('messages')
+            ->with(['messages' => fn ($query) => $query->latest('id')->limit(1)])
+            ->latest('updated_at')
+            ->latest('id')
+            ->limit(20)
+            ->get()
+            ->map(fn (AiConversation $conversation): array => $this->summary($conversation))
+            ->values()
+            ->all();
+    }
+
+    public function createConversation(User $user, ?string $title = null): AiConversation
+    {
+        $title = is_string($title) ? trim($title) : '';
+
+        return DB::transaction(function () use ($user, $title): AiConversation {
+            $conversation = $user->aiConversations()->create([
+                'title' => $title !== ''
+                    ? Str::limit($title, 120, '')
+                    : self::DEFAULT_TITLE,
+            ]);
+
+            return $conversation->loadCount('messages');
+        });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function conversationPayload(AiConversation $conversation): array
+    {
+        $conversation->load(['messages' => fn ($query) => $query->orderBy('id')]);
+
+        return [
+            'id' => $conversation->id,
+            'title' => $conversation->title ?? self::DEFAULT_TITLE,
+            'messageCount' => $conversation->messages->count(),
+            'lastMessageAt' => $conversation->updated_at?->toIso8601String(),
+            'messages' => $conversation->messages
+                ->map(fn (AiMessage $message): array => $this->messagePayload($message))
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function summary(AiConversation $conversation): array
+    {
+        $lastMessage = $conversation->relationLoaded('messages')
+            ? $conversation->messages->first()
+            : $conversation->messages()->latest('id')->first();
+
+        return [
+            'id' => $conversation->id,
+            'title' => $conversation->title ?? self::DEFAULT_TITLE,
+            'messageCount' => (int) ($conversation->messages_count
+                ?? $conversation->messages()->count()),
+            'lastMessage' => $lastMessage !== null
+                ? Str::limit($lastMessage->content, 80, '')
+                : null,
+            'lastMessageAt' => $conversation->updated_at?->toIso8601String(),
+            'createdAt' => $conversation->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array{
+     *     conversation: array<string, mixed>,
+     *     userMessage: array<string, mixed>,
+     *     assistantMessage: array<string, mixed>,
+     *     fallback: bool
+     * }
+     */
+    public function sendMessage(
+        User $user,
+        AiConversation $conversation,
+        string $message,
+    ): array {
+        $content = trim($message);
+        $maxLength = max(1, (int) config('services.ai.max_message_length', 1200));
+
+        if ($content === '') {
+            throw ValidationException::withMessages([
+                'message' => 'Pesan tidak boleh kosong.',
+            ]);
+        }
+
+        if (mb_strlen($content) > $maxLength) {
+            throw ValidationException::withMessages([
+                'message' => 'Pesan terlalu panjang. Maksimal '.$maxLength.' karakter.',
+            ]);
+        }
+
+        $userMessage = DB::transaction(function () use ($conversation, $content): AiMessage {
+            $locked = AiConversation::query()
+                ->whereKey($conversation->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $message = $locked->messages()->create([
+                'role' => 'user',
+                'content' => $content,
+            ]);
+
+            if (! $locked->title || $locked->title === self::DEFAULT_TITLE) {
+                $locked->title = Str::limit($content, 60, '');
+            }
+
+            $locked->save();
+
+            return $message;
+        });
+
+        $history = $conversation->messages()
+            ->where('id', '<', $userMessage->id)
+            ->latest('id')
+            ->limit(self::MAX_HISTORY_MESSAGES)
+            ->get()
+            ->reverse()
+            ->values();
+
+        $reply = $this->generateReply($user, $conversation, $history, $content);
+
+        $assistantMessage = DB::transaction(function () use ($conversation, $reply): AiMessage {
+            $message = $conversation->messages()->create([
+                'role' => 'assistant',
+                'content' => $reply['content'],
+                'metadata' => [
+                    'fallback' => $reply['fallback'],
+                    'provider' => $reply['provider'],
+                ],
+            ]);
+
+            $conversation->touch();
+
+            return $message;
+        });
+
+        return [
+            'conversation' => $this->summary($conversation->refresh()->loadCount('messages')),
+            'userMessage' => $this->messagePayload($userMessage),
+            'assistantMessage' => $this->messagePayload($assistantMessage),
+            'fallback' => $reply['fallback'],
+        ];
+    }
+
+    public function deleteConversation(AiConversation $conversation): void
+    {
+        DB::transaction(fn () => $conversation->delete());
+    }
+
+    /**
+     * @param  Collection<int, AiMessage>  $history
+     * @return array{content: string, fallback: bool, provider: string}
+     */
+    private function generateReply(
+        User $user,
+        AiConversation $conversation,
+        Collection $history,
+        string $message,
+    ): array {
+        $apiKey = config('services.ai.api_key');
+
+        if (! is_string($apiKey) || trim($apiKey) === '') {
+            return $this->fallback('not_configured');
+        }
+
+        $timeout = max(1, (int) config('services.ai.timeout_seconds', 12));
+        $retries = max(0, min(3, (int) config('services.ai.retries', 2)));
+        $baseUrl = rtrim((string) config('services.ai.base_url', 'https://api.openai.com/v1'), '/');
+        $model = (string) config('services.ai.model', 'gpt-4o-mini');
+
+        try {
+            $response = Http::withToken($apiKey)
+                ->acceptJson()
+                ->timeout($timeout)
+                ->retry($retries, 150, throw: false)
+                ->post($baseUrl.'/chat/completions', $this->providerPayload($user, $history, $message));
+
+            if ($response->failed()) {
+                Log::warning('AI provider returned an error response.', [
+                    'conversation_id' => $conversation->id,
+                    'status' => $response->status(),
+                ]);
+
+                return $this->fallback('provider_error');
+            }
+
+            $content = data_get($response->json(), 'choices.0.message.content');
+
+            if (! is_string($content) || trim($content) === '') {
+                Log::warning('AI provider returned an empty response.', [
+                    'conversation_id' => $conversation->id,
+                ]);
+
+                return $this->fallback('empty_response');
+            }
+
+            return [
+                'content' => Str::limit(trim($content), self::MAX_REPLY_LENGTH, ''),
+                'fallback' => false,
+                'provider' => 'openai',
+            ];
+        } catch (Throwable $exception) {
+            Log::warning('AI provider request failed.', [
+                'conversation_id' => $conversation->id,
+                'exception' => $exception::class,
+            ]);
+
+            return $this->fallback('provider_exception');
+        }
+    }
+
+    /**
+     * @param  Collection<int, AiMessage>  $history
+     * @return array<string, mixed>
+     */
+    private function providerPayload(User $user, Collection $history, string $message): array
+    {
+        $historyMessages = $history
+            ->map(fn (AiMessage $item): array => [
+                'role' => $item->role === 'assistant' ? 'assistant' : 'user',
+                'content' => Str::limit($item->content, 1200, ''),
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'model' => (string) config('services.ai.model', 'gpt-4o-mini'),
+            'temperature' => 0.4,
+            'max_tokens' => 500,
+            'messages' => [
+                [
+                    'role' => 'system',
+                    'content' => $this->systemPrompt($user),
+                ],
+                ...$historyMessages,
+                [
+                    'role' => 'user',
+                    'content' => $message,
+                ],
+            ],
+        ];
+    }
+
+    private function systemPrompt(User $user): string
+    {
+        $context = $this->contextText($user);
+
+        return <<<PROMPT
+Kamu adalah Seimba AI, asisten kebiasaan digital di aplikasi SEIMBA.
+Gunakan bahasa Indonesia yang hangat, ringkas, dan praktis. Bantu pengguna melakukan refleksi mood/energi, mengelola tugas, memahami rekomendasi, memahami screen time, dan memilih kebiasaan digital yang sehat.
+
+Data pengguna yang diizinkan untuk konteks jawaban ini:
+{$context}
+
+Aturan wajib:
+1. Jangan memberikan diagnosis medis atau psikologis.
+2. Jangan mengklaim menggantikan dokter, psikolog, atau profesional kesehatan lain.
+3. Jangan mengarang angka, riwayat, atau kondisi yang tidak ada pada data konteks di atas.
+4. Jika data tidak tersedia atau izin belum diberikan, katakan bahwa jawaban belum memakai data pribadi pengguna.
+5. Jangan meminta atau mengungkap data sensitif seperti email, kata sandi, nomor identitas, atau isi pesan pribadi.
+6. Berikan saran kecil yang aman dan dapat dilakukan hari ini. Jika keluhan tampak berat atau darurat, sarankan menghubungi profesional atau layanan darurat setempat.
+PROMPT;
+    }
+
+    private function contextText(User $user): string
+    {
+        $allowed = array_flip($this->privacy->allowedCategories($user));
+        $lines = [];
+
+        if (isset($allowed['mood'])) {
+            $checkIn = $user->dailyCheckIns()
+                ->whereDate('check_in_date', today()->toDateString())
+                ->first();
+
+            if ($checkIn !== null) {
+                $lines[] = sprintf(
+                    'Mood hari ini: %s; energi %s/5; fokus %s/5.',
+                    $checkIn->mood_label?->value ?? 'tidak dicatat',
+                    $checkIn->energy_level ?? '-',
+                    $checkIn->focus_level ?? '-',
+                );
+            }
+        }
+
+        if (isset($allowed['tasks'])) {
+            $pending = $user->tasks()
+                ->where('status', TaskStatus::Pending->value)
+                ->count();
+            $completed = $user->tasks()
+                ->where('status', TaskStatus::Completed->value)
+                ->count();
+            $overdue = $user->tasks()
+                ->where('status', TaskStatus::Pending->value)
+                ->whereNotNull('due_at')
+                ->where('due_at', '<', now())
+                ->count();
+
+            $lines[] = sprintf(
+                'Tugas: %d belum selesai, %d selesai, %d lewat tenggat.',
+                $pending,
+                $completed,
+                $overdue,
+            );
+
+            $titles = $user->tasks()
+                ->where('status', TaskStatus::Pending->value)
+                ->orderByRaw("CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END")
+                ->orderBy('due_at')
+                ->limit(3)
+                ->pluck('title')
+                ->filter(fn (mixed $title): bool => is_string($title) && $title !== '')
+                ->map(fn (string $title): string => '"'.Str::limit($title, 60, '').'"')
+                ->values()
+                ->all();
+
+            if ($titles !== []) {
+                $lines[] = 'Tugas terdekat: '.implode(', ', $titles).'.';
+            }
+        }
+
+        if (isset($allowed['screen_time'])) {
+            $entry = $user->screenTimeEntries()
+                ->whereDate('recorded_date', today()->toDateString())
+                ->first();
+            $limit = (int) data_get($user->preferences?->preferences, 'daily_screen_time_limit_minutes', 360);
+
+            $lines[] = $entry !== null
+                ? sprintf(
+                    'Screen time hari ini: %d menit dari batas %d menit.',
+                    (int) $entry->total_duration_minutes,
+                    $limit,
+                )
+                : sprintf('Screen time hari ini belum dicatat. Batas harian %d menit.', $limit);
+        }
+
+        if (isset($allowed['detox'])) {
+            $active = $user->userChallenges()
+                ->where('status', ChallengeStatus::InProgress->value)
+                ->count();
+            $completed = $user->userChallenges()
+                ->where('status', ChallengeStatus::Completed->value)
+                ->count();
+
+            if ($active > 0 || $completed > 0) {
+                $lines[] = sprintf(
+                    'Digital detox: %d tantangan berjalan, %d tantangan selesai.',
+                    $active,
+                    $completed,
+                );
+            }
+        }
+
+        if (isset($allowed['garden'])) {
+            $garden = $user->userGarden;
+
+            if ($garden !== null) {
+                $lines[] = sprintf(
+                    'Garden: level %d, %d experience, %d poin tersedia.',
+                    (int) $garden->level,
+                    (int) $garden->experience,
+                    $this->points->balanceFor($user),
+                );
+            }
+        }
+
+        if (isset($allowed['recommendations'])) {
+            $recommendations = $user->recommendations()
+                ->where('status', RecommendationStatus::Active->value)
+                ->latest('generated_at')
+                ->limit(3)
+                ->get();
+
+            foreach ($recommendations as $recommendation) {
+                $lines[] = sprintf(
+                    'Rekomendasi aktif: %s. %s',
+                    Str::limit((string) $recommendation->title, 80, ''),
+                    Str::limit((string) $recommendation->message, 160, ''),
+                );
+            }
+        }
+
+        if ($lines === []) {
+            return 'Tidak ada data pribadi yang diizinkan. Jangan menebak kondisi pengguna.';
+        }
+
+        return Str::limit(
+            implode("\n", $lines),
+            max(200, (int) config('services.ai.max_context_length', 4000)),
+            '',
+        );
+    }
+
+    /**
+     * @return array{content: string, fallback: bool, provider: string}
+     */
+    private function fallback(string $reason): array
+    {
+        Log::info('AI assistant used a fallback reply.', ['reason' => $reason]);
+
+        return [
+            'content' => 'Layanan AI sedang tidak dapat dihubungi. Coba lagi beberapa saat lagi. Sementara itu, kamu bisa mengambil jeda singkat, minum air, atau memilih satu tugas kecil untuk diselesaikan.',
+            'fallback' => true,
+            'provider' => 'fallback',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function messagePayload(AiMessage $message): array
+    {
+        return [
+            'id' => $message->id,
+            'role' => $message->role,
+            'content' => $message->content,
+            'fallback' => (bool) data_get($message->metadata, 'fallback', false),
+            'createdAt' => $message->created_at?->toIso8601String(),
+        ];
+    }
+}

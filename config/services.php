@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'openai'),
+        'api_key' => env('AI_API_KEY'),
+        'base_url' => env('AI_BASE_URL', 'https://api.openai.com/v1'),
+        'model' => env('AI_MODEL', 'gpt-4o-mini'),
+        'timeout_seconds' => (int) env('AI_TIMEOUT_SECONDS', 12),
+        'retries' => (int) env('AI_RETRIES', 2),
+        'max_message_length' => (int) env('AI_MAX_MESSAGE_LENGTH', 1200),
+        'max_context_length' => (int) env('AI_MAX_CONTEXT_LENGTH', 4000),
+        'rate_limit_per_minute' => (int) env('AI_RATE_LIMIT_PER_MINUTE', 20),
+        'consent_version' => env('AI_CONSENT_VERSION', '2026-12'),
+    ],
+
 ];

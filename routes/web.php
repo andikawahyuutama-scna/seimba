@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\DailyCheckInController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GardenController;
+use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ScreenTimeController;
 use App\Http\Controllers\TaskController;
 use App\Models\User;
@@ -98,6 +100,33 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('/seimba-garden/items/{gardenItem}/purchase', [GardenController::class, 'purchase'])
         ->name('seimba-garden.purchase');
+
+    Route::get('/ai/conversations', [AiAssistantController::class, 'index'])
+        ->middleware('throttle:ai')
+        ->name('ai.conversations.index');
+
+    Route::post('/ai/conversations', [AiAssistantController::class, 'store'])
+        ->middleware('throttle:ai')
+        ->name('ai.conversations.store');
+
+    Route::get('/ai/conversations/{conversation}', [AiAssistantController::class, 'show'])
+        ->middleware('throttle:ai')
+        ->name('ai.conversations.show');
+
+    Route::post('/ai/conversations/{conversation}/messages', [AiAssistantController::class, 'message'])
+        ->middleware('throttle:ai')
+        ->name('ai.messages.store');
+
+    Route::delete('/ai/conversations/{conversation}', [AiAssistantController::class, 'destroy'])
+        ->middleware('throttle:ai')
+        ->name('ai.conversations.destroy');
+
+    Route::get('/privacy/consents', [PrivacyController::class, 'index'])
+        ->name('privacy.consents.index');
+
+    Route::patch('/privacy/consents/{category}', [PrivacyController::class, 'update'])
+        ->middleware('throttle:ai')
+        ->name('privacy.consents.update');
 
     Route::inertia('personal-insight', 'personal-insight')
         ->name('personal-insight');
