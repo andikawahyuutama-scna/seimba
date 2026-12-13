@@ -34,12 +34,14 @@ export const categoryValues: Record<PlannerCategory, string> = {
     Other: 'other',
 };
 
-export const priorityValues: Record<PlannerPriority, 'low' | 'medium' | 'high'> =
-    {
-        Rendah: 'low',
-        Sedang: 'medium',
-        Tinggi: 'high',
-    };
+export const priorityValues: Record<
+    PlannerPriority,
+    'low' | 'medium' | 'high'
+> = {
+    Rendah: 'low',
+    Sedang: 'medium',
+    Tinggi: 'high',
+};
 
 export const categoryIcons: Record<PlannerCategory, LucideIcon> = {
     Study: BookOpen,

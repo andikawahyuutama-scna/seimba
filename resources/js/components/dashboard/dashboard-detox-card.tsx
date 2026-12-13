@@ -28,16 +28,17 @@ export default function DashboardDetoxCard({
             </div>
             {visibleChallenges.length > 0 ? (
                 visibleChallenges.map((challenge) => {
-                    const progress = challenge.targetSessions > 0
-                        ? Math.min(
-                              100,
-                              Math.round(
-                                  (challenge.completedSessions /
-                                      challenge.targetSessions) *
-                                      100,
-                              ),
-                          )
-                        : 0;
+                    const progress =
+                        challenge.targetSessions > 0
+                            ? Math.min(
+                                  100,
+                                  Math.round(
+                                      (challenge.completedSessions /
+                                          challenge.targetSessions) *
+                                          100,
+                                  ),
+                              )
+                            : 0;
 
                     return (
                         <article

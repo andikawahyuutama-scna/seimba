@@ -183,9 +183,8 @@ export default function ScreenTime() {
         const options = {
             preserveScroll: true,
             onSuccess: (response: { props: Record<string, unknown> }) => {
-                const next = (
-                    response.props as unknown as ScreenTimePageProps
-                ).todayEntry;
+                const next = (response.props as unknown as ScreenTimePageProps)
+                    .todayEntry;
 
                 setFormFromEntry(next);
                 setSuccessMessage(
@@ -216,9 +215,8 @@ export default function ScreenTime() {
         router.delete(`/screen-time/${deletedId}`, {
             preserveScroll: true,
             onSuccess: (response: { props: Record<string, unknown> }) => {
-                const next = (
-                    response.props as unknown as ScreenTimePageProps
-                ).todayEntry;
+                const next = (response.props as unknown as ScreenTimePageProps)
+                    .todayEntry;
 
                 if (
                     editingId === deletedId ||
@@ -270,9 +268,7 @@ export default function ScreenTime() {
                                 series={chart}
                                 limitMinutes={summary.limitMinutes}
                             />
-                            <ScreenTimeCategoryCard
-                                categories={categories}
-                            />
+                            <ScreenTimeCategoryCard categories={categories} />
                         </div>
 
                         <div className="screen-time__columns">

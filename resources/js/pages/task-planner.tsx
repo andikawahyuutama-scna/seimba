@@ -53,7 +53,9 @@ export default function TaskPlanner() {
         ? Math.round((completedCount / tasks.length) * 100)
         : 0;
     const searchQuery = search.trim().toLocaleLowerCase('id-ID');
-    const firstError = Object.values(errors).find(Boolean) as string | undefined;
+    const firstError = Object.values(errors).find(Boolean) as
+        | string
+        | undefined;
 
     const filteredTasks = useMemo(() => {
         return tasks.filter((task) => {
@@ -174,11 +176,7 @@ export default function TaskPlanner() {
     };
 
     const toggleTask = (id: number) => {
-        router.patch(
-            `/tasks/${id}/toggle`,
-            {},
-            { preserveScroll: true },
-        );
+        router.patch(`/tasks/${id}/toggle`, {}, { preserveScroll: true });
     };
 
     return (
@@ -219,10 +217,7 @@ export default function TaskPlanner() {
 
                     <div className="smart-task-planner__content">
                         {firstError && (
-                            <p
-                                className="text-sm text-red-600"
-                                role="alert"
-                            >
+                            <p className="text-sm text-red-600" role="alert">
                                 {firstError}
                             </p>
                         )}

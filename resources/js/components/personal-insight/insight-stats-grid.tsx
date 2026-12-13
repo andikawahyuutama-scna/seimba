@@ -59,7 +59,9 @@ export default function InsightStatsGrid({ stats }: Props) {
                 </div>
                 <p>
                     <strong>{stats.checkIns.totalInRange} kali</strong>
-                    <span>{stats.checkIns.dominantMood ?? 'Belum ada data'}</span>
+                    <span>
+                        {stats.checkIns.dominantMood ?? 'Belum ada data'}
+                    </span>
                 </p>
             </article>
             <article className="personal-insight__stat-card">

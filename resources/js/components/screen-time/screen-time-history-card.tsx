@@ -48,7 +48,9 @@ export default function ScreenTimeHistoryCard({
                         <li
                             key={entry.id}
                             className={
-                                editingId === entry.id ? 'is-editing' : undefined
+                                editingId === entry.id
+                                    ? 'is-editing'
+                                    : undefined
                             }
                         >
                             <div className="screen-time__history-main">

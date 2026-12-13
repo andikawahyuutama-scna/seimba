@@ -63,7 +63,8 @@ function screenTimePoints(
             const x =
                 count === 1
                     ? (LINE_LEFT + LINE_RIGHT) / 2
-                    : LINE_LEFT + (index / (count - 1)) * (LINE_RIGHT - LINE_LEFT);
+                    : LINE_LEFT +
+                      (index / (count - 1)) * (LINE_RIGHT - LINE_LEFT);
             const hours = point.minutes / 60;
             const y =
                 LINE_BOTTOM -
@@ -102,10 +103,7 @@ function lineSegments(points: ScreenTimePoint[]): ScreenTimePoint[][] {
     return segments;
 }
 
-export default function InsightChartsGrid({
-    screenTime,
-    productivity,
-}: Props) {
+export default function InsightChartsGrid({ screenTime, productivity }: Props) {
     const screenSeries = screenTime.series;
     const trackedMinutes = screenSeries
         .map((point) => point.minutes)
@@ -154,7 +152,10 @@ export default function InsightChartsGrid({
                         <h2>Tren Screen Time</h2>
                         <p>
                             Durasi layar harian (batas{' '}
-                            {formatInsightMinutes(screenTime.summary.limitMinutes)})
+                            {formatInsightMinutes(
+                                screenTime.summary.limitMinutes,
+                            )}
+                            )
                         </p>
                     </div>
                     <span>Grafik Garis</span>
@@ -321,7 +322,8 @@ export default function InsightChartsGrid({
                                         />
                                         {(index % barStep === 0 ||
                                             index ===
-                                                productivitySeries.length - 1) && (
+                                                productivitySeries.length -
+                                                    1) && (
                                             <text
                                                 x={x + barWidth / 2}
                                                 y="164"

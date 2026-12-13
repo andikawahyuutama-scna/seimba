@@ -39,7 +39,10 @@ export default function DashboardRecommendation({
                     <>
                         <h2>{recommendation.title}</h2>
                         <p>{recommendation.message}</p>
-                        <a href={href} title={recommendation.rationale ?? undefined}>
+                        <a
+                            href={href}
+                            title={recommendation.rationale ?? undefined}
+                        >
                             <Sparkles aria-hidden="true" />
                             {actionLabel}
                         </a>

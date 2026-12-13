@@ -82,9 +82,9 @@ export default function MoodEnergy() {
         month: 'short',
     }).format(new Date());
 
-    const firstError = Object.values(usePage().props.errors).find(
-        Boolean,
-    ) as string | undefined;
+    const firstError = Object.values(usePage().props.errors).find(Boolean) as
+        | string
+        | undefined;
 
     const filteredReflections = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -139,11 +139,7 @@ export default function MoodEnergy() {
     };
 
     const toggleTask = (id: number) => {
-        router.patch(
-            `/tasks/${id}/toggle`,
-            {},
-            { preserveScroll: true },
-        );
+        router.patch(`/tasks/${id}/toggle`, {}, { preserveScroll: true });
     };
 
     return (

@@ -33,9 +33,6 @@ export default function ScreenTimeTrendCard({
     const barWidth = Math.min(period === 'sevenDays' ? 34 : 12, slot * 0.58);
     const limitY = chart.bottom - (limitMinutes / maxValue) * chartHeight;
 
-    const yFor = (value: number) =>
-        chart.bottom - (value / maxValue) * chartHeight;
-
     return (
         <section className="screen-time__card screen-time__trend-card">
             <header className="screen-time__card-heading screen-time__trend-heading">

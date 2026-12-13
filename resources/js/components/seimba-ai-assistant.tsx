@@ -123,9 +123,7 @@ export default function SeimbaAiAssistant({
                 const detail = await aiApi.show(first.id);
                 setActiveConversationId(first.id);
                 setMessages(detail.conversation.messages.map(toMessage));
-                setShowQuickReplies(
-                    detail.conversation.messages.length === 0,
-                );
+                setShowQuickReplies(detail.conversation.messages.length === 0);
             } else {
                 setMessages([]);
                 setActiveConversationId(null);
@@ -360,19 +358,26 @@ export default function SeimbaAiAssistant({
                         <div className="seimba-ai-drawer__toolbar">
                             <button
                                 type="button"
-                                onClick={() => setShowHistory((current) => !current)}
+                                onClick={() =>
+                                    setShowHistory((current) => !current)
+                                }
                                 aria-expanded={showHistory}
                             >
                                 <History aria-hidden="true" />
                                 Riwayat ({conversations.length})
                             </button>
-                            <button type="button" onClick={startNewConversation}>
+                            <button
+                                type="button"
+                                onClick={startNewConversation}
+                            >
                                 <Plus aria-hidden="true" />
                                 Baru
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setConsentOpen((current) => !current)}
+                                onClick={() =>
+                                    setConsentOpen((current) => !current)
+                                }
                                 aria-expanded={consentOpen}
                             >
                                 <ShieldCheck aria-hidden="true" />
@@ -416,7 +421,9 @@ export default function SeimbaAiAssistant({
                                                         {conversation.title}
                                                     </strong>
                                                     <span>
-                                                        {conversation.messageCount}{' '}
+                                                        {
+                                                            conversation.messageCount
+                                                        }{' '}
                                                         pesan
                                                         {conversation.lastMessage
                                                             ? ` · ${conversation.lastMessage}`

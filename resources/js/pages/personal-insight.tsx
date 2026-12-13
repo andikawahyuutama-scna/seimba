@@ -170,7 +170,9 @@ export default function PersonalInsight() {
                             <div className="personal-insight__notice">
                                 <BookOpen aria-hidden="true" />
                                 <div>
-                                    <strong>Belum ada data yang bisa dihitung</strong>
+                                    <strong>
+                                        Belum ada data yang bisa dihitung
+                                    </strong>
                                     <p>
                                         {empty.message ??
                                             'Mulai catat aktivitas untuk melihat insight.'}
@@ -207,9 +209,9 @@ export default function PersonalInsight() {
                             <div className="personal-insight__consent">
                                 <ShieldAlert aria-hidden="true" />
                                 <p>
-                                    Seimba AI belum diizinkan memakai datamu, jadi
-                                    insight ini belum bisa dijelaskan secara
-                                    personal oleh AI.
+                                    Seimba AI belum diizinkan memakai datamu,
+                                    jadi insight ini belum bisa dijelaskan
+                                    secara personal oleh AI.
                                 </p>
                                 <button
                                     type="button"

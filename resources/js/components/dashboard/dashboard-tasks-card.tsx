@@ -83,11 +83,7 @@ export default function DashboardTasksCard({
                     disabled={busy}
                     onChange={(event) => setTaskDraft(event.target.value)}
                 />
-                <button
-                    type="submit"
-                    aria-label="Tambah tugas"
-                    disabled={busy}
-                >
+                <button type="submit" aria-label="Tambah tugas" disabled={busy}>
                     <Plus aria-hidden="true" />
                     {busy ? 'Menyimpan...' : 'Tambah'}
                 </button>

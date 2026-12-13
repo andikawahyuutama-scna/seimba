@@ -94,7 +94,9 @@ function csrfToken(): string {
         .split('; ')
         .find((row) => row.startsWith('XSRF-TOKEN='));
 
-    return cookie ? decodeURIComponent(cookie.split('=').slice(1).join('=')) : '';
+    return cookie
+        ? decodeURIComponent(cookie.split('=').slice(1).join('='))
+        : '';
 }
 
 function fallbackMessage(status: number): string {
@@ -152,7 +154,9 @@ async function request<T>(
             : undefined;
 
         throw new AiApiError(
-            firstValidationError ?? data?.message ?? fallbackMessage(response.status),
+            firstValidationError ??
+                data?.message ??
+                fallbackMessage(response.status),
             response.status,
             data?.errors,
         );

@@ -17,7 +17,10 @@ export default function InsightHabitsCard({ habits }: Props) {
             {habits.length > 0 ? (
                 <div className="personal-insight__habit-list">
                     {habits.map((habit) => (
-                        <div className="personal-insight__habit" key={habit.title}>
+                        <div
+                            className="personal-insight__habit"
+                            key={habit.title}
+                        >
                             <div>
                                 <strong>{habit.title}</strong>
                                 <span>
@@ -37,8 +40,7 @@ export default function InsightHabitsCard({ habits }: Props) {
                 <div className="personal-insight__empty">
                     <Sparkles aria-hidden="true" />
                     <p>
-                        Belum ada kebiasaan yang bisa dihitung pada rentang
-                        ini.
+                        Belum ada kebiasaan yang bisa dihitung pada rentang ini.
                     </p>
                 </div>
             )}

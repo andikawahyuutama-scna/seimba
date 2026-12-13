@@ -77,11 +77,12 @@ export default function ScreenTimeEntryForm({
                             : 'Catat screen time manual'}
                     </h2>
                     <p>
-                        Isi total durasi dan rincian aplikasi yang kamu
-                        gunakan.
+                        Isi total durasi dan rincian aplikasi yang kamu gunakan.
                     </p>
                 </div>
-                {editing && <span className="screen-time__edit-badge">Edit</span>}
+                {editing && (
+                    <span className="screen-time__edit-badge">Edit</span>
+                )}
             </header>
 
             {successMessage && (
@@ -155,9 +156,7 @@ export default function ScreenTimeEntryForm({
                                     disabled={busy}
                                     aria-label="Menit"
                                     onChange={(event) =>
-                                        onTotalMinutesChange(
-                                            event.target.value,
-                                        )
+                                        onTotalMinutesChange(event.target.value)
                                     }
                                 />
                                 <small>menit</small>
@@ -179,9 +178,7 @@ export default function ScreenTimeEntryForm({
                         placeholder="Contoh: lebih banyak fokus belajar hari ini."
                         value={notes}
                         disabled={busy}
-                        onChange={(event) =>
-                            onNotesChange(event.target.value)
-                        }
+                        onChange={(event) => onNotesChange(event.target.value)}
                     />
                     {errors.notes && (
                         <small className="screen-time__field-error">
@@ -284,9 +281,7 @@ export default function ScreenTimeEntryForm({
                                         className="screen-time__remove-app"
                                         aria-label={`Hapus aplikasi ${index + 1}`}
                                         disabled={busy}
-                                        onClick={() =>
-                                            onRemoveAppRow(row.key)
-                                        }
+                                        onClick={() => onRemoveAppRow(row.key)}
                                     >
                                         <Trash2 aria-hidden="true" />
                                     </button>

@@ -11,17 +11,17 @@ export type MoodEnergyChartData = {
 function xPositions(count: number): number[] {
     const divisor = Math.max(count - 1, 1);
 
-    return Array.from({ length: count }, (_, index) => 58 + (index * 590) / divisor);
+    return Array.from(
+        { length: count },
+        (_, index) => 58 + (index * 590) / divisor,
+    );
 }
 
 function yForValue(value: number): number {
     return 142 - (value - 1) * 28;
 }
 
-function buildLine(
-    values: (number | null)[],
-    positions: number[],
-): string {
+function buildLine(values: (number | null)[], positions: number[]): string {
     let path = '';
     let started = false;
 
@@ -41,10 +41,7 @@ function buildLine(
     return path.trim();
 }
 
-function buildArea(
-    values: (number | null)[],
-    positions: number[],
-): string {
+function buildArea(values: (number | null)[], positions: number[]): string {
     const points = values
         .map((value, index) => ({ value, index }))
         .filter(

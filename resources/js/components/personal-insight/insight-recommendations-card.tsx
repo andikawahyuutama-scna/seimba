@@ -14,9 +14,7 @@ const recommendationIcons: Record<string, LucideIcon> = {
     task_priority: Sparkles,
 };
 
-export default function InsightRecommendationsCard({
-    recommendations,
-}: Props) {
+export default function InsightRecommendationsCard({ recommendations }: Props) {
     return (
         <section className="personal-insight__card personal-insight__recommendations">
             <header className="personal-insight__card-heading">
