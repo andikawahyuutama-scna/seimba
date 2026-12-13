@@ -7,17 +7,17 @@ and the release has been approved.
 
 ## 1. Supported stack
 
-| Component | Requirement |
-| --- | --- |
-| PHP | 8.3 or newer, with `pdo_pgsql`, `openssl`, `mbstring`, `tokenizer`, `xml`, `ctype`, `fileinfo`, and `curl` |
-| Composer | 2.x |
-| Database | PostgreSQL 14+ (migrations verified against PostgreSQL 18.7) |
-| Node.js | 22 LTS or newer, for building frontend assets |
-| Web server | Nginx or Apache with PHP-FPM; document root must be `public/` |
-| Cache / sessions | Database store (`cache`, `cache_locks`, `sessions` tables) |
-| Scheduler | One cron entry or a long-running scheduler service |
-| Queue | Not required today; see section 7 before introducing queued jobs |
-| TLS | HTTPS required in production |
+| Component        | Requirement                                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| PHP              | 8.3 or newer, with `pdo_pgsql`, `openssl`, `mbstring`, `tokenizer`, `xml`, `ctype`, `fileinfo`, and `curl` |
+| Composer         | 2.x                                                                                                        |
+| Database         | PostgreSQL 14+ (migrations verified against PostgreSQL 18.7)                                               |
+| Node.js          | 22 LTS or newer, for building frontend assets                                                              |
+| Web server       | Nginx or Apache with PHP-FPM; document root must be `public/`                                              |
+| Cache / sessions | Database store (`cache`, `cache_locks`, `sessions` tables)                                                 |
+| Scheduler        | One cron entry or a long-running scheduler service                                                         |
+| Queue            | Not required today; see section 7 before introducing queued jobs                                           |
+| TLS              | HTTPS required in production                                                                               |
 
 The application timezone is fixed to `Asia/Jakarta` in `config/app.php`.
 Keep it stable between releases; changing it shifts date-based reporting and
@@ -104,6 +104,12 @@ AI_PROVIDER=openai
 AI_API_KEY=<from-secret-manager>
 AI_BASE_URL=https://api.openai.com/v1
 AI_MODEL=gpt-4o-mini
+
+# Google Gemini (OpenAI-compatible endpoint)
+# AI_PROVIDER=gemini
+# AI_API_KEY=<gemini-api-key-from-secret-manager>
+# AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+# AI_MODEL=<approved-gemini-model>
 ```
 
 Never commit `.env`. Set file permissions so only the deployment and PHP-FPM
@@ -195,9 +201,9 @@ If queued jobs are introduced later:
 - Ensure `jobs`, `job_batches`, and `failed_jobs` tables exist.
 - Run a supervised worker:
 
-  ```bash
-  php artisan queue:work --sleep=3 --tries=3 --timeout=90
-  ```
+    ```bash
+    php artisan queue:work --sleep=3 --tries=3 --timeout=90
+    ```
 
 - Restart workers after every deployment: `php artisan queue:restart`.
 - Monitor failed jobs with `php artisan queue:failed`.
@@ -225,25 +231,25 @@ Do not cache configuration while editing `.env`; run `optimize:clear` first and
 2. Review pending migrations with `php artisan migrate:status`.
 3. For releases that add unique indexes, check for duplicates first. Examples:
 
-   ```sql
-   SELECT user_id, recorded_date, count(*)
-   FROM screen_time_entries
-   GROUP BY user_id, recorded_date
-   HAVING count(*) > 1;
+    ```sql
+    SELECT user_id, recorded_date, count(*)
+    FROM screen_time_entries
+    GROUP BY user_id, recorded_date
+    HAVING count(*) > 1;
 
-   SELECT user_id, source_type, source_id, transaction_type, count(*)
-   FROM points_transactions
-   GROUP BY user_id, source_type, source_id, transaction_type
-   HAVING count(*) > 1;
+    SELECT user_id, source_type, source_id, transaction_type, count(*)
+    FROM points_transactions
+    GROUP BY user_id, source_type, source_id, transaction_type
+    HAVING count(*) > 1;
 
-   SELECT user_id, check_in_date, count(*)
-   FROM daily_check_ins
-   GROUP BY user_id, check_in_date
-   HAVING count(*) > 1;
-   ```
+    SELECT user_id, check_in_date, count(*)
+    FROM daily_check_ins
+    GROUP BY user_id, check_in_date
+    HAVING count(*) > 1;
+    ```
 
-   Resolve duplicates deliberately before applying the migration. Do not delete
-   user data to make a migration pass.
+    Resolve duplicates deliberately before applying the migration. Do not delete
+    user data to make a migration pass.
 
 ### Apply
 
@@ -306,6 +312,12 @@ email verification and password reset after deployment.
 
 - The API key is server-side only. Never expose it through Inertia props,
   `VITE_*` variables, logs, or API responses.
+- OpenAI and Google Gemini are supported through the OpenAI-compatible Chat
+  Completions contract. For Gemini set `AI_PROVIDER=gemini`,
+  `AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/`, and
+  an approved `AI_MODEL`. Keep `AI_API_KEY` in the secret manager only.
+- `AI_BASE_URL` may be a base URL or a full `/chat/completions` endpoint;
+  trailing slashes are normalized and the path suffix is never duplicated.
 - `AI_TIMEOUT_SECONDS` and `AI_RETRIES` bound provider latency and retries.
 - A missing key returns a safe fallback (`not_configured`) without calling the
   provider.

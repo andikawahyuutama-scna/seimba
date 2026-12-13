@@ -80,7 +80,12 @@ Approved by: `________________`
 
 - [ ] `AI_API_KEY` is present in the secret manager, or AI is intentionally
       disabled.
-- [ ] `AI_BASE_URL` and `AI_MODEL` are approved for production.
+- [ ] `AI_PROVIDER`, `AI_BASE_URL`, and `AI_MODEL` are approved for production.
+      For Gemini: `AI_PROVIDER=gemini`,
+      `AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/`,
+      and an approved Gemini model.
+- [ ] The base URL ends in exactly one `/chat/completions` (no duplicated
+      suffix) after trailing-slash normalization.
 - [ ] Timeout and retry values are appropriate.
 - [ ] Missing-key fallback returns a safe response.
 - [ ] Provider failure/empty response fallback has been tested.

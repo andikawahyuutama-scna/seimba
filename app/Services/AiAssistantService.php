@@ -210,15 +210,14 @@ class AiAssistantService
 
         $timeout = max(1, (int) config('services.ai.timeout_seconds', 12));
         $retries = max(0, min(3, (int) config('services.ai.retries', 2)));
-        $baseUrl = rtrim((string) config('services.ai.base_url', 'https://api.openai.com/v1'), '/');
-        $model = (string) config('services.ai.model', 'gpt-4o-mini');
+        $provider = $this->providerName();
 
         try {
             $response = Http::withToken($apiKey)
                 ->acceptJson()
                 ->timeout($timeout)
                 ->retry($retries, 150, throw: false)
-                ->post($baseUrl.'/chat/completions', $this->providerPayload($user, $history, $message));
+                ->post($this->chatCompletionsUrl(), $this->providerPayload($user, $history, $message));
 
             if ($response->failed()) {
                 Log::warning('AI provider returned an error response.', [
@@ -242,7 +241,7 @@ class AiAssistantService
             return [
                 'content' => Str::limit(trim($content), self::MAX_REPLY_LENGTH, ''),
                 'fallback' => false,
-                'provider' => 'openai',
+                'provider' => $provider,
             ];
         } catch (Throwable $exception) {
             Log::warning('AI provider request failed.', [
@@ -252,6 +251,37 @@ class AiAssistantService
 
             return $this->fallback('provider_exception');
         }
+    }
+
+    /**
+     * OpenAI-compatible providers share the same chat-completions path.
+     * Accept both a base URL and a full endpoint URL without duplicating the
+     * suffix.
+     */
+    private function chatCompletionsUrl(): string
+    {
+        $baseUrl = trim((string) config('services.ai.base_url', ''));
+
+        if ($baseUrl === '') {
+            $baseUrl = $this->providerName() === 'gemini'
+                ? 'https://generativelanguage.googleapis.com/v1beta/openai'
+                : 'https://api.openai.com/v1';
+        }
+
+        $baseUrl = rtrim($baseUrl, '/');
+
+        return str_ends_with($baseUrl, '/chat/completions')
+            ? $baseUrl
+            : $baseUrl.'/chat/completions';
+    }
+
+    private function providerName(): string
+    {
+        $provider = config('services.ai.provider', 'openai');
+
+        return is_string($provider) && trim($provider) !== ''
+            ? strtolower(trim($provider))
+            : 'openai';
     }
 
     /**

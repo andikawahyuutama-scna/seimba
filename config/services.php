@@ -1,5 +1,17 @@
 <?php
 
+$aiProvider = env('AI_PROVIDER', 'openai');
+$aiProvider = is_string($aiProvider) && trim($aiProvider) !== ''
+    ? strtolower(trim($aiProvider))
+    : 'openai';
+$aiBaseUrl = env('AI_BASE_URL');
+
+if (! is_string($aiBaseUrl) || trim($aiBaseUrl) === '') {
+    $aiBaseUrl = $aiProvider === 'gemini'
+        ? 'https://generativelanguage.googleapis.com/v1beta/openai'
+        : 'https://api.openai.com/v1';
+}
+
 return [
 
     /*
@@ -36,9 +48,9 @@ return [
     ],
 
     'ai' => [
-        'provider' => env('AI_PROVIDER', 'openai'),
+        'provider' => $aiProvider,
         'api_key' => env('AI_API_KEY'),
-        'base_url' => env('AI_BASE_URL', 'https://api.openai.com/v1'),
+        'base_url' => $aiBaseUrl,
         'model' => env('AI_MODEL', 'gpt-4o-mini'),
         'timeout_seconds' => (int) env('AI_TIMEOUT_SECONDS', 12),
         'retries' => (int) env('AI_RETRIES', 2),

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\UserDataConsent;
 use App\Services\PrivacyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -37,6 +38,29 @@ class AiAssistantTest extends TestCase
     {
         Http::fake([
             'api.openai.test/*' => Http::response([
+                'choices' => [
+                    ['message' => ['role' => 'assistant', 'content' => $content]],
+                ],
+            ]),
+        ]);
+    }
+
+    private function configureGemini(
+        string $baseUrl = 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    ): void {
+        config([
+            'services.ai.provider' => 'gemini',
+            'services.ai.api_key' => 'gemini-test-key',
+            'services.ai.base_url' => $baseUrl,
+            'services.ai.model' => 'gemini-test-model',
+            'services.ai.retries' => 0,
+        ]);
+    }
+
+    private function fakeGeminiProvider(string $content = 'Jawaban dari Gemini.'): void
+    {
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
                 'choices' => [
                     ['message' => ['role' => 'assistant', 'content' => $content]],
                 ],
@@ -459,6 +483,171 @@ class AiAssistantTest extends TestCase
             'conversation_id' => $conversation->id,
             'role' => 'assistant',
         ]);
+    }
+
+    public function test_gemini_uses_openai_compatible_endpoint_with_bearer_auth_model_and_response(): void
+    {
+        $this->configureGemini();
+        $this->fakeGeminiProvider('Jawaban Gemini.');
+
+        $user = User::factory()->create();
+        $conversation = $this->conversationFor($user);
+
+        $response = $this->actingAs($user)->postJson(
+            route('ai.messages.store', $conversation),
+            ['message' => 'Halo Gemini'],
+        );
+
+        $response->assertOk()
+            ->assertJsonPath('assistantMessage.content', 'Jawaban Gemini.')
+            ->assertJsonPath('fallback', false);
+
+        Http::assertSent(function ($request): bool {
+            $data = $request->data();
+
+            return $request->url() === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+                && $request->hasHeader('Authorization', 'Bearer gemini-test-key')
+                && ($data['model'] ?? null) === 'gemini-test-model'
+                && ($data['messages'][0]['role'] ?? null) === 'system'
+                && ($data['messages'][1]['role'] ?? null) === 'user'
+                && ($data['messages'][1]['content'] ?? null) === 'Halo Gemini';
+        });
+
+        $assistant = AiMessage::query()
+            ->where('role', 'assistant')
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertSame('gemini', $assistant->metadata['provider'] ?? null);
+        $this->assertFalse((bool) ($assistant->metadata['fallback'] ?? true));
+    }
+
+    public function test_gemini_full_chat_completions_url_is_not_duplicated(): void
+    {
+        $this->configureGemini(
+            'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+        );
+        $this->fakeGeminiProvider();
+
+        $user = User::factory()->create();
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), ['message' => 'Halo'])
+            ->assertOk();
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request): bool => $request->url()
+            === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+        Http::assertNotSent(fn ($request): bool => str_contains(
+            $request->url(),
+            '/chat/completions/chat/completions',
+        ));
+    }
+
+    public function test_gemini_provider_error_returns_a_safe_fallback(): void
+    {
+        $this->configureGemini();
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response('Quota exceeded', 429),
+        ]);
+
+        $user = User::factory()->create();
+        $conversation = $this->conversationFor($user);
+
+        $response = $this->actingAs($user)->postJson(
+            route('ai.messages.store', $conversation),
+            ['message' => 'Halo Gemini'],
+        );
+
+        $response->assertOk()
+            ->assertJsonPath('fallback', true);
+
+        $this->assertNotEmpty($response->json('assistantMessage.content'));
+        $this->assertStringNotContainsString(
+            'Quota exceeded',
+            (string) $response->json('assistantMessage.content'),
+        );
+
+        $assistant = AiMessage::query()
+            ->where('role', 'assistant')
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertSame('fallback', $assistant->metadata['provider'] ?? null);
+        $this->assertTrue((bool) ($assistant->metadata['fallback'] ?? false));
+    }
+
+    public function test_gemini_connection_timeout_returns_a_safe_fallback(): void
+    {
+        $this->configureGemini();
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => fn () => throw new ConnectionException(
+                'Connection timed out',
+            ),
+        ]);
+
+        $user = User::factory()->create();
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), ['message' => 'Halo Gemini'])
+            ->assertOk()
+            ->assertJsonPath('fallback', true);
+
+        $this->assertDatabaseHas('ai_messages', [
+            'conversation_id' => $conversation->id,
+            'role' => 'assistant',
+        ]);
+    }
+
+    public function test_gemini_context_remains_consent_gated(): void
+    {
+        $this->configureGemini();
+        $this->fakeGeminiProvider();
+
+        $user = User::factory()->create();
+
+        DailyCheckIn::factory()->for($user)->create([
+            'check_in_date' => today()->toDateString(),
+            'mood_label' => MoodType::Lelah->value,
+            'energy_level' => 2,
+            'focus_level' => 2,
+        ]);
+        Task::factory()->for($user)->create([
+            'title' => 'Tugas rahasia Gemini',
+            'status' => 'pending',
+            'priority' => TaskPriority::High->value,
+        ]);
+
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), [
+                'message' => 'Bagaimana kondisiku?',
+            ])
+            ->assertOk();
+
+        $system = $this->systemPromptFromLastRequest();
+
+        $this->assertStringContainsString('Tidak ada data pribadi yang diizinkan', $system);
+        $this->assertStringNotContainsString('Mood hari ini', $system);
+        $this->assertStringNotContainsString('Tugas rahasia Gemini', $system);
+    }
+
+    public function test_openai_endpoint_remains_supported(): void
+    {
+        $this->fakeProvider();
+
+        $user = User::factory()->create();
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), ['message' => 'Halo OpenAI'])
+            ->assertOk();
+
+        Http::assertSent(fn ($request): bool => $request->url()
+            === 'https://api.openai.test/v1/chat/completions');
     }
 
     public function test_missing_api_key_uses_a_fallback_without_calling_the_provider(): void
