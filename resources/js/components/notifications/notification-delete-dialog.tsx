@@ -38,9 +38,8 @@ export default function NotificationDeleteDialog({
                 </span>
                 <DialogTitle>Hapus notifikasi ini?</DialogTitle>
                 <DialogDescription>
-                    Notifikasi “{notification.title}” akan dihapus
-                    permanen. Kamu tetap bisa menerima pengingat baru di masa
-                    depan.
+                    Notifikasi “{notification.title}” akan dihapus permanen.
+                    Kamu tetap bisa menerima pengingat baru di masa depan.
                 </DialogDescription>
                 <div className="seimba-delete-dialog__actions">
                     <DialogClose asChild>

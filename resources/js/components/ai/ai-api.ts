@@ -124,7 +124,7 @@ async function request<T>(
     url: string,
     body?: unknown,
 ): Promise<T> {
-    const response = await fetch(url, {
+    const init: RequestInit = {
         method,
         credentials: 'same-origin',
         headers: {
@@ -133,8 +133,13 @@ async function request<T>(
             'X-Requested-With': 'XMLHttpRequest',
             'X-CSRF-TOKEN': csrfToken(),
         },
-        body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    };
+
+    if (method !== 'GET' && body !== undefined) {
+        init.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, init);
 
     let payload: unknown = null;
 

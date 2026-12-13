@@ -28,10 +28,7 @@ export default function PrivacyDeleteAiDialog({
                     disabled={disabled || deleting}
                 >
                     {deleting ? (
-                        <Loader2
-                            aria-hidden="true"
-                            className="privacy-spin"
-                        />
+                        <Loader2 aria-hidden="true" className="privacy-spin" />
                     ) : (
                         'Hapus'
                     )}

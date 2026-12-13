@@ -46,10 +46,7 @@ export default function PrivacyConsentList({
                     const isUpdating = busyCategory === consent.category;
 
                     return (
-                        <li
-                            className="privacy-consent"
-                            key={consent.category}
-                        >
+                        <li className="privacy-consent" key={consent.category}>
                             <div className="privacy-consent__copy">
                                 <strong>{consent.label}</strong>
                                 <p>
