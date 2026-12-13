@@ -1,8 +1,8 @@
 .privacy-page {
-    --privacy-ink: #303b29;
-    --privacy-muted: #72796b;
-    --privacy-green: #43552f;
-    --privacy-border: #e8e8dc;
+    --privacy-ink: var(--dash-ink);
+    --privacy-muted: var(--dash-muted);
+    --privacy-green: var(--dash-green);
+    --privacy-border: var(--dash-border);
     background: #fbfaf6;
 }
 
@@ -21,9 +21,8 @@
 
 .privacy-page__content {
     display: grid;
-    max-width: 1080px;
     gap: 16px;
-    margin: 0 auto;
+    margin: 0;
     padding: 0 clamp(20px, 3vw, 40px) 40px;
 }
 
@@ -199,7 +198,7 @@
     position: absolute;
     width: 12px;
     height: 12px;
-    color: #43552f;
+    color: var(--dash-green);
 }
 
 .privacy-data-grid {
@@ -278,25 +277,6 @@
 .privacy-data-item__action:disabled {
     cursor: not-allowed;
     opacity: 0.55;
-}
-
-.privacy-page__cancel,
-.privacy-page__confirm {
-    padding: 8px 14px;
-    border: 1px solid #e1e6d6;
-    border-radius: 999px;
-    background: #fff;
-    color: #43552f;
-    cursor: pointer;
-    font: inherit;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.privacy-page__confirm {
-    border-color: #a25042;
-    background: #a25042;
-    color: #fff;
 }
 
 .privacy-spin {

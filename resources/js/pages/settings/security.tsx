@@ -1,10 +1,12 @@
 import { Form, Head } from '@inertiajs/react';
+import { LockKeyhole } from 'lucide-react';
 import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/security';
 import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
@@ -15,12 +17,68 @@ import ManageTwoFactor from '@/components/manage-two-factor';
 // oxfmt-ignore
 type Props = {
     passwordRules: string;
+    requiresPasswordConfirmation?: boolean;
 } & ManagePasskeysProps &
     ManageTwoFactorProps;
 
 export default function Security(props: Props) {
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
+
+    if (props.requiresPasswordConfirmation) {
+        return (
+            <>
+                <Head title="Pengaturan keamanan" />
+
+                <h1 className="sr-only">Pengaturan keamanan</h1>
+
+                <section className="settings-security-confirm">
+                    <span className="settings-security-confirm__icon">
+                        <LockKeyhole aria-hidden="true" />
+                    </span>
+                    <Heading
+                        variant="small"
+                        title="Konfirmasi kata sandi"
+                        description="Masukkan kata sandimu untuk membuka pengaturan keamanan akun."
+                    />
+
+                    <Form
+                        action="/settings/security/confirm-password"
+                        method="post"
+                        className="settings-security-confirm__form"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="security-password">
+                                        Kata sandi
+                                    </Label>
+                                    <Input
+                                        id="security-password"
+                                        ref={currentPasswordInput}
+                                        name="password"
+                                        type="password"
+                                        autoComplete="current-password"
+                                        autoFocus
+                                        required
+                                    />
+                                    <InputError message={errors.password} />
+                                </div>
+
+                                <Button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="settings-security-confirm__submit"
+                                >
+                                    {processing ? 'Memeriksa...' : 'Lanjutkan'}
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                </section>
+            </>
+        );
+    }
 
     return (
         <>

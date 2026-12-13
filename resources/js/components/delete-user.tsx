@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import { Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/heading';
@@ -20,14 +21,14 @@ export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 mt-2">
             <Heading
                 variant="small"
                 title="Delete account"
                 description="Delete your account and all of its resources"
             />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
+            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4">
+                <div className="relative space-y-0.5 text-red-600">
                     <p className="font-medium">Warning</p>
                     <p className="text-sm">
                         Please proceed with caution, this cannot be undone.
@@ -43,7 +44,10 @@ export default function DeleteUser() {
                             Delete account
                         </Button>
                     </DialogTrigger>
-                    <DialogContent>
+                    <DialogContent className="seimba-delete-dialog">
+                        <span className="seimba-delete-dialog__icon">
+                            <Trash2 aria-hidden="true" />
+                        </span>
                         <DialogTitle>
                             Are you sure you want to delete your account?
                         </DialogTitle>
@@ -61,7 +65,7 @@ export default function DeleteUser() {
                             }}
                             onError={() => passwordInput.current?.focus()}
                             resetOnSuccess
-                            className="space-y-6"
+                            className="seimba-delete-dialog__form"
                         >
                             {({ resetAndClearErrors, processing, errors }) => (
                                 <>
@@ -87,7 +91,9 @@ export default function DeleteUser() {
                                     <DialogFooter className="gap-2">
                                         <DialogClose asChild>
                                             <Button
+                                                type="button"
                                                 variant="secondary"
+                                                className="seimba-delete-dialog__cancel"
                                                 onClick={() =>
                                                     resetAndClearErrors()
                                                 }
@@ -100,11 +106,13 @@ export default function DeleteUser() {
                                             variant="destructive"
                                             disabled={processing}
                                             asChild
+                                            className="seimba-delete-dialog__confirm"
                                         >
                                             <button
                                                 type="submit"
                                                 data-test="confirm-delete-user-button"
                                             >
+                                                <Trash2 aria-hidden="true" />
                                                 Delete account
                                             </button>
                                         </Button>

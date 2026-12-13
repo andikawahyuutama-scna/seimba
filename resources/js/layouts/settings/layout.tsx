@@ -1,8 +1,12 @@
 import { Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { useState } from 'react';
+import '../../../css/dashboard.css';
+import '../../../css/settings.css';
+import SeimbaAccountMenu from '@/components/seimba-account-menu';
+import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
+import SeimbaNotificationMenu from '@/components/seimba-notification-menu';
+import SeimbaSidebar from '@/components/seimba-sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
@@ -12,17 +16,17 @@ import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
     {
-        title: 'Profile',
+        title: 'Profil',
         href: edit(),
         icon: null,
     },
     {
-        title: 'Security',
+        title: 'Keamanan',
         href: editSecurity(),
         icon: null,
     },
     {
-        title: 'Appearance',
+        title: 'Tampilan',
         href: editAppearance(),
         icon: null,
     },
@@ -30,48 +34,63 @@ const sidebarNavItems: NavItem[] = [
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const [assistantOpen, setAssistantOpen] = useState(false);
 
     return (
-        <div className="px-4 py-6">
-            <Heading
-                title="Settings"
-                description="Manage your profile and account settings"
-            />
+        <div className="settings-light-theme">
+            <div className="seimba-dashboard settings-page">
+                <SeimbaSidebar
+                    activePage="settings"
+                    onOpenAssistant={() => setAssistantOpen(true)}
+                />
 
-            <div className="flex flex-col lg:flex-row lg:space-x-12">
-                <aside className="w-full max-w-xl lg:w-48">
-                    <nav
-                        className="flex flex-col space-y-1 space-x-0"
-                        aria-label="Settings"
-                    >
-                        {sidebarNavItems.map((item, index) => (
-                            <Button
-                                key={`${toUrl(item.href)}-${index}`}
-                                size="sm"
-                                variant="ghost"
-                                asChild
-                                className={cn('w-full justify-start', {
-                                    'bg-muted': isCurrentOrParentUrl(item.href),
-                                })}
+                <main className="seimba-dashboard__main">
+                    <header className="seimba-dashboard__header settings-page__header">
+                        <div>
+                            <span>PENGATURAN AKUN</span>
+                            <h1>Pengaturan</h1>
+                            <p>Kelola profil, keamanan, dan tampilan akunmu.</p>
+                        </div>
+                        <div className="seimba-dashboard__header-actions">
+                            <SeimbaNotificationMenu />
+                            <SeimbaAccountMenu />
+                        </div>
+                    </header>
+
+                    <div className="settings-page__content">
+                        <aside>
+                            <nav
+                                className="settings-page__nav"
+                                aria-label="Pengaturan akun"
                             >
-                                <Link href={item.href}>
-                                    {item.icon && (
-                                        <item.icon className="h-4 w-4" />
-                                    )}
-                                    {item.title}
-                                </Link>
-                            </Button>
-                        ))}
-                    </nav>
-                </aside>
+                                {sidebarNavItems.map((item) => (
+                                    <Link
+                                        key={toUrl(item.href)}
+                                        href={item.href}
+                                        className={cn('settings-page__tab', {
+                                            'is-active': isCurrentOrParentUrl(
+                                                item.href,
+                                            ),
+                                        })}
+                                    >
+                                        {item.icon && (
+                                            <item.icon aria-hidden="true" />
+                                        )}
+                                        <span>{item.title}</span>
+                                    </Link>
+                                ))}
+                            </nav>
+                        </aside>
 
-                <Separator className="my-6 lg:hidden" />
+                        <div className="settings-page__body">{children}</div>
+                    </div>
+                </main>
 
-                <div className="flex-1 md:max-w-2xl">
-                    <section className="max-w-xl space-y-12">
-                        {children}
-                    </section>
-                </div>
+                <SeimbaAiAssistant
+                    open={assistantOpen}
+                    onOpenChange={setAssistantOpen}
+                    showLauncher={false}
+                />
             </div>
         </div>
     );

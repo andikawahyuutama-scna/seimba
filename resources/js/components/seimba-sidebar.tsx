@@ -1,19 +1,18 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
     Activity,
     Bell,
     CircleHelp,
     LayoutDashboard,
     Leaf,
-    LogOut,
     ListTodo,
     MonitorSmartphone,
+    Settings,
     ShieldCheck,
     Smartphone,
     Smile,
     Sprout,
 } from 'lucide-react';
-import { logout } from '@/routes';
 
 const navigation = [
     {
@@ -70,6 +69,12 @@ const navigation = [
         icon: ShieldCheck,
         key: 'privacy',
     },
+    {
+        title: 'Pengaturan',
+        href: '/settings/profile',
+        icon: Settings,
+        key: 'settings',
+    },
 ];
 
 type Props = {
@@ -83,13 +88,12 @@ type Props = {
         | 'personal-insight'
         | 'notifications'
         | 'privacy'
+        | 'settings'
         | 'profile';
     onOpenAssistant: () => void;
 };
 
 export default function SeimbaSidebar({ activePage, onOpenAssistant }: Props) {
-    const { auth } = usePage().props;
-
     return (
         <aside className="seimba-dashboard__sidebar">
             <Link href="/dashboard" className="seimba-dashboard__brand">
@@ -142,16 +146,6 @@ export default function SeimbaSidebar({ activePage, onOpenAssistant }: Props) {
                     <CircleHelp aria-hidden="true" />
                     Bantuan
                 </button>
-                {auth.user && (
-                    <Link
-                        href={logout()}
-                        as="button"
-                        className="seimba-dashboard__logout"
-                    >
-                        <LogOut aria-hidden="true" />
-                        Keluar
-                    </Link>
-                )}
             </div>
         </aside>
     );

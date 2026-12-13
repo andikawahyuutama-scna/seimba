@@ -1,0 +1,134 @@
+.settings-page {
+    min-height: 100vh;
+}
+
+.settings-page__header {
+    min-height: 100px;
+    gap: 16px;
+}
+
+.settings-page__header p {
+    max-width: 460px;
+    margin: 5px 0 0;
+    color: var(--dash-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.settings-page__content {
+    display: grid;
+    grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+    padding: 0 clamp(22px, 3vw, 40px) 40px;
+}
+
+.settings-page__nav {
+    display: grid;
+    gap: 5px;
+}
+
+.settings-page .settings-page__tab {
+    display: flex;
+    min-height: 36px;
+    align-items: center;
+    gap: 9px;
+    padding: 0 12px;
+    border-radius: 999px;
+    color: #4a5441;
+    font-size: 10px;
+    text-decoration: none;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.settings-page .settings-page__tab:hover {
+    background: #f2f5ed;
+}
+
+.settings-page .settings-page__tab.is-active {
+    background: #e6efd9;
+    color: #344726;
+    font-weight: 650;
+}
+
+.settings-page__body {
+    min-width: 0;
+    max-width: 760px;
+}
+
+.settings-page__body > * {
+    max-width: 100%;
+}
+
+.settings-security-confirm {
+    display: grid;
+    max-width: 520px;
+    justify-items: start;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--dash-border);
+    border-radius: 20px;
+    background: #fff;
+}
+
+.settings-security-confirm__icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e6efd9;
+    color: #43552f;
+}
+
+.settings-security-confirm__icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.settings-security-confirm__form {
+    display: grid;
+    width: 100%;
+    gap: 14px;
+}
+
+.settings-security-confirm__form input {
+    border-color: #e1e6d6;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.settings-security-confirm__submit {
+    width: fit-content;
+    min-width: 120px;
+    border-radius: 999px;
+    background: #43552f;
+    color: #fff;
+}
+
+.settings-security-confirm__submit:hover {
+    background: #536a3d;
+}
+
+@media (max-width: 760px) {
+    .settings-page__header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .settings-page__content {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .settings-page__nav {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .settings-page__body {
+        max-width: none;
+    }
+}

@@ -39,7 +39,7 @@ class SecurityTest extends TestCase
             );
     }
 
-    public function test_security_page_requires_password_confirmation_when_enabled()
+    public function test_security_page_requires_password_confirmation_inline()
     {
         $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 
@@ -53,7 +53,46 @@ class SecurityTest extends TestCase
         $response = $this->actingAs($user)
             ->get(route('security.edit'));
 
-        $response->assertRedirect(route('password.confirm'));
+        $response
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/security')
+                ->where('requiresPasswordConfirmation', true)
+                ->missing('passkeys')
+                ->missing('twoFactorEnabled'),
+            );
+    }
+
+    public function test_correct_password_confirms_security_settings_without_leaving_page()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->from(route('security.edit'))
+            ->post(route('security.confirm-password'), [
+                'password' => 'password',
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('security.edit'))
+            ->assertSessionHas('auth.password_confirmed_at');
+    }
+
+    public function test_wrong_password_does_not_confirm_security_settings()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->from(route('security.edit'))
+            ->post(route('security.confirm-password'), [
+                'password' => 'wrong-password',
+            ]);
+
+        $response
+            ->assertSessionHasErrors('password')
+            ->assertRedirect(route('security.edit'))
+            ->assertSessionMissing('auth.password_confirmed_at');
     }
 
     public function test_security_page_renders_without_two_factor_when_feature_is_disabled()

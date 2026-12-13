@@ -8,6 +8,7 @@ type Props = PropsWithChildren<{
     description?: string;
     isRegister: boolean;
     isForgotPassword?: boolean;
+    isConfirmPassword?: boolean;
 }>;
 
 export default function AuthBrandedLayout({
@@ -16,6 +17,7 @@ export default function AuthBrandedLayout({
     description,
     isRegister,
     isForgotPassword = false,
+    isConfirmPassword = false,
 }: Props) {
     return (
         <main className="seimba-auth">
@@ -100,7 +102,11 @@ export default function AuthBrandedLayout({
                                 <span>Kembali</span>
                             </Link>
                             <span className="seimba-auth__mode">
-                                {isRegister ? 'Daftar akun baru' : 'Masuk'}
+                                {isRegister
+                                    ? 'Daftar akun baru'
+                                    : isConfirmPassword
+                                      ? 'Konfirmasi akun'
+                                      : 'Masuk'}
                             </span>
                         </div>
                     )}

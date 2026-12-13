@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import SeimbaAccountMenu from '@/components/seimba-account-menu';
 import SeimbaNotificationMenu from '@/components/seimba-notification-menu';
 
@@ -14,9 +14,37 @@ type Props = {
     searchableItems: SearchableDashboardItem[];
 };
 
+function getGreeting(hour: number): string {
+    if (hour >= 4 && hour < 11) {
+        return 'Selamat pagi,';
+    }
+
+    if (hour >= 11 && hour < 15) {
+        return 'Selamat siang,';
+    }
+
+    if (hour >= 15 && hour < 18) {
+        return 'Selamat sore,';
+    }
+
+    return 'Selamat malam,';
+}
+
 export default function DashboardHeader({ userName, searchableItems }: Props) {
     const [search, setSearch] = useState('');
     const [searchStatus, setSearchStatus] = useState('');
+    const [greeting, setGreeting] = useState<string | null>(null);
+
+    useEffect(() => {
+        const updateGreeting = () => {
+            setGreeting(getGreeting(new Date().getHours()));
+        };
+
+        updateGreeting();
+        const interval = window.setInterval(updateGreeting, 60_000);
+
+        return () => window.clearInterval(interval);
+    }, []);
 
     const searchQuery = search.trim().toLocaleLowerCase('id-ID');
     const searchResults = searchQuery
@@ -55,7 +83,7 @@ export default function DashboardHeader({ userName, searchableItems }: Props) {
     return (
         <header className="seimba-dashboard__header" id="dashboard">
             <div>
-                <span>Selamat pagi,</span>
+                <span>{greeting ?? 'Selamat pagi,'}</span>
                 <h1>{userName}</h1>
                 <p>
                     Langkahmu hari ini sudah sangat baik. Teruskan ritme

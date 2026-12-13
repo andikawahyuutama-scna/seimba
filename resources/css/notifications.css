@@ -1,8 +1,8 @@
 .notifications-page {
-    --notifications-ink: #303b29;
-    --notifications-muted: #72796b;
-    --notifications-green: #43552f;
-    --notifications-border: #e8e8dc;
+    --notifications-ink: var(--dash-ink);
+    --notifications-muted: var(--dash-muted);
+    --notifications-green: var(--dash-green);
+    --notifications-border: var(--dash-border);
     background: #fbfaf6;
 }
 
@@ -28,7 +28,7 @@
     border: 1px solid #e1e6d6;
     border-radius: 999px;
     background: #fff;
-    color: #43552f;
+    color: var(--dash-green);
     cursor: pointer;
     font: inherit;
     font-size: 9px;
@@ -47,9 +47,8 @@
 
 .notifications-page__content {
     display: grid;
-    max-width: 1080px;
     gap: 16px;
-    margin: 0 auto;
+    margin: 0;
     padding: 0 clamp(20px, 3vw, 40px) 40px;
 }
 
@@ -121,8 +120,8 @@
 }
 
 .notifications-page__tabs a.is-active {
-    border-color: #43552f;
-    background: #43552f;
+    border-color: var(--dash-green);
+    background: var(--dash-green);
     color: #fff;
 }
 
@@ -228,7 +227,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: #43552f;
+    color: var(--dash-green);
     cursor: pointer;
     font: inherit;
     font-size: 9px;
@@ -299,29 +298,14 @@
     margin-top: 4px;
     padding: 8px 14px;
     border-radius: 999px;
-    background: #43552f;
+    background: var(--dash-green);
     color: #fff;
     font-size: 9px;
     font-weight: 700;
     text-decoration: none;
 }
 
-.notifications-page__cancel,
-.notifications-page__confirm {
-    padding: 8px 14px;
-    border: 1px solid #e1e6d6;
-    border-radius: 999px;
-    background: #fff;
-    color: #43552f;
-    cursor: pointer;
-    font: inherit;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.notifications-page__confirm {
-    border-color: #a25042;
-    background: #a25042;
+.seimba-dashboard a.notifications-page__empty-link {
     color: #fff;
 }
 

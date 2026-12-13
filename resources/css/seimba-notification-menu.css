@@ -177,6 +177,13 @@
     text-align: center;
 }
 
+.seimba-notification-menu__view-all:hover,
+.seimba-notification-menu__view-all:focus,
+.seimba-notification-menu__view-all[data-highlighted] {
+    background: #e6efd9;
+    color: #344726;
+}
+
 @media (max-width: 680px) {
     .seimba-notification-menu {
         max-height: min(380px, calc(100dvh - 24px));

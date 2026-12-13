@@ -23,6 +23,8 @@ void createInertiaApp({
             case name === 'seimba-garden':
             case name === 'personal-insight':
             case name === 'profile':
+            case name === 'notifications':
+            case name === 'privacy':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,6 +19,18 @@ class SecurityController extends Controller
      */
     public function edit(TwoFactorAuthenticationRequest $request): Response
     {
+        $passwordConfirmedAt = (int) $request->session()->get('auth.password_confirmed_at', 0);
+
+        if (
+            $passwordConfirmedAt === 0
+            || now()->timestamp - $passwordConfirmedAt > config('auth.password_timeout', 10800)
+        ) {
+            return Inertia::render('settings/security', [
+                'requiresPasswordConfirmation' => true,
+                'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            ]);
+        }
+
         $props = [
             'canManageTwoFactor' => Features::canManageTwoFactorAuthentication(),
             'canManagePasskeys' => Features::canManagePasskeys(),
@@ -48,6 +61,20 @@ class SecurityController extends Controller
         }
 
         return Inertia::render('settings/security', $props);
+    }
+
+    /**
+     * Confirm the user's password without leaving the security settings page.
+     */
+    public function confirmPassword(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'password' => ['required', 'string', 'current_password'],
+        ]);
+
+        $request->session()->put('auth.password_confirmed_at', now()->timestamp);
+
+        return to_route('security.edit');
     }
 
     /**
