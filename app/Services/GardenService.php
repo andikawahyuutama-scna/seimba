@@ -6,7 +6,7 @@ use App\Models\GardenItem;
 use App\Models\PointsTransaction;
 use App\Models\User;
 use App\Models\UserGarden;
-use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -85,9 +85,9 @@ class GardenService
                     'type' => $transaction->transaction_type,
                     'amount' => (int) $transaction->amount,
                     'description' => $transaction->description ?? '',
-                    'createdAtLabel' => CarbonImmutable::parse($transaction->created_at)
+                    'createdAtLabel' => Carbon::parse($transaction->created_at)
                         ->timezone(config('app.timezone'))
-                        ->locale('id')
+                        ->settings(['locale' => 'id'])
                         ->translatedFormat('d M Y, H.i'),
                 ])
                 ->values()

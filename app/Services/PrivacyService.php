@@ -50,7 +50,7 @@ class PrivacyService
             $details[] = [
                 'key' => $key,
                 'label' => $label,
-                'description' => self::DESCRIPTIONS[$key] ?? '',
+                'description' => self::DESCRIPTIONS[$key],
             ];
         }
 
@@ -118,7 +118,7 @@ class PrivacyService
             $state[] = [
                 'category' => $category,
                 'label' => $label,
-                'description' => self::DESCRIPTIONS[$category] ?? '',
+                'description' => self::DESCRIPTIONS[$category],
                 'allowed' => $this->recordAllows($consent),
                 'consentedAt' => $consent?->consented_at?->toIso8601String(),
                 'revokedAt' => $consent?->revoked_at?->toIso8601String(),

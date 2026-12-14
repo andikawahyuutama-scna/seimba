@@ -80,7 +80,7 @@ class UpdateScreenTimeRequest extends FormRequest
                 'total_duration_minutes',
                 $entry->total_duration_minutes,
             );
-            $appTotal = collect($this->input('app_usages', []))
+            $appTotal = collect((array) $this->input('app_usages', []))
                 ->sum(fn (mixed $usage): int => (int) data_get($usage, 'duration_minutes', 0));
 
             if ($appTotal > $total) {

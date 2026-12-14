@@ -59,7 +59,7 @@ class StoreScreenTimeRequest extends FormRequest
 
     protected function appUsageTotal(): int
     {
-        return collect($this->input('app_usages', []))
+        return collect((array) $this->input('app_usages', []))
             ->sum(fn (mixed $usage): int => (int) data_get($usage, 'duration_minutes', 0));
     }
 }

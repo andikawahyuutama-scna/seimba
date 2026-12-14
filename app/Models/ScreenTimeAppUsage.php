@@ -14,6 +14,20 @@ use Illuminate\Support\Carbon;
  * @property int $duration_minutes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read ScreenTimeEntry $screenTimeEntry
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage whereAppName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage whereCategory($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage whereDurationMinutes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage whereScreenTimeEntryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeAppUsage whereUpdatedAt($value)
+ *
+ * @mixin \Eloquent
  */
 class ScreenTimeAppUsage extends Model
 {

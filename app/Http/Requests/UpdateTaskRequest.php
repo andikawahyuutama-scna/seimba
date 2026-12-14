@@ -22,7 +22,9 @@ class UpdateTaskRequest extends StoreTaskRequest
         $rules = parent::rules();
 
         foreach (array_keys($rules) as $field) {
-            $rules[$field][] = 'sometimes';
+            if (is_array($rules[$field])) {
+                $rules[$field][] = 'sometimes';
+            }
         }
 
         return $rules;

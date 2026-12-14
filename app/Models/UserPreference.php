@@ -14,6 +14,19 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $preferences
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read User $user
+ *
+ * @method static \Database\Factories\UserPreferenceFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPreference newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPreference newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPreference query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPreference whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPreference whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPreference wherePreferences($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPreference whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPreference whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class UserPreference extends Model
 {

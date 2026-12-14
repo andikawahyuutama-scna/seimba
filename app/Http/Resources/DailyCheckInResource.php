@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\DailyCheckIn;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 
 /**
  * @mixin DailyCheckIn
@@ -28,9 +29,8 @@ class DailyCheckInResource extends JsonResource
             'energy' => $checkIn->energy_level,
             'focus' => $checkIn->focus_level,
             'note' => $checkIn->notes ?? '',
-            'dateLabel' => $checkIn->check_in_date
-                ->copy()
-                ->locale('id')
+            'dateLabel' => Carbon::parse($checkIn->check_in_date)
+                ->settings(['locale' => 'id'])
                 ->translatedFormat('d M Y'),
             'timeLabel' => $savedAt
                 ->copy()

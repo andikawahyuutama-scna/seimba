@@ -23,7 +23,7 @@ class SecurityController extends Controller
 
         if (
             $passwordConfirmedAt === 0
-            || now()->timestamp - $passwordConfirmedAt > config('auth.password_timeout', 10800)
+            || ((int) now()->timestamp) - $passwordConfirmedAt > config('auth.password_timeout', 10800)
         ) {
             return Inertia::render('settings/security', [
                 'requiresPasswordConfirmation' => true,

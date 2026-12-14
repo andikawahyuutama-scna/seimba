@@ -104,7 +104,7 @@ class CheckInService
             $date = $start->copy()->addDays($index);
             $checkIn = $checkIns->get($date->toDateString());
 
-            $labels[] = $date->locale('id')->translatedFormat('D');
+            $labels[] = Carbon::parse($date)->settings(['locale' => 'id'])->translatedFormat('D');
             $energy[] = $checkIn?->energy_level;
             $focus[] = $checkIn?->focus_level;
 

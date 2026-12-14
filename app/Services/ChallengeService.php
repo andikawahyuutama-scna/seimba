@@ -245,7 +245,7 @@ class ChallengeService
      */
     private function historyFor(User $user): array
     {
-        return $user->userChallenges()
+        return array_values($user->userChallenges()
             ->with('challenge')
             ->where('status', ChallengeStatus::Completed->value)
             ->whereNotNull('completed_at')
@@ -259,7 +259,7 @@ class ChallengeService
                 'points' => (int) ($participation->challenge?->points_reward ?? 0),
             ])
             ->values()
-            ->all();
+            ->all());
     }
 
     private function finaliseIfTargetReached(UserChallenge $participation): UserChallenge

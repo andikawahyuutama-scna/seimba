@@ -19,6 +19,24 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $metadata
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read User $user
+ *
+ * @method static \Database\Factories\PointsTransactionFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereMetadata($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereSourceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereSourceType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereTransactionType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PointsTransaction whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class PointsTransaction extends Model
 {

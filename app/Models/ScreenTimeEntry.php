@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\ScreenTimeEntryFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,26 @@ use Illuminate\Support\Carbon;
  * @property string|null $notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, ScreenTimeAppUsage> $appUsages
+ * @property-read int|null $app_usages_count
+ * @property-read ScreenTimeImport|null $screenTimeImport
+ * @property-read User $user
+ *
+ * @method static \Database\Factories\ScreenTimeEntryFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry whereNotes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry whereRecordedDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry whereScreenTimeImportId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry whereSourceType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry whereTotalDurationMinutes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScreenTimeEntry whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class ScreenTimeEntry extends Model
 {

@@ -18,6 +18,24 @@ use Illuminate\Support\Carbon;
  * @property string|null $engine_version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Recommendation|null $recommendation
+ * @property-read User $user
+ *
+ * @method static \Database\Factories\RecommendationLogFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog whereAnalysisType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog whereEngineVersion($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog whereInputSnapshot($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog whereOutputSnapshot($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog whereRecommendationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RecommendationLog whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class RecommendationLog extends Model
 {

@@ -18,6 +18,23 @@ use Illuminate\Support\Carbon;
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
+ * @method static \Database\Factories\GardenItemFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereAssetKey($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereCostPoints($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereItemType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereRarity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GardenItem whereUpdatedAt($value)
+ *
+ * @mixin \Eloquent
  */
 class GardenItem extends Model
 {

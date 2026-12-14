@@ -150,7 +150,7 @@ class DashboardService
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, mixed>
      */
     private function challengeSummary(User $user): Collection
     {

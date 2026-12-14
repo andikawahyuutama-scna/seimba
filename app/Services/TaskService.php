@@ -22,12 +22,12 @@ class TaskService
     {
         return $user->tasks()
             ->when(
-                isset($filters['category']) && $filters['category'] !== null,
-                fn ($query) => $query->where('category', $filters['category']),
+                filled($filters['category'] ?? null),
+                fn ($query) => $query->where('category', $filters['category'] ?? null),
             )
             ->when(
-                isset($filters['status']) && $filters['status'] !== null,
-                fn ($query) => $query->where('status', $filters['status']),
+                filled($filters['status'] ?? null),
+                fn ($query) => $query->where('status', $filters['status'] ?? null),
             )
             ->orderByDesc('created_at')
             ->get();

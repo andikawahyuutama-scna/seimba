@@ -7,6 +7,7 @@ use App\Models\ScreenTimeAppUsage;
 use App\Models\ScreenTimeEntry;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 
 /**
  * @mixin ScreenTimeEntry
@@ -24,9 +25,8 @@ class ScreenTimeEntryResource extends JsonResource
         return [
             'id' => $entry->id,
             'recordedDate' => $entry->recorded_date->toDateString(),
-            'dateLabel' => $entry->recorded_date
-                ->copy()
-                ->locale('id')
+            'dateLabel' => Carbon::parse($entry->recorded_date)
+                ->settings(['locale' => 'id'])
                 ->translatedFormat('d M Y'),
             'totalDurationMinutes' => $entry->total_duration_minutes,
             'totalLabel' => $this->formatDuration($entry->total_duration_minutes),

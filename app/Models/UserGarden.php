@@ -17,6 +17,22 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $garden_state
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read User $user
+ *
+ * @method static \Database\Factories\UserGardenFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden whereExperience($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden whereGardenState($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden whereLevel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserGarden whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class UserGarden extends Model
 {

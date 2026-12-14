@@ -20,6 +20,26 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $completed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Challenge $challenge
+ * @property-read User $user
+ *
+ * @method static \Database\Factories\UserChallengeFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereChallengeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereCompletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereDurationMinutes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereProgressValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereStartedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereTargetSessions($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserChallenge whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class UserChallenge extends Model
 {

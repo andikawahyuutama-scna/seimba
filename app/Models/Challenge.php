@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\ChallengeFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,6 +23,28 @@ use Illuminate\Support\Carbon;
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, UserChallenge> $userChallenges
+ * @property-read int|null $user_challenges_count
+ *
+ * @method static \Database\Factories\ChallengeFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereCategory($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereDifficulty($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereEndsAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge wherePointsReward($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereStartsAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereTargetUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereTargetValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereTitle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Challenge whereUpdatedAt($value)
+ *
+ * @mixin \Eloquent
  */
 class Challenge extends Model
 {

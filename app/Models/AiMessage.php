@@ -14,6 +14,20 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $metadata
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read AiConversation $conversation
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage whereContent($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage whereConversationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage whereMetadata($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage whereRole($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AiMessage whereUpdatedAt($value)
+ *
+ * @mixin \Eloquent
  */
 class AiMessage extends Model
 {

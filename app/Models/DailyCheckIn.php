@@ -20,6 +20,24 @@ use Illuminate\Support\Carbon;
  * @property string|null $notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read User $user
+ *
+ * @method static \Database\Factories\DailyCheckInFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereCheckInDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereEnergyLevel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereFocusLevel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereMoodLabel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereMoodScore($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereNotes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DailyCheckIn whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class DailyCheckIn extends Model
 {

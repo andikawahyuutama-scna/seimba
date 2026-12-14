@@ -123,13 +123,13 @@ class ScreenTimeService
             'totalMinutes' => (int) $entries->sum('total_duration_minutes'),
             'limitMinutes' => $this->limitFor($user),
             'hasData' => $entries->isNotEmpty(),
-            'byCategory' => collect($breakdown['groups'])
+            'byCategory' => array_values(collect($breakdown['groups'])
                 ->map(fn (array $category): array => [
                     'key' => $category['key'],
                     'label' => $category['label'],
                     'minutes' => $category['minutes'],
                 ])
-                ->all(),
+                ->all()),
         ];
     }
 
@@ -255,6 +255,7 @@ class ScreenTimeService
     }
 
     /**
+     * @param  Collection<int, ScreenTimeEntry>  $entries
      * @return array<string, int>
      */
     private function dailyTotals(Collection $entries): array
@@ -347,6 +348,7 @@ class ScreenTimeService
     }
 
     /**
+     * @param  Collection<int, ScreenTimeEntry>  $entries
      * @return Collection<int, ScreenTimeEntry>
      */
     private function entriesInPeriod(Collection $entries, CarbonInterface $today, int $days): Collection
@@ -364,6 +366,7 @@ class ScreenTimeService
     }
 
     /**
+     * @param  Collection<int, ScreenTimeEntry>  $entries
      * @return list<array{key: string, label: string, minutes: int, percent: int}>
      */
     private function categoriesFor(Collection $entries): array
@@ -371,7 +374,7 @@ class ScreenTimeService
         $breakdown = $this->groupedCategories($entries);
         $denominator = max($breakdown['total'], 1);
 
-        return collect($breakdown['groups'])
+        return array_values(collect($breakdown['groups'])
             ->map(fn (array $category): array => [
                 'key' => $category['key'],
                 'label' => $category['label'],
@@ -379,10 +382,11 @@ class ScreenTimeService
                 'percent' => (int) round(($category['minutes'] / $denominator) * 100),
             ])
             ->values()
-            ->all();
+            ->all());
     }
 
     /**
+     * @param  Collection<int, ScreenTimeEntry>  $entries
      * @return array{
      *     total: int,
      *     groups: list<array{key: string, label: string, minutes: int}>

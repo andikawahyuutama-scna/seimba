@@ -45,7 +45,9 @@ class DailyCheckInController extends Controller
     {
         $user = $request->user();
 
-        $this->checkIns->upsertToday($user, $request->validated());
+        /** @var array{mood_label: string, energy_level: int, focus_level: int, notes?: string|null} $validated */
+        $validated = $request->validated();
+        $this->checkIns->upsertToday($user, $validated);
 
         // Refresh recommendations so they reflect the latest condition.
         $this->recommendations->generate($user, force: true);

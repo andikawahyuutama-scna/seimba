@@ -21,6 +21,27 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $metadata
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Task|null $task
+ * @property-read User $user
+ *
+ * @method static \Database\Factories\ActivityFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereActivityType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereDurationMinutes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereEndedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereIsOffline($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereMetadata($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereStartedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereTaskId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereTitle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Activity whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class Activity extends Model
 {
