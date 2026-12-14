@@ -20,6 +20,8 @@ use Illuminate\Validation\ValidationException;
  */
 class PointsService
 {
+    public function __construct(private readonly GardenActivityService $gardenActivity) {}
+
     public function balanceFor(User $user): int
     {
         $earned = (int) $user->pointsTransactions()
@@ -106,7 +108,7 @@ class PointsService
             }
 
             try {
-                return $user->pointsTransactions()->create([
+                $transaction = $user->pointsTransactions()->create([
                     'transaction_type' => PointsTransactionType::Earn->value,
                     'amount' => $amount,
                     'source_type' => $sourceType,
@@ -131,6 +133,10 @@ class PointsService
 
                 throw $exception;
             }
+
+            $this->gardenActivity->recordPointsAward($user, $amount);
+
+            return $transaction;
         });
     }
 

@@ -24,7 +24,9 @@ export type GardenState = {
     stage: number;
     target: number;
     progress: number;
-    plantedItems: GardenItemId[];
+    plantedItems: string[];
+    isWilted: boolean;
+    lastActivityAt: string | null;
 };
 
 export type GardenPointsHistoryItem = {

@@ -6,6 +6,7 @@ use App\Models\GardenItem;
 use App\Models\PointsTransaction;
 use App\Models\User;
 use App\Models\UserGarden;
+use App\Services\GardenService;
 use App\Services\PointsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,7 +17,13 @@ class GardenTest extends TestCase
 
     private function givePoints(User $user, int $amount, int $sourceId = 1): void
     {
-        app(PointsService::class)->award($user, $amount, 'test_seed', $sourceId, 'Test points');
+        PointsTransaction::factory()->for($user)->create([
+            'transaction_type' => 'earn',
+            'amount' => $amount,
+            'source_type' => 'test_seed',
+            'source_id' => $sourceId,
+            'description' => 'Test points',
+        ]);
     }
 
     public function test_guests_are_redirected_to_login(): void
@@ -55,7 +62,8 @@ class GardenTest extends TestCase
                 ->has('catalog', 1)
                 ->where('catalog.0.assetKey', 'sage')
                 ->where('catalog.0.owned', false)
-                ->where('careCost', 30));
+                ->where('careCost', 30)
+                ->where('garden.isWilted', false));
 
         $this->assertDatabaseHas('user_gardens', [
             'user_id' => $user->id,
@@ -64,6 +72,34 @@ class GardenTest extends TestCase
 
         $otherGarden = $other->userGarden()->firstOrFail();
         $this->assertSame(['olive'], $otherGarden->garden_state['planted_items']);
+    }
+
+    public function test_garden_page_shows_wilted_plants_until_points_are_awarded(): void
+    {
+        $user = User::factory()->create();
+        $item = GardenItem::factory()->create([
+            'asset_key' => 'sage',
+            'cost_points' => 0,
+            'is_active' => true,
+        ]);
+
+        app(GardenService::class)->purchase($user, $item);
+        $this->travel(12)->hours();
+
+        $this->actingAs($user)
+            ->get(route('seimba-garden'))
+            ->assertInertia(fn ($page) => $page
+                ->component('seimba-garden')
+                ->where('garden.isWilted', true));
+
+        app(PointsService::class)->award($user, 5, 'task', 50, 'Task reward');
+
+        $this->actingAs($user)
+            ->get(route('seimba-garden'))
+            ->assertInertia(fn ($page) => $page
+                ->component('seimba-garden')
+                ->where('garden.experience', 5)
+                ->where('garden.isWilted', false));
     }
 
     public function test_buying_an_item_deducts_points_and_marks_it_owned(): void
@@ -92,8 +128,16 @@ class GardenTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('seimba-garden')
+                ->where('garden.plantedItems', ['sage'])
                 ->where('catalog.0.owned', true)
                 ->where('points', 40));
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('dashboard')
+                ->where('garden.plantedItems', ['sage']));
 
         $this->assertDatabaseHas('points_transactions', [
             'user_id' => $user->id,
@@ -102,6 +146,33 @@ class GardenTest extends TestCase
             'source_type' => 'garden_item',
             'source_id' => $item->id,
         ]);
+    }
+
+    public function test_purchased_item_with_an_unmapped_asset_still_appears_in_both_gardens(): void
+    {
+        $user = User::factory()->create();
+        $this->givePoints($user, 50);
+
+        $item = GardenItem::factory()->create([
+            'asset_key' => 'custom-flower',
+            'cost_points' => 20,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('seimba-garden.purchase', $item))
+            ->assertRedirect();
+
+        $this->actingAs($user)
+            ->get(route('seimba-garden'))
+            ->assertInertia(fn ($page) => $page
+                ->where('garden.plantedItems', ['custom-flower'])
+                ->where('catalog.0.owned', true));
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn ($page) => $page
+                ->where('garden.plantedItems', ['custom-flower']));
     }
 
     public function test_buying_without_enough_points_is_rejected_without_side_effects(): void
@@ -223,7 +294,9 @@ class GardenTest extends TestCase
 
         UserGarden::factory()->for($user)->create([
             'experience' => 320,
-            'garden_state' => ['planted_items' => ['sage', 'olive']],
+            'garden_state' => [
+                'planted_items' => ['sage', 'olive', 'custom-item-1'],
+            ],
         ]);
 
         $this->actingAs($user)
@@ -235,6 +308,10 @@ class GardenTest extends TestCase
                 ->where('garden.growthPoints', 320)
                 ->where('garden.stage', 3)
                 ->where('garden.target', 600)
-                ->has('garden.plantedItems', 2));
+                ->where('garden.plantedItems', [
+                    'sage',
+                    'olive',
+                    'custom-item-1',
+                ]));
     }
 }

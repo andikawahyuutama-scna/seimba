@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import SeimbaGardenScene, {
     type getGardenProgress,
 } from '@/components/seimba-garden-scene';
+import { useGardenWiltStatus } from '@/components/seimba-garden/use-garden-wilt-status';
 
 type GardenProgress = ReturnType<typeof getGardenProgress>;
 
@@ -11,6 +12,8 @@ type Props = {
     gardenGrowthPoints: number;
     gardenProgress: GardenProgress;
     plantedGardenItems: Parameters<typeof SeimbaGardenScene>[0]['plantedItems'];
+    gardenIsWilted: boolean;
+    gardenLastActivityAt: string | null;
 };
 
 export default function DashboardGardenCard({
@@ -18,7 +21,14 @@ export default function DashboardGardenCard({
     gardenGrowthPoints,
     gardenProgress,
     plantedGardenItems,
+    gardenIsWilted,
+    gardenLastActivityAt,
 }: Props) {
+    const isWilted = useGardenWiltStatus(
+        gardenIsWilted,
+        gardenLastActivityAt,
+        plantedGardenItems.length > 0,
+    );
     const stageLabel =
         gardenProgress.stage === 4
             ? 'SUAKA HIJAU'
@@ -38,9 +48,12 @@ export default function DashboardGardenCard({
                     compact
                     growthPoints={gardenGrowthPoints}
                     plantedItems={plantedGardenItems}
+                    isWilted={isWilted}
                 />
-                <span>
-                    TAHAP {gardenProgress.stage} • {stageLabel}
+                <span className={isWilted ? 'is-wilted' : undefined}>
+                    {isWilted
+                        ? 'TANAMAN LAYU'
+                        : `TAHAP ${gardenProgress.stage} • ${stageLabel}`}
                 </span>
             </div>
             <div className="seimba-dashboard__garden-heading">
@@ -51,9 +64,11 @@ export default function DashboardGardenCard({
                 <span>{gardenPoints} Poin</span>
             </div>
             <p>
-                {gardenProgress.stage === 4
-                    ? 'Suaka Hijau tercapai'
-                    : `${gardenGrowthPoints} / ${gardenProgress.target} poin menuju tahap selanjutnya`}
+                {isWilted
+                    ? 'Tanaman layu setelah 12 jam tanpa poin baru. Dapatkan poin untuk memulihkan taman.'
+                    : gardenProgress.stage === 4
+                      ? 'Suaka Hijau tercapai'
+                      : `${gardenGrowthPoints} / ${gardenProgress.target} poin menuju tahap selanjutnya`}
             </p>
             <div
                 className="seimba-dashboard__progress"

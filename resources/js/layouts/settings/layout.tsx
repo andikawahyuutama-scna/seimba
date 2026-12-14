@@ -37,61 +37,58 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     const [assistantOpen, setAssistantOpen] = useState(false);
 
     return (
-        <div className="settings-light-theme">
-            <div className="seimba-dashboard settings-page">
-                <SeimbaSidebar
-                    activePage="settings"
-                    onOpenAssistant={() => setAssistantOpen(true)}
-                />
+        <div className="seimba-dashboard settings-page">
+            <SeimbaSidebar
+                activePage="settings"
+                onOpenAssistant={() => setAssistantOpen(true)}
+            />
 
-                <main className="seimba-dashboard__main">
-                    <header className="seimba-dashboard__header settings-page__header">
-                        <div>
-                            <span>PENGATURAN AKUN</span>
-                            <h1>Pengaturan</h1>
-                            <p>Kelola profil, keamanan, dan tampilan akunmu.</p>
-                        </div>
-                        <div className="seimba-dashboard__header-actions">
-                            <SeimbaNotificationMenu />
-                            <SeimbaAccountMenu />
-                        </div>
-                    </header>
-
-                    <div className="settings-page__content">
-                        <aside>
-                            <nav
-                                className="settings-page__nav"
-                                aria-label="Pengaturan akun"
-                            >
-                                {sidebarNavItems.map((item) => (
-                                    <Link
-                                        key={toUrl(item.href)}
-                                        href={item.href}
-                                        className={cn('settings-page__tab', {
-                                            'is-active': isCurrentOrParentUrl(
-                                                item.href,
-                                            ),
-                                        })}
-                                    >
-                                        {item.icon && (
-                                            <item.icon aria-hidden="true" />
-                                        )}
-                                        <span>{item.title}</span>
-                                    </Link>
-                                ))}
-                            </nav>
-                        </aside>
-
-                        <div className="settings-page__body">{children}</div>
+            <main className="seimba-dashboard__main">
+                <header className="seimba-dashboard__header settings-page__header">
+                    <div>
+                        <span>PENGATURAN AKUN</span>
+                        <h1>Pengaturan</h1>
+                        <p>Kelola profil, keamanan, dan tampilan akunmu.</p>
                     </div>
-                </main>
+                    <div className="seimba-dashboard__header-actions">
+                        <SeimbaNotificationMenu />
+                        <SeimbaAccountMenu />
+                    </div>
+                </header>
 
-                <SeimbaAiAssistant
-                    open={assistantOpen}
-                    onOpenChange={setAssistantOpen}
-                    showLauncher={false}
-                />
-            </div>
+                <div className="settings-page__content">
+                    <aside>
+                        <nav
+                            className="settings-page__nav"
+                            aria-label="Pengaturan akun"
+                        >
+                            {sidebarNavItems.map((item) => (
+                                <Link
+                                    key={toUrl(item.href)}
+                                    href={item.href}
+                                    className={cn('settings-page__tab', {
+                                        'is-active': isCurrentOrParentUrl(
+                                            item.href,
+                                        ),
+                                    })}
+                                >
+                                    {item.icon && (
+                                        <item.icon aria-hidden="true" />
+                                    )}
+                                    <span>{item.title}</span>
+                                </Link>
+                            ))}
+                        </nav>
+                    </aside>
+
+                    <div className="settings-page__body">{children}</div>
+                </div>
+            </main>
+
+            <SeimbaAiAssistant
+                open={assistantOpen}
+                onOpenChange={setAssistantOpen}
+            />
         </div>
     );
 }

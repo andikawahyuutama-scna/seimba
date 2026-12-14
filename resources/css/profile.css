@@ -2,6 +2,51 @@
     min-height: 100vh;
 }
 
+.dark .profile-page :is(.profile-summary, .profile-card) {
+    border-color: #343c2e;
+    background: #20251c;
+    color: #e6eadf;
+}
+
+.dark
+    .profile-page
+    :is(
+        .profile-summary__details p,
+        .profile-summary__details small,
+        .profile-summary__stat-list span,
+        .profile-field > span,
+        .profile-reminder small,
+        .profile-page__demo-note
+    ) {
+    color: #a4ad97;
+}
+
+.dark .profile-page :is(.profile-summary__name > span, .profile-reminder) {
+    background: #2a3223;
+    color: #d3e6bd;
+}
+
+.dark .profile-page :is(.profile-field input, .profile-field select) {
+    border-color: #424b39;
+    background: #171b14;
+    color: #e6eadf;
+    color-scheme: dark;
+}
+
+.dark .profile-page :is(.profile-reminder, .profile-summary__stats) {
+    border-color: #343c2e;
+}
+
+.dark .profile-page .profile-page__back {
+    border-color: #424b39;
+    background: #20251c;
+    color: #d3e6bd;
+}
+
+.dark .profile-page .profile-page__back:hover {
+    background: #30382a;
+}
+
 body:has(.profile-edit-dialog) [data-slot='dialog-overlay'],
 body:has(.profile-success-dialog) [data-slot='dialog-overlay'] {
     background: rgb(31 35 27 / 30%);
@@ -379,6 +424,10 @@ body:has(.profile-success-dialog) [data-slot='dialog-overlay'] {
 
 .profile-form__split--three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.profile-form__split--single {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .profile-field select {

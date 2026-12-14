@@ -19,8 +19,9 @@ export default function PrivacyDataActions({
                 <div>
                     <h2>Kelola datamu</h2>
                     <p>
-                        Unduh salinan data pribadimu atau hapus data yang tidak
-                        lagi ingin disimpan.
+                        Unduh salinan data akunmu, hapus riwayat percakapan AI,
+                        atau buka pengaturan akun untuk menghapus akun beserta
+                        data terkait secara permanen.
                     </p>
                 </div>
             </div>
@@ -33,9 +34,11 @@ export default function PrivacyDataActions({
                     <div>
                         <strong>Unduh data pribadi</strong>
                         <p>
-                            Ekspor JSON berisi profil, preferensi, tugas,
-                            check-in, screen time, dan riwayat AI. Kata sandi
-                            dan token tidak disertakan.
+                            File JSON berisi data akun, preferensi, izin
+                            privasi, check-in, tugas, screen time, aktivitas,
+                            tantangan, taman, poin, rekomendasi, dan riwayat
+                            percakapan AI. Kata sandi, token, dan kode keamanan
+                            2FA tidak disertakan.
                         </p>
                     </div>
                     <a
@@ -55,7 +58,7 @@ export default function PrivacyDataActions({
                         <strong>Hapus riwayat AI</strong>
                         <p>
                             {aiConversationCount > 0
-                                ? `${aiConversationCount} percakapan AI akan dihapus permanen.`
+                                ? `${aiConversationCount} percakapan AI akan dihapus permanen. Data profil, tugas, dan preferensi tetap tersimpan.`
                                 : 'Belum ada percakapan AI yang tersimpan.'}
                         </p>
                     </div>
@@ -73,15 +76,16 @@ export default function PrivacyDataActions({
                     <div>
                         <strong>Hapus akun</strong>
                         <p>
-                            Penghapusan akun memerlukan kata sandi dan akan
-                            menghapus seluruh data terkait secara permanen.
+                            Perlu konfirmasi kata sandi. Akun dan seluruh data
+                            terkait akan dihapus permanen dan tidak dapat
+                            dipulihkan.
                         </p>
                     </div>
                     <Link
                         className="privacy-data-item__action is-danger"
                         href="/settings/profile"
                     >
-                        Kelola
+                        Pengaturan akun
                         <ArrowUpRight aria-hidden="true" />
                     </Link>
                 </article>

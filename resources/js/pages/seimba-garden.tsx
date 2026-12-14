@@ -114,6 +114,8 @@ export default function SeimbaGarden() {
                                 stage={stage}
                                 gardenPoints={points}
                                 gardenGrowthPoints={garden.experience}
+                                gardenIsWilted={garden.isWilted}
+                                gardenLastActivityAt={garden.lastActivityAt}
                                 plantedGardenItems={garden.plantedItems}
                                 catalog={catalog}
                                 userName={userName}

@@ -14,7 +14,6 @@ export type PreferenceOption = {
 };
 
 export type PreferenceFormValues = {
-    theme: string;
     timezone: string;
     notifications: boolean;
     reminder_enabled: boolean;
@@ -117,7 +116,6 @@ export type ProfilePageProps = {
         categories: { key: string; label: string; description: string }[];
     };
     options: {
-        themes: PreferenceOption[];
         timezones: PreferenceOption[];
         reminderCategories: {
             value: string;

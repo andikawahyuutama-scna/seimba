@@ -30,9 +30,10 @@ export default function PrivacyConsentList({
                 <div>
                     <h2>Izin penggunaan data</h2>
                     <p>
-                        Data hanya dipakai untuk mempersonalisasi pendamping AI.
-                        Semua izin ditolak secara bawaan dan dapat dicabut kapan
-                        saja.
+                        Pilih jenis data yang boleh digunakan pendamping AI
+                        untuk menyesuaikan jawabannya. Data dari kategori yang
+                        tidak diizinkan tidak akan digunakan. Semua izin
+                        nonaktif secara bawaan dan bisa diubah kapan saja.
                     </p>
                 </div>
                 <span>

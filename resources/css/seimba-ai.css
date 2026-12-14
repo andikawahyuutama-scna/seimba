@@ -60,6 +60,26 @@
     height: 17px;
 }
 
+.dark .seimba-ai-launcher__prompt {
+    border-color: #41483e;
+    background: #20231f;
+    color: #f5f7f2;
+}
+
+.dark .seimba-ai-launcher__prompt svg {
+    color: #d3d8cf;
+}
+
+.dark .seimba-ai-launcher__button {
+    border-color: #4a5047;
+    background: #050505;
+    color: #fff;
+}
+
+.dark .seimba-ai-launcher__button:hover {
+    background: #222;
+}
+
 .seimba-ai-overlay {
     position: fixed;
     z-index: 30;
@@ -79,6 +99,74 @@
     box-shadow: -10px 0 36px rgb(0 0 0 / 16%);
     color: #30372e;
     font-family: var(--font-sans);
+}
+
+.dark .seimba-ai-drawer {
+    background: #141414;
+    color: #f5f7f2;
+}
+
+.dark .seimba-ai-drawer :is(h1, h2, h3, strong, label, p, span, small) {
+    color: #f1f3ee;
+}
+
+.dark
+    .seimba-ai-drawer
+    :is(
+        .seimba-ai-drawer__header,
+        .seimba-ai-drawer__toolbar,
+        .seimba-ai-drawer__composer
+    ) {
+    border-color: #3d433b;
+    background: #1d1d1d;
+}
+
+.dark .seimba-ai-drawer :is(input, textarea) {
+    border-color: #4a5047;
+    background: #050505;
+    color: #fff;
+    color-scheme: dark;
+}
+
+.dark .seimba-ai-drawer button {
+    border-color: #4a5047;
+    background: #050505;
+    color: #fff;
+}
+
+.dark
+    .seimba-ai-drawer
+    :is(
+        .seimba-ai-message p,
+        .seimba-ai-history,
+        .seimba-ai-history li,
+        .seimba-ai-consent-panel,
+        .seimba-ai-consent-list label
+    ) {
+    border-color: #41483e;
+    background: #242424;
+    color: #f1f3ee;
+}
+
+.dark .seimba-ai-drawer .seimba-ai-history li.is-active {
+    border-color: #60734c;
+    background: #303a29;
+}
+
+.dark .seimba-ai-drawer .seimba-ai-consent-banner {
+    border-color: #655731;
+    background: #302a1b;
+    color: #f2e5b8;
+}
+
+.dark .seimba-ai-drawer .seimba-ai-empty > span {
+    background: #303a29;
+    color: #d3e6bd;
+}
+
+.dark .seimba-ai-drawer .seimba-ai-error {
+    border-color: #76483b;
+    background: #3a211d;
 }
 
 .seimba-ai-drawer__header {

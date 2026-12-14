@@ -171,6 +171,20 @@
     height: 100%;
 }
 
+.seimba-garden-scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.seimba-garden-scene.is-wilted:not(svg) {
+    background: #d9d8c8;
+}
+
+.seimba-garden-scene.is-wilted:is(svg) {
+    filter: saturate(0.62) sepia(0.12);
+}
+
 .seimba-garden-scene__plant {
     animation: seimba-garden-plant-appear 650ms ease-out both;
 }
@@ -195,6 +209,12 @@
 .seimba-garden__stage-pill svg {
     width: 13px;
     height: 13px;
+}
+
+.seimba-garden__stage-pill.is-wilted {
+    border-color: #dfc7a6;
+    background: #fff5e7;
+    color: #76563a;
 }
 
 .seimba-garden__garden-caption {

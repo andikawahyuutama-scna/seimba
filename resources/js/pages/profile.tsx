@@ -22,14 +22,11 @@ import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
 import SeimbaNotificationMenu from '@/components/seimba-notification-menu';
 import SeimbaSidebar from '@/components/seimba-sidebar';
 import ProfileSummaryCard from '@/components/profile/profile-summary-card';
-import { useAppearance } from '@/hooks/use-appearance';
-import type { Appearance } from '@/hooks/use-appearance';
 
 function toPreferenceValues(
     preferences: ProfilePageProps['preferences'],
 ): PreferenceFormValues {
     return {
-        theme: preferences.theme,
         timezone: preferences.timezone,
         notifications: preferences.notifications,
         reminder_enabled: preferences.reminder_enabled,
@@ -57,7 +54,6 @@ function toReminderPreferences(
 export default function Profile() {
     const page = usePage();
     const props = page.props as unknown as ProfilePageProps;
-    const { updateAppearance } = useAppearance();
 
     const defaultName = props.account.name;
     const defaultEmail = props.account.email;
@@ -141,9 +137,6 @@ export default function Profile() {
         router.patch('/preferences', preferences, {
             preserveScroll: true,
             onStart: () => setSavingPreferences(true),
-            onSuccess: () => {
-                updateAppearance(preferences.theme as Appearance);
-            },
             onFinish: () => setSavingPreferences(false),
         });
     };
@@ -225,7 +218,6 @@ export default function Profile() {
 
                             <ProfilePreferencesCard
                                 values={preferences}
-                                themeOptions={props.options.themes}
                                 timezoneOptions={props.options.timezones}
                                 errors={errors}
                                 processing={savingPreferences}
@@ -246,7 +238,6 @@ export default function Profile() {
             <SeimbaAiAssistant
                 open={assistantOpen}
                 onOpenChange={setAssistantOpen}
-                showLauncher={false}
             />
 
             <ProfileEditDialog

@@ -1,6 +1,7 @@
+import { router } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import { Monitor, Moon, Sun } from 'lucide-react';
-import type { HTMLAttributes } from 'react';
+import { useState, type HTMLAttributes } from 'react';
 import type { Appearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
@@ -10,6 +11,7 @@ export default function AppearanceToggleTab({
     ...props
 }: HTMLAttributes<HTMLDivElement>) {
     const { appearance, updateAppearance } = useAppearance();
+    const [updating, setUpdating] = useState(false);
 
     const tabs: { value: Appearance; icon: LucideIcon; label: string }[] = [
         { value: 'light', icon: Sun, label: 'Light' },
@@ -28,9 +30,27 @@ export default function AppearanceToggleTab({
             {tabs.map(({ value, icon: Icon, label }) => (
                 <button
                     key={value}
-                    onClick={() => updateAppearance(value)}
+                    type="button"
+                    disabled={updating}
+                    aria-pressed={appearance === value}
+                    onClick={() => {
+                        if (updating || appearance === value) {
+                            return;
+                        }
+
+                        router.patch(
+                            '/preferences',
+                            { theme: value },
+                            {
+                                preserveScroll: true,
+                                onStart: () => setUpdating(true),
+                                onSuccess: () => updateAppearance(value),
+                                onFinish: () => setUpdating(false),
+                            },
+                        );
+                    }}
                     className={cn(
-                        'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
+                        'flex items-center rounded-md px-3.5 py-1.5 transition-colors disabled:cursor-wait disabled:opacity-60',
                         appearance === value
                             ? 'bg-white shadow-xs dark:bg-neutral-700 dark:text-neutral-100'
                             : 'text-neutral-500 hover:bg-neutral-200/60 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-700/60',

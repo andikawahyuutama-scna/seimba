@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PointsTransactionType;
 use App\Models\GardenItem;
 use App\Models\PointsTransaction;
 use App\Models\User;
@@ -15,6 +16,8 @@ class GardenService
     public const CARE_COST = 30;
 
     public const CARE_EXPERIENCE = 30;
+
+    public const WILT_AFTER_HOURS = 12;
 
     public function __construct(private readonly PointsService $points) {}
 
@@ -43,6 +46,7 @@ class GardenService
         $state = $this->normaliseState($garden);
         $progress = $this->progressFor($garden->experience);
         $owned = $state['planted_items'];
+        $lastActivityAt = $this->lastActivityAtFor($garden);
 
         $catalog = GardenItem::query()
             ->where('is_active', true)
@@ -61,6 +65,8 @@ class GardenService
                 'target' => $progress['target'],
                 'progress' => $progress['progress'],
                 'plantedItems' => $owned,
+                'isWilted' => $this->isWilted($garden, $lastActivityAt),
+                'lastActivityAt' => $lastActivityAt?->toIso8601String(),
             ],
             'points' => $pointsSummary['balance'],
             'pointsSummary' => $pointsSummary,
@@ -99,9 +105,6 @@ class GardenService
     public function care(User $user): UserGarden
     {
         return DB::transaction(function () use ($user): UserGarden {
-            $garden = $this->lockGarden($user);
-            $state = $this->normaliseState($garden);
-
             $this->points->spend(
                 $user,
                 self::CARE_COST,
@@ -111,9 +114,13 @@ class GardenService
                 ['experience' => self::CARE_EXPERIENCE],
             );
 
+            $garden = $this->lockGarden($user);
+            $state = $this->normaliseState($garden);
+
             $experience = (int) $garden->experience + self::CARE_EXPERIENCE;
+            $activityAt = now()->toIso8601String();
             $state['care_count'] = (int) ($state['care_count'] ?? 0) + 1;
-            $state['last_cared_at'] = now()->toIso8601String();
+            $state['last_cared_at'] = $activityAt;
 
             $garden->fill([
                 'experience' => $experience,
@@ -136,10 +143,12 @@ class GardenService
         $assetKey = $this->assetKeyFor($item);
 
         return DB::transaction(function () use ($user, $item, $assetKey): UserGarden {
-            $garden = $this->lockGarden($user);
-            $state = $this->normaliseState($garden);
+            $existingGarden = $user->userGarden()->first();
+            $existingItems = $existingGarden === null
+                ? []
+                : $this->normaliseState($existingGarden)['planted_items'];
 
-            if (in_array($assetKey, $state['planted_items'], true)) {
+            if (in_array($assetKey, $existingItems, true)) {
                 throw ValidationException::withMessages([
                     'item' => 'Item ini sudah ada di tamanmu.',
                 ]);
@@ -157,6 +166,15 @@ class GardenService
                         'asset_key' => $assetKey,
                     ],
                 );
+            }
+
+            $garden = $this->lockGarden($user);
+            $state = $this->normaliseState($garden);
+
+            if (in_array($assetKey, $state['planted_items'], true)) {
+                throw ValidationException::withMessages([
+                    'item' => 'Item ini sudah ada di tamanmu.',
+                ]);
             }
 
             $state['planted_items'][] = $assetKey;
@@ -191,6 +209,38 @@ class GardenService
         ];
     }
 
+    public function isWilted(
+        ?UserGarden $garden,
+        ?Carbon $lastActivityAt = null,
+    ): bool {
+        if ($garden === null || $this->normaliseState($garden)['planted_items'] === []) {
+            return false;
+        }
+
+        $lastActivityAt ??= $this->lastActivityAtFor($garden);
+
+        return $lastActivityAt !== null
+            && $lastActivityAt->lte(now()->subHours(self::WILT_AFTER_HOURS));
+    }
+
+    public function lastActivityAtFor(UserGarden $garden): ?Carbon
+    {
+        $state = (array) ($garden->garden_state ?? []);
+        $timestamp = $state['last_activity_at'] ?? null;
+
+        if ($timestamp === null) {
+            $timestamp = PointsTransaction::query()
+                ->where('user_id', $garden->user_id)
+                ->where('transaction_type', PointsTransactionType::Earn->value)
+                ->latest('created_at')
+                ->latest('id')
+                ->value('created_at')
+                ?? $garden->created_at;
+        }
+
+        return $timestamp === null ? null : Carbon::parse($timestamp);
+    }
+
     private function lockGarden(User $user): UserGarden
     {
         $garden = UserGarden::query()
@@ -210,7 +260,7 @@ class GardenService
         ]);
     }
 
-    private function stageFor(int $experience): int
+    public static function stageForExperience(int $experience): int
     {
         return match (true) {
             $experience >= 600 => 4,
@@ -218,6 +268,11 @@ class GardenService
             $experience >= 150 => 2,
             default => 1,
         };
+    }
+
+    private function stageFor(int $experience): int
+    {
+        return self::stageForExperience($experience);
     }
 
     private function assetKeyFor(GardenItem $item): string
@@ -232,7 +287,8 @@ class GardenService
      *     planted_items: list<string>,
      *     purchases: list<array<string, mixed>>,
      *     care_count: int,
-     *     last_cared_at: string|null
+     *     last_cared_at: string|null,
+     *     last_activity_at: string|null
      * }
      */
     private function normaliseState(UserGarden $garden): array
@@ -248,11 +304,12 @@ class GardenService
             'purchases' => array_values((array) ($state['purchases'] ?? [])),
             'care_count' => (int) ($state['care_count'] ?? 0),
             'last_cared_at' => $state['last_cared_at'] ?? null,
+            'last_activity_at' => $state['last_activity_at'] ?? null,
         ];
     }
 
     /**
-     * @return array{planted_items: list<string>, purchases: list<array<string, mixed>>, care_count: int, last_cared_at: string|null}
+     * @return array{planted_items: list<string>, purchases: list<array<string, mixed>>, care_count: int, last_cared_at: string|null, last_activity_at: string|null}
      */
     private function emptyState(): array
     {
@@ -261,6 +318,7 @@ class GardenService
             'purchases' => [],
             'care_count' => 0,
             'last_cared_at' => null,
+            'last_activity_at' => null,
         ];
     }
 }

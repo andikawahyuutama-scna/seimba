@@ -14,8 +14,6 @@ use Illuminate\Support\Collection;
 
 class DashboardService
 {
-    private const GARDEN_ITEMS = ['sage', 'olive', 'stones', 'terracotta', 'lantern', 'pond'];
-
     public function __construct(
         private readonly RecommendationService $recommendations,
         private readonly ScreenTimeService $screenTime,
@@ -123,6 +121,8 @@ class DashboardService
      *     points: int,
      *     growthPoints: int,
      *     plantedItems: list<string>,
+     *     isWilted: bool,
+     *     lastActivityAt: string|null,
      *     stage: int,
      *     target: int,
      *     progress: int
@@ -132,17 +132,22 @@ class DashboardService
     {
         $garden = $user->userGarden;
         $growthPoints = max(0, (int) ($garden?->experience ?? 0));
-        $plantedItems = array_values(array_intersect(
+        $plantedItems = array_values(array_filter(
             (array) data_get($garden?->garden_state, 'planted_items', []),
-            self::GARDEN_ITEMS,
+            static fn (mixed $item): bool => is_string($item) && $item !== '',
         ));
 
         $progress = $this->garden->progressFor($growthPoints);
+        $lastActivityAt = $garden === null
+            ? null
+            : $this->garden->lastActivityAtFor($garden);
 
         return [
             'points' => max(0, $this->points->balanceFor($user)),
             'growthPoints' => $growthPoints,
             'plantedItems' => $plantedItems,
+            'isWilted' => $this->garden->isWilted($garden, $lastActivityAt),
+            'lastActivityAt' => $lastActivityAt?->toIso8601String(),
             'stage' => $progress['stage'],
             'target' => $progress['target'],
             'progress' => $progress['progress'],

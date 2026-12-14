@@ -36,6 +36,7 @@ class ProfilePageController extends Controller
     {
         $user = $request->user();
         $preferences = $this->preferences->for($user);
+        unset($preferences['theme']);
 
         return Inertia::render('profile', [
             'account' => [
@@ -59,11 +60,6 @@ class ProfilePageController extends Controller
                 'categories' => $this->privacy->categoryDetails(),
             ],
             'options' => [
-                'themes' => [
-                    ['value' => 'light', 'label' => 'Terang'],
-                    ['value' => 'dark', 'label' => 'Gelap'],
-                    ['value' => 'system', 'label' => 'Ikuti sistem'],
-                ],
                 'timezones' => $this->timezoneOptions($preferences),
                 'reminderCategories' => [
                     ['value' => 'upcoming_tasks', 'label' => 'Tugas mendekati tenggat', 'description' => 'Pengingat 24 jam sebelum tenggat.'],

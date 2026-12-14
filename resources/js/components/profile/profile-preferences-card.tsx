@@ -5,7 +5,6 @@ import type {
 
 type Props = {
     values: PreferenceFormValues;
-    themeOptions: PreferenceOption[];
     timezoneOptions: PreferenceOption[];
     errors: Record<string, string>;
     processing: boolean;
@@ -18,7 +17,6 @@ type Props = {
 
 export default function ProfilePreferencesCard({
     values,
-    themeOptions,
     timezoneOptions,
     errors,
     processing,
@@ -35,22 +33,7 @@ export default function ProfilePreferencesCard({
                     onSubmit();
                 }}
             >
-                <div className="profile-form__split">
-                    <label className="profile-field">
-                        <span>Tema tampilan</span>
-                        <select
-                            value={values.theme}
-                            onChange={(event) =>
-                                onChange('theme', event.target.value)
-                            }
-                        >
-                            {themeOptions.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                <div className="profile-form__split profile-form__split--single">
                     <label className="profile-field">
                         <span>Zona waktu</span>
                         <select

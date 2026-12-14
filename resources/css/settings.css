@@ -62,6 +62,19 @@
     max-width: 100%;
 }
 
+.dark .settings-page .settings-page__tab {
+    color: #c1c9b7;
+}
+
+.dark .settings-page .settings-page__tab:hover {
+    background: #30382a;
+}
+
+.dark .settings-page .settings-page__tab.is-active {
+    background: #35432b;
+    color: #d3e6bd;
+}
+
 .settings-security-confirm {
     display: grid;
     max-width: 520px;
@@ -71,6 +84,11 @@
     border: 1px solid var(--dash-border);
     border-radius: 20px;
     background: #fff;
+}
+
+.dark .settings-security-confirm__icon {
+    background: #35432b;
+    color: #d3e6bd;
 }
 
 .settings-security-confirm__icon {

@@ -67,7 +67,8 @@ export default function GardenCollectionCard({
                 })}
                 {items.length === 0 && (
                     <p className="seimba-garden__collection-empty">
-                        Katalog item taman belum tersedia.
+                        Belum ada item taman yang bisa ditukar saat ini. Item
+                        baru akan muncul di sini saat katalog diperbarui.
                     </p>
                 )}
             </div>

@@ -48,8 +48,10 @@ export default function NotificationsPage() {
                             <span>PUSAT NOTIFIKASI</span>
                             <h1>Notifikasi</h1>
                             <p>
-                                Pengingat tugas, check-in, dan kebiasaan
-                                digitalmu terangkum di satu tempat.
+                                Tinjau pengingat tugas, check-in harian, dan
+                                kebiasaan digital di sini. Tandai yang sudah
+                                dibaca atau hapus notifikasi yang tidak lagi
+                                diperlukan.
                             </p>
                         </div>
                         <div className="seimba-dashboard__header-actions">
@@ -118,7 +120,6 @@ export default function NotificationsPage() {
             <SeimbaAiAssistant
                 open={assistantOpen}
                 onOpenChange={setAssistantOpen}
-                showLauncher={false}
             />
         </>
     );

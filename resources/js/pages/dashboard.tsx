@@ -33,7 +33,6 @@ import DashboardScreenTimeCard, {
 import DashboardTaskNotice from '@/components/dashboard/dashboard-task-notice';
 import DashboardTasksCard from '@/components/dashboard/dashboard-tasks-card';
 import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
-import type { GardenItemId } from '@/components/seimba-garden/garden-types';
 import SeimbaSidebar from '@/components/seimba-sidebar';
 
 type DashboardTaskItem = {
@@ -69,7 +68,9 @@ type DashboardProps = {
     garden: {
         points: number;
         growthPoints: number;
-        plantedItems: GardenItemId[];
+        plantedItems: string[];
+        isWilted: boolean;
+        lastActivityAt: string | null;
         stage: number;
         target: number;
         progress: number;
@@ -266,6 +267,8 @@ export default function Dashboard() {
                                 gardenGrowthPoints={garden.growthPoints}
                                 gardenProgress={gardenProgress}
                                 plantedGardenItems={garden.plantedItems}
+                                gardenIsWilted={garden.isWilted}
+                                gardenLastActivityAt={garden.lastActivityAt}
                             />
                         </div>
 

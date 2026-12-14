@@ -9,11 +9,12 @@ export default function NotificationEmptyState() {
             </span>
             <h2>Belum ada notifikasi</h2>
             <p>
-                Saat pengingat pintar aktif, notifikasi tugas dan kebiasaan akan
-                muncul di sini.
+                Aktifkan Notifikasi dan Pengingat pintar di Profil agar
+                pengingat tugas, check-in harian, dan kebiasaan digital muncul
+                di sini.
             </p>
             <Link className="notifications-page__empty-link" href="/profile">
-                Atur preferensi pengingat
+                Atur notifikasi di Profil
             </Link>
         </section>
     );

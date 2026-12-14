@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Models\UserPreference;
+use App\Services\PreferenceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,7 +39,7 @@ class PreferenceTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('profile')
-                ->where('preferences.theme', 'system')
+                ->missing('preferences.theme')
                 ->where('preferences.timezone', config('app.timezone'))
                 ->where('preferences.notifications', true)
                 ->where('preferences.reminder_enabled', true)
@@ -50,7 +51,7 @@ class PreferenceTest extends TestCase
                 ->has('preferences.reminder_categories')
                 ->has('privacy.consents')
                 ->has('privacy.categories')
-                ->has('options.themes')
+                ->missing('options.themes')
                 ->has('options.timezones')
                 ->has('options.reminderCategories')
                 ->has('account.stats'));
@@ -93,6 +94,22 @@ class PreferenceTest extends TestCase
         $this->assertFalse($preferences['reminder_categories']['upcoming_tasks']);
         $this->assertTrue($preferences['reminder_categories']['daily_check_in']);
         $this->assertTrue($preferences['reminder_categories']['overdue_tasks']);
+    }
+
+    public function test_user_can_persist_each_supported_theme_mode(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (PreferenceService::THEMES as $theme) {
+            $this->actingAs($user)
+                ->patch(route('preferences.update'), ['theme' => $theme])
+                ->assertSessionHasNoErrors();
+
+            $this->assertSame(
+                $theme,
+                $user->preferences()->firstOrFail()->preferences['theme'],
+            );
+        }
     }
 
     public function test_preferences_are_merged_without_losing_existing_keys(): void

@@ -84,7 +84,6 @@ export default function PrivacyPage() {
             <SeimbaAiAssistant
                 open={assistantOpen}
                 onOpenChange={setAssistantOpen}
-                showLauncher={false}
             />
         </>
     );

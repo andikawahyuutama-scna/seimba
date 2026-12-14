@@ -2,6 +2,71 @@ html:has(.seimba-dashboard) {
     scroll-behavior: smooth;
 }
 
+.dark .seimba-dashboard {
+    --dash-ink: #e6eadf;
+    --dash-muted: #a4ad97;
+    --dash-green: #b7cf9c;
+    --dash-border: #343c2e;
+    background: #171b14;
+    color: var(--dash-ink);
+}
+
+.dark .seimba-dashboard__sidebar {
+    border-color: #343c2e;
+    background: #20251c;
+}
+
+.dark .seimba-dashboard__brand-icon,
+.dark .seimba-dashboard__nav a.is-active {
+    background: #35432b;
+    color: #d3e6bd;
+}
+
+.dark .seimba-dashboard__nav a,
+.dark .seimba-dashboard__sidebar-footer a,
+.dark .seimba-dashboard__sidebar-help,
+.dark .seimba-dashboard__logout {
+    color: #c1c9b7;
+}
+
+.dark .seimba-dashboard__nav a:hover,
+.dark .seimba-dashboard__sidebar-footer a:hover,
+.dark .seimba-dashboard__sidebar-help:hover,
+.dark .seimba-dashboard__logout:hover {
+    background: #30382a;
+    color: #edf2e6;
+}
+
+.dark .seimba-dashboard__sidebar-footer {
+    border-color: #343c2e;
+}
+
+.dark .seimba-dashboard__header > div:first-child > span {
+    color: #bac6a9;
+}
+
+.dark
+    .seimba-dashboard
+    :is(
+        .profile-page__back,
+        .profile-summary,
+        .profile-card,
+        .settings-security-confirm,
+        .seimba-account-menu,
+        .seimba-notification-menu
+    ) {
+    border-color: #343c2e;
+    background-color: #20251c;
+    color: #e6eadf;
+}
+
+.dark .seimba-dashboard :is(input, select, textarea) {
+    border-color: #424b39;
+    background-color: #171b14;
+    color: #e6eadf;
+    color-scheme: dark;
+}
+
 .seimba-dashboard {
     --dash-ink: #303b29;
     --dash-muted: #72796b;
@@ -1315,6 +1380,20 @@ a.seimba-dashboard__checkin svg,
     height: 100%;
 }
 
+.seimba-dashboard__garden-banner .seimba-garden-scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.seimba-dashboard__garden-banner .seimba-garden-scene.is-wilted:not(svg) {
+    background: #d9d8c8;
+}
+
+.seimba-dashboard__garden-banner .seimba-garden-scene.is-wilted:is(svg) {
+    filter: saturate(0.62) sepia(0.12);
+}
+
 .seimba-dashboard__garden-banner span {
     position: absolute;
     top: 8px;
@@ -1325,6 +1404,11 @@ a.seimba-dashboard__checkin svg,
     color: #455536;
     font-size: 7px;
     font-weight: 700;
+}
+
+.seimba-dashboard__garden-banner span.is-wilted {
+    background: #fff5e7;
+    color: #76563a;
 }
 
 .seimba-dashboard__garden-heading {
@@ -1565,6 +1649,123 @@ a.seimba-dashboard__checkin svg,
         align-items: flex-start;
         flex-direction: column;
     }
+}
+
+.dark .seimba-dashboard {
+    --dash-ink: #f5f7f2;
+    --dash-muted: #cbd1c7;
+    --dash-green: #c5dda7;
+    --dash-border: #41483e;
+    background: #11130f;
+    color: #f5f7f2;
+}
+
+.dark
+    .seimba-dashboard
+    :is(
+        section,
+        article,
+        [class*='__card'],
+        [class$='-card'],
+        .seimba-dashboard__metric,
+        .notifications-page__summary > div
+    ) {
+    border-color: #41483e;
+    background-color: #20231f;
+    color: #f5f7f2;
+}
+
+.dark .seimba-dashboard :is(h1, h2, h3, h4, strong, label, legend) {
+    color: #fff;
+}
+
+.dark .seimba-dashboard :is(p, small, span, time, dt, dd, figcaption) {
+    color: #d3d8cf;
+}
+
+.dark .seimba-dashboard button {
+    border-color: #4a5047 !important;
+    background: #050505 !important;
+    color: #fff !important;
+}
+
+.dark .seimba-dashboard button:hover:not(:disabled) {
+    background: #222 !important;
+    color: #fff !important;
+}
+
+.dark .seimba-dashboard button:disabled {
+    background: #292929 !important;
+    color: #d0d0d0 !important;
+}
+
+.dark
+    .seimba-dashboard
+    :is(
+        input:not([type='checkbox']):not([type='radio']):not([type='range']),
+        select,
+        textarea
+    ) {
+    border-color: #4a5047;
+    background: #050505;
+    color: #fff;
+    color-scheme: dark;
+}
+
+.dark .seimba-dashboard :is(input, textarea)::placeholder {
+    color: #aeb4aa;
+}
+
+.dark .seimba-dashboard input:is([type='checkbox'], [type='radio']) {
+    accent-color: #c5dda7;
+}
+
+.dark .seimba-dashboard :is(button, input, select, textarea):focus-visible {
+    outline: 2px solid #c5dda7;
+    outline-offset: 2px;
+}
+
+.dark .seimba-dashboard .seimba-dashboard__search {
+    border-color: #4a5047;
+    background: #050505;
+}
+
+.dark .seimba-dashboard .seimba-dashboard__recommendation::after {
+    background: linear-gradient(
+        90deg,
+        #20231f 0%,
+        rgb(32 35 31 / 96%) 42%,
+        rgb(32 35 31 / 75%) 65%,
+        rgb(32 35 31 / 12%) 100%
+    );
+}
+
+.dark
+    .seimba-dashboard
+    :is(
+        .notifications-page__tabs a,
+        .notifications-page__mark-all,
+        .notifications-page__empty-link,
+        .privacy-data-item__action,
+        .profile-page__back,
+        .mood-history__add,
+        .seimba-dashboard__garden > a
+    ) {
+    border-color: #4a5047;
+    background: #050505;
+    color: #fff;
+}
+
+.dark .seimba-dashboard :is(.notifications-page__error, .privacy-page__error) {
+    border-color: #76483b;
+    background: #3a211d;
+    color: #ffd1c2;
+}
+
+.dark .seimba-dashboard .privacy-page__notice {
+    border-color: #465a38;
+    background: #25311e;
+    color: #d8edc3;
 }
 
 @media (max-width: 420px) {

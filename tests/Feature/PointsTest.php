@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PointsTransaction;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\GardenService;
 use App\Services\PointsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -53,6 +54,82 @@ class PointsTest extends TestCase
         $this->assertSame($first->id, $second->id);
         $this->assertSame(40, $this->service()->balanceFor($user));
         $this->assertSame(1, PointsTransaction::query()->count());
+    }
+
+    public function test_new_point_awards_grow_the_garden_and_restore_wilted_plants(): void
+    {
+        $user = User::factory()->create();
+        $first = $this->service()->award($user, 40, 'challenge', 10, 'Reward');
+
+        $garden = $user->userGarden()->firstOrFail();
+        $garden->update([
+            'garden_state' => [
+                'planted_items' => ['sage'],
+                'last_activity_at' => now()->toIso8601String(),
+            ],
+        ]);
+
+        $this->travel(11)->hours();
+        $this->assertFalse(app(GardenService::class)->isWilted($garden->refresh()));
+
+        $this->travel(1)->hours();
+        $this->assertTrue(app(GardenService::class)->isWilted($garden->refresh()));
+        $lastActivityAt = $garden->garden_state['last_activity_at'];
+
+        $duplicate = $this->service()->award($user, 40, 'challenge', 10, 'Reward');
+        $garden->refresh();
+
+        $this->assertSame(40, $garden->experience);
+        $this->assertSame($lastActivityAt, $garden->garden_state['last_activity_at']);
+        $this->assertTrue(app(GardenService::class)->isWilted($garden));
+        $this->assertSame(1, PointsTransaction::query()->count());
+        $this->assertSame($first->id, $duplicate->id);
+
+        $this->service()->award($user, 15, 'task', 22, 'Task reward');
+        $garden->refresh();
+
+        $this->assertSame(55, $garden->experience);
+        $this->assertFalse(app(GardenService::class)->isWilted($garden));
+        $this->assertNotSame($lastActivityAt, $garden->garden_state['last_activity_at']);
+    }
+
+    public function test_point_awards_advance_the_garden_level_with_its_experience(): void
+    {
+        $user = User::factory()->create();
+        $this->service()->award($user, 149, 'challenge', 10, 'Reward');
+
+        $garden = $user->userGarden()->firstOrFail();
+        $this->assertSame(149, $garden->experience);
+        $this->assertSame(1, $garden->level);
+
+        $this->service()->award($user, 1, 'task', 22, 'Task reward');
+        $garden->refresh();
+
+        $this->assertSame(150, $garden->experience);
+        $this->assertSame(2, $garden->level);
+    }
+
+    public function test_garden_care_does_not_refresh_the_point_award_timer(): void
+    {
+        $user = User::factory()->create();
+        $this->service()->award($user, 50, 'challenge', 10, 'Reward');
+
+        $garden = $user->userGarden()->firstOrFail();
+        $garden->update([
+            'garden_state' => [
+                'planted_items' => ['sage'],
+                'last_activity_at' => now()->toIso8601String(),
+            ],
+        ]);
+        $lastActivityAt = $garden->garden_state['last_activity_at'];
+
+        $this->travel(13)->hours();
+        app(GardenService::class)->care($user);
+        $garden->refresh();
+
+        $this->assertSame(80, $garden->experience);
+        $this->assertSame($lastActivityAt, $garden->garden_state['last_activity_at']);
+        $this->assertTrue(app(GardenService::class)->isWilted($garden));
     }
 
     public function test_spend_reduces_the_balance(): void
