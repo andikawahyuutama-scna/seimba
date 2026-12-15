@@ -47,6 +47,8 @@ use Laravel\Passkeys\Passkey;
  * @property-read int|null $passkeys_count
  * @property-read Collection<int, PointsTransaction> $pointsTransactions
  * @property-read int|null $points_transactions_count
+ * @property-read Collection<int, PushSubscription> $pushSubscriptions
+ * @property-read int|null $push_subscriptions_count
  * @property-read UserPreference|null $preferences
  * @property-read Collection<int, RecommendationLog> $recommendationLogs
  * @property-read int|null $recommendation_logs_count
@@ -200,6 +202,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function screenTimeEntries(): HasMany
     {
         return $this->hasMany(ScreenTimeEntry::class);
+    }
+
+    /**
+     * @return HasMany<PushSubscription, $this>
+     */
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
     }
 
     /**

@@ -110,6 +110,12 @@ AI_MODEL=gpt-4o-mini
 # AI_API_KEY=<gemini-api-key-from-secret-manager>
 # AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 # AI_MODEL=<approved-gemini-model>
+
+# Optional Web Push (PWA). Generate once with:
+#   php artisan seimba:generate-vapid-keys
+VAPID_PUBLIC_KEY=<public-key>
+VAPID_PRIVATE_KEY=<private-key-from-secret-manager>
+VAPID_SUBJECT=mailto:admin@seimba.example.com
 ```
 
 Never commit `.env`. Set file permissions so only the deployment and PHP-FPM
@@ -187,6 +193,57 @@ php artisan schedule:list
 The environment used for this audit did not have production cron configured, so
 actual periodic execution must be verified on the target host. Do not describe
 reminders as active until the cron entry or scheduler service is confirmed.
+
+### 6.1 Web Push (PWA)
+
+The PWA manifest, service worker, and push settings card are additive. They do
+not change the existing notification center or reminder rules.
+
+1. Generate a VAPID key pair once:
+
+    ```bash
+    php artisan seimba:generate-vapid-keys
+    ```
+
+2. Store the output only in the host environment or secret manager:
+
+    ```dotenv
+    VAPID_PUBLIC_KEY=<public-key>
+    VAPID_PRIVATE_KEY=<private-key>
+    VAPID_SUBJECT=mailto:admin@example.com
+    ```
+
+3. Keep `APP_URL` on the exact HTTPS origin. Web Push does not work on plain
+   HTTP outside local development.
+4. Run `php artisan optimize:clear && php artisan optimize` after changing the
+   environment.
+5. Verify `GET /push/subscriptions` returns `enabled: true` and the public key
+   for a signed-in user. It never returns the private key.
+6. Sign in, open **Profil Saya**, and use the **Notifikasi push** card to enable
+   the current browser.
+
+The service worker caches only public build assets and icons. It never caches
+authenticated HTML, Inertia responses, JSON endpoints, or private pages.
+Notification clicks are restricted to same-origin paths.
+
+Push delivery is synchronous and bounded by `VAPID_TIMEOUT_SECONDS`. A slow or
+failing push service does not roll back the in-app database notification. Expired
+browser endpoints (HTTP 404/410) are removed automatically, and repeatedly
+failing subscriptions are removed after `VAPID_MAX_FAILURES`.
+
+`minishlink/web-push` works without GMP or BCMath but runs a pure-PHP calculator.
+Install `ext-gmp` or `ext-bcmath` when available to reduce push latency.
+
+Logging out deletes the user's push subscriptions. This is intentional: on a
+shared browser, the next account must opt in again before receiving reminders.
+Users can disconnect the current browser from the push card at any time.
+
+See [`PWA.md`](PWA.md) for manual browser testing, supported browsers, and
+key-rotation limitations.
+
+Push delivery still depends on the scheduler. If the host does not run cron or
+`schedule:work`, in-app notifications are created only when the user opens the
+app and no proactive push is delivered.
 
 ## 7. Queue workers
 

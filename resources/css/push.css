@@ -1,0 +1,144 @@
+.profile-card--push {
+    padding: 22px 20px 18px;
+    background: #f7f4e7;
+}
+
+.profile-push__heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 12px;
+}
+
+.profile-push__heading h2 {
+    margin: 0 0 4px;
+}
+
+.profile-push__heading p {
+    margin: 0;
+    color: #5d6852;
+    font-size: 9px;
+    line-height: 1.55;
+}
+
+.profile-push__icon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e3ecd8;
+    color: #43552f;
+}
+
+.profile-push__icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+.profile-push__status {
+    margin: 0 0 10px;
+    padding: 9px 11px;
+    border: 1px solid #dfe5d4;
+    border-radius: 13px;
+    background: #fff;
+    color: #41503a;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.profile-push__status--subscribed {
+    border-color: #c8dbb4;
+    background: #eef6e5;
+    color: #3e5a2c;
+}
+
+.profile-push__status--denied,
+.profile-push__status--error {
+    border-color: #edd3c8;
+    background: #fdf1ec;
+    color: #7a3f2a;
+}
+
+.profile-push__status--disabled {
+    background: #f4f2e8;
+    color: #6f7463;
+}
+
+.profile-push__privacy {
+    margin: 0 0 14px;
+    color: #75806a;
+    font-size: 8.5px;
+    line-height: 1.55;
+}
+
+.profile-push__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-push__checking {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #6d7862;
+    font-size: 9px;
+}
+
+.profile-push__spin {
+    animation: profile-push-spin 900ms linear infinite;
+}
+
+@keyframes profile-push-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.dark .profile-page .profile-card--push {
+    border-color: #343c2e;
+    background: #20251c;
+}
+
+.dark .profile-page .profile-push__heading p,
+.dark .profile-page .profile-push__privacy,
+.dark .profile-page .profile-push__checking {
+    color: #a4ad97;
+}
+
+.dark .profile-page .profile-push__status {
+    border-color: #3d4634;
+    background: #171b14;
+    color: #dce4d3;
+}
+
+.dark .profile-page .profile-push__status--subscribed {
+    border-color: #465a35;
+    background: #26301f;
+    color: #d3e6bd;
+}
+
+.dark .profile-page .profile-push__status--denied,
+.dark .profile-page .profile-push__status--error {
+    border-color: #5c4034;
+    background: #2c211c;
+    color: #e8c4b5;
+}
+
+.dark .profile-page .profile-push__status--disabled {
+    background: #1d2219;
+    color: #b1b8a6;
+}
+
+.dark .profile-page .profile-push__icon {
+    background: #2a3223;
+    color: #d3e6bd;
+}
+
+@media (max-width: 680px) {
+    .profile-card--push {
+        padding: 18px 15px;
+    }
+}

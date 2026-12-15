@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Notifications\SeimbaNotification;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Database\Query\Expression;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -67,27 +69,15 @@ class NotificationService
         foreach (NotificationCategory::cases() as $case) {
             $query = clone $notifications;
 
-            if ($case === NotificationCategory::System) {
-                $query->where(function ($query) use ($categoryValues): void {
-                    $query->whereNull('data->category')
-                        ->orWhereNotIn('data->category', $categoryValues);
-                });
-            } else {
-                $query->where('data->category', $case->value);
-            }
+            $this->filterByCategory($query, $case, $categoryValues);
 
             $categoryCounts[$case->value] = $query->count();
         }
 
         $listing = clone $notifications;
 
-        if ($category === NotificationCategory::System) {
-            $listing->where(function ($query) use ($categoryValues): void {
-                $query->whereNull('data->category')
-                    ->orWhereNotIn('data->category', $categoryValues);
-            });
-        } elseif ($category !== null) {
-            $listing->where('data->category', $category->value);
+        if ($category !== null) {
+            $this->filterByCategory($listing, $category, $categoryValues);
         }
 
         $total = $listing->count();
@@ -107,6 +97,50 @@ class NotificationService
             'currentPage' => $page,
             'lastPage' => $lastPage,
         ];
+    }
+
+    /**
+     * Filter a notification query by category without database-specific JSON
+     * SQL outside the selector itself.
+     *
+     * `notifications.data` is a TEXT column (Laravel's default schema), so
+     * PostgreSQL needs an explicit jsonb cast before `->>`. SQLite reads the
+     * same text through its portable `data->category` selector.
+     *
+     * @param  MorphMany<DatabaseNotification, User>  $query
+     * @param  list<string>  $categoryValues
+     */
+    private function filterByCategory(
+        MorphMany $query,
+        NotificationCategory $category,
+        array $categoryValues,
+    ): void {
+        $selector = $this->categorySelector($query);
+
+        if ($category === NotificationCategory::System) {
+            $query->where(function ($query) use ($selector, $categoryValues): void {
+                $query->whereNull($selector)
+                    ->orWhereNotIn($selector, $categoryValues);
+            });
+
+            return;
+        }
+
+        $query->where($selector, $category->value);
+    }
+
+    /**
+     * @param  MorphMany<DatabaseNotification, User>  $query
+     */
+    private function categorySelector(MorphMany $query): string|Expression
+    {
+        $connection = $query->getModel()->getConnection();
+
+        if ($connection->getDriverName() === 'pgsql') {
+            return $connection->raw("data::jsonb->>'category'");
+        }
+
+        return 'data->category';
     }
 
     public function syncTaskRemindersFor(User $user): void

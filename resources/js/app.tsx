@@ -6,6 +6,7 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { SeimbaDemoProvider } from '@/components/seimba-demo-context';
+import { registerServiceWorker } from '@/lib/push';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -52,3 +53,6 @@ void createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+
+// Register the PWA service worker without touching SeimbaDemoProvider.
+registerServiceWorker();

@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import '../../css/dashboard.css';
 import '../../css/profile.css';
+import '../../css/push.css';
 import {
     getInitials,
     reminderItems,
@@ -15,6 +16,7 @@ import {
 import ProfileDetailsForm from '@/components/profile/profile-details-form';
 import ProfileEditDialog from '@/components/profile/profile-edit-dialog';
 import ProfilePreferencesCard from '@/components/profile/profile-preferences-card';
+import ProfilePushCard from '@/components/profile/profile-push-card';
 import ProfileRemindersCard from '@/components/profile/profile-reminders-card';
 import ProfileSuccessDialog from '@/components/profile/profile-success-dialog';
 import SeimbaAccountMenu from '@/components/seimba-account-menu';
@@ -228,6 +230,8 @@ export default function Profile() {
                                 disabled={savingReminders}
                                 error={errors['reminder_categories'] ?? null}
                             />
+
+                            <ProfilePushCard />
 
                             <ProfilePreferencesCard
                                 values={preferences}

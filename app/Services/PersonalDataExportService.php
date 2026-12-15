@@ -32,6 +32,7 @@ class PersonalDataExportService
             ],
             'preferences' => $this->preferences->for($user),
             'consents' => $this->privacy->consentStateFor($user),
+            'pushSubscriptions' => $this->pushSubscriptions($user),
             'checkIns' => $this->checkIns($user),
             'tasks' => $this->tasks($user),
             'screenTimeEntries' => $this->screenTime($user),
@@ -47,6 +48,31 @@ class PersonalDataExportService
             'recommendations' => $this->recommendations($user),
             'aiConversations' => $this->aiConversations($user),
         ];
+    }
+
+    /**
+     * Push endpoints and encryption keys are credentials, so the export only
+     * includes the push service host and usage metadata.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function pushSubscriptions(User $user): array
+    {
+        $items = [];
+
+        foreach ($user->pushSubscriptions()->orderBy('created_at')->get() as $subscription) {
+            $host = parse_url($subscription->endpoint, PHP_URL_HOST);
+
+            $items[] = [
+                'endpointHost' => is_string($host) ? $host : null,
+                'userAgent' => $subscription->user_agent,
+                'createdAt' => $subscription->created_at?->toIso8601String(),
+                'lastUsedAt' => $subscription->last_used_at?->toIso8601String(),
+                'failureCount' => $subscription->failure_count,
+            ];
+        }
+
+        return $items;
     }
 
     /**

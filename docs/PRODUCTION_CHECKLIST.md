@@ -31,6 +31,9 @@ Approved by: `________________`
 - [ ] `APP_KEY` is set and backed up in the secret manager.
 - [ ] `APP_URL` is the exact HTTPS origin.
 - [ ] `APP_NAME=SEIMBA`.
+- [ ] If Web Push is enabled: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and
+      `VAPID_SUBJECT` are set in the host environment. The private key is not in
+      Git, logs, or any `VITE_*` variable.
 - [ ] `LOG_CHANNEL` and `LOG_LEVEL` are production-appropriate
       (`daily`/`warning`, or stderr in containers).
 - [ ] Debug output is not exposed to users.
@@ -100,6 +103,8 @@ Approved by: `________________`
 - [ ] `npm ci` completed from the lockfile.
 - [ ] `npm run build` completed successfully.
 - [ ] `public/build/manifest.json` exists in the release.
+- [ ] PWA assets exist in the release: `public/manifest.webmanifest`,
+      `public/sw.js`, and `public/icons/*.png`.
 - [ ] `php artisan optimize:clear` run before final cache build.
 - [ ] `php artisan optimize` completed successfully.
 - [ ] `php artisan route:cache` compatibility verified (route set currently
@@ -118,6 +123,8 @@ Approved by: `________________`
 - [ ] A manual `php artisan seimba:send-reminders` run succeeds.
 - [ ] Reminder deduplication was observed on a second run.
 - [ ] Host cron/scheduler execution is confirmed on the target environment.
+- [ ] If Web Push is enabled, an authorized manual run confirms a generic push
+      reaches a subscribed browser. Do not mark push active before this test.
 
 ## 9. Queue
 
@@ -147,6 +154,11 @@ Approved by: `________________`
 - [ ] AI assistant works with consent and falls back safely without consent or
       without a key.
 - [ ] Notifications load, mark read, and delete.
+- [ ] If Web Push is enabled: `/push/subscriptions` returns `enabled: true`, the
+      push card shows the browser state, and enabling/disabling works over HTTPS.
+- [ ] The service worker registers without caching authenticated pages or JSON.
+- [ ] A notification click opens only a same-origin SEIMBA path.
+- [ ] Logging out removes the browser push subscription from the database.
 - [ ] Privacy consent update and data export work.
 - [ ] Profile update and account deletion confirmation work.
 - [ ] No new errors in application logs.

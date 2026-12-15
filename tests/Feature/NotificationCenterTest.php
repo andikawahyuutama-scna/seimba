@@ -8,6 +8,7 @@ use App\Notifications\SeimbaNotification;
 use App\Services\NotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class NotificationCenterTest extends TestCase
@@ -120,6 +121,43 @@ class NotificationCenterTest extends TestCase
                 ->where('categoryCounts.tasks', 1)
                 ->where('categoryCounts.check_ins', 1)
                 ->where('activeCategory', 'check_ins'));
+    }
+
+    public function test_notifications_without_a_category_are_grouped_as_system(): void
+    {
+        $user = User::factory()->create();
+
+        $this->notify($user, 'Tugas', 'tasks-key');
+
+        $user->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => SeimbaNotification::class,
+            'data' => [
+                'title' => 'Notifikasi lama',
+                'message' => 'Dibuat sebelum kategori tersedia.',
+                'actionUrl' => '/notifications',
+                'icon' => 'bell',
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index', ['category' => 'system']))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('notifications', 1)
+                ->where('notifications.0.title', 'Notifikasi lama')
+                ->where('notifications.0.category', 'system')
+                ->where('categoryCounts.tasks', 1)
+                ->where('categoryCounts.system', 1)
+                ->where('total', 1)
+                ->where('activeCategory', 'system'));
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('notifications', 2)
+                ->where('total', 2));
     }
 
     public function test_user_can_mark_a_notification_as_read(): void

@@ -158,6 +158,29 @@ If `AI_BASE_URL` is omitted while `AI_PROVIDER=gemini`, the Gemini base URL is
 used automatically. The API key is sent as
 `Authorization: Bearer <key>`, matching the OpenAI-compatible contract.
 
+## Web Push (PWA)
+
+Browser push is optional. When the VAPID keys are empty the application keeps
+working and the profile card reports that push is unavailable.
+
+| Variable                        | Required    | Default   | Production guidance                                                                           |
+| ------------------------------- | ----------- | --------- | --------------------------------------------------------------------------------------------- |
+| `VAPID_PUBLIC_KEY`              | Conditional | empty     | Public key returned to browsers. Generate once with `php artisan seimba:generate-vapid-keys`. |
+| `VAPID_PRIVATE_KEY`             | Conditional | empty     | **Secret.** Server-side only. Never place it in a `VITE_*` variable or frontend code.         |
+| `VAPID_SUBJECT`                 | Conditional | `APP_URL` | A `mailto:` address or HTTPS URL identifying the push contact.                                |
+| `VAPID_TIMEOUT_SECONDS`         | No          | `5`       | Synchronous push request timeout. Keep short so reminders are not delayed.                    |
+| `VAPID_CONNECT_TIMEOUT_SECONDS` | No          | `3`       | Push service connection timeout.                                                              |
+| `VAPID_MAX_FAILURES`            | No          | `5`       | Failed deliveries before a browser subscription is removed.                                   |
+
+Push endpoints are stored per browser and owned by one user. Logging out removes
+the user's subscription rows so a second account on the same browser cannot
+receive the previous user's lock-screen reminders. Push bodies are generic by
+design; task titles, mood, and screen-time details stay inside the authenticated
+application.
+
+Web Push requires HTTPS in production. iOS Safari requires iOS 16.4 or newer and
+the PWA to be installed on the Home Screen.
+
 ## Passkeys / WebAuthn
 
 | Variable                      | Required | Default   | Production guidance                                                                  |
@@ -201,4 +224,4 @@ party ID and allowed origin are derived from it.
 - Keep `.env` outside version control and readable only by the service user.
 - Store secret values in a secret manager and inject them at deploy time.
 - Never commit generated `APP_KEY` values, API keys, SMTP passwords, database
-  passwords, or private user data.
+  passwords, VAPID private keys, or private user data.

@@ -33,6 +33,11 @@
 
         <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/manifest.webmanifest">
+        <meta name="theme-color" content="#43552f">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="SEIMBA">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
         @fonts
 

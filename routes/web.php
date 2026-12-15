@@ -10,6 +10,7 @@ use App\Http\Controllers\PersonalInsightController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProfilePageController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ScreenTimeController;
 use App\Http\Controllers\TaskController;
 use App\Models\User;
@@ -145,6 +146,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
+
+    Route::get('/push/subscriptions', [PushSubscriptionController::class, 'index'])
+        ->middleware('throttle:push')
+        ->name('push.subscriptions.index');
+
+    Route::post('/push/subscriptions', [PushSubscriptionController::class, 'store'])
+        ->middleware('throttle:push')
+        ->name('push.subscriptions.store');
+
+    Route::delete('/push/subscriptions', [PushSubscriptionController::class, 'destroy'])
+        ->middleware('throttle:push')
+        ->name('push.subscriptions.destroy');
 
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead'])
         ->middleware('throttle:notifications')

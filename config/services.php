@@ -60,4 +60,15 @@ return [
         'consent_version' => env('AI_CONSENT_VERSION', '2026-12'),
     ],
 
+    'webpush' => [
+        // Browser push is optional. When either key is missing the app keeps
+        // working and the push settings card reports that it is unavailable.
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT', env('APP_URL', 'http://localhost')),
+        'timeout_seconds' => (int) env('VAPID_TIMEOUT_SECONDS', 5),
+        'connect_timeout_seconds' => (int) env('VAPID_CONNECT_TIMEOUT_SECONDS', 3),
+        'max_failures' => (int) env('VAPID_MAX_FAILURES', 5),
+    ],
+
 ];
