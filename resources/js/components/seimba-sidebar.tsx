@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     Activity,
     Bell,
@@ -13,6 +13,7 @@ import {
     Smile,
     Sprout,
 } from 'lucide-react';
+import type { NotificationCenterShared } from '@/types';
 
 const navigation = [
     {
@@ -94,6 +95,10 @@ type Props = {
 };
 
 export default function SeimbaSidebar({ activePage, onOpenAssistant }: Props) {
+    const { notificationCenter } = usePage().props as {
+        notificationCenter: NotificationCenterShared;
+    };
+
     return (
         <aside className="seimba-dashboard__sidebar">
             <Link href="/dashboard" className="seimba-dashboard__brand">
@@ -116,12 +121,24 @@ export default function SeimbaSidebar({ activePage, onOpenAssistant }: Props) {
                             key={key}
                             href={href}
                             className={className}
+                            aria-label={
+                                key === 'notifications' &&
+                                notificationCenter.unreadCount > 0
+                                    ? `${title}, ${notificationCenter.unreadCount} belum dibaca`
+                                    : undefined
+                            }
                             aria-current={
                                 key === activePage ? 'page' : undefined
                             }
                         >
                             <Icon aria-hidden="true" />
                             <span>{title}</span>
+                            {key === 'notifications' &&
+                                notificationCenter.unreadCount > 0 && (
+                                    <span className="seimba-dashboard__nav-badge">
+                                        {notificationCenter.unreadCount}
+                                    </span>
+                                )}
                         </Link>
                     ) : (
                         <span

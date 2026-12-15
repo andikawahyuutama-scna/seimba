@@ -20,6 +20,10 @@ import {
 import type { NotificationCenterShared, NotificationItem } from '@/types';
 import '../../css/seimba-notification-menu.css';
 
+type ExtendedNotificationItem = NotificationItem & {
+    isOverdue?: boolean;
+};
+
 const icons: Record<string, LucideIcon> = {
     'list-todo': ListTodo,
     smile: Smile,
@@ -29,17 +33,46 @@ const icons: Record<string, LucideIcon> = {
     bell: Bell,
 };
 
-function ItemIcon({ item }: { item: NotificationItem }) {
+function ItemIcon({ item }: { item: ExtendedNotificationItem }) {
     const Icon = icons[item.icon] ?? Bell;
 
     return <Icon aria-hidden="true" />;
+}
+
+function isOverdueNotification(item: ExtendedNotificationItem): boolean {
+    if (item.isOverdue) {
+        return true;
+    }
+
+    const titleLower = item.title.toLowerCase();
+    const messageLower = item.message.toLowerCase();
+
+    return (
+        titleLower.includes('jadwal lewat') ||
+        titleLower.includes('waktu terlewat') ||
+        messageLower.includes('sudah lewat')
+    );
+}
+
+function resolveTaskPlannerHref(item: ExtendedNotificationItem): string {
+    if (isOverdueNotification(item) || item.category === 'tasks') {
+        return '/task-planner';
+    }
+
+    if (!item.actionUrl || item.actionUrl === '/dashboard') {
+        return '/task-planner';
+    }
+
+    return item.actionUrl;
 }
 
 export default function SeimbaNotificationMenu() {
     const { notificationCenter } = usePage().props as {
         notificationCenter: NotificationCenterShared;
     };
-    const { items, unreadCount } = notificationCenter;
+    const items = (notificationCenter.items ??
+        []) as ExtendedNotificationItem[];
+    const { unreadCount } = notificationCenter;
 
     return (
         <DropdownMenu>
@@ -79,35 +112,97 @@ export default function SeimbaNotificationMenu() {
                         muncul di sini.
                     </p>
                 ) : (
-                    items.map((item) => (
-                        <DropdownMenuItem
-                            asChild
-                            className="seimba-notification-menu__item"
-                            key={item.id}
-                        >
-                            <Link
-                                href={item.actionUrl ?? '/notifications'}
-                                aria-label={item.title}
+                    items.map((item, index) => {
+                        const overdue = isOverdueNotification(item);
+                        const href = resolveTaskPlannerHref(item);
+                        const isLast = index === items.length - 1;
+
+                        return (
+                            <DropdownMenuItem
+                                asChild
+                                className={`seimba-notification-menu__item${overdue ? ' is-overdue' : ''}`}
+                                key={item.id}
+                                style={{
+                                    marginBottom: isLast ? 0 : '8px',
+                                    borderRadius: '12px',
+                                    ...(overdue
+                                        ? {
+                                              backgroundColor: '#fef2f2',
+                                              borderLeft: '3px solid #dc2626',
+                                          }
+                                        : {}),
+                                }}
                             >
-                                <span className="seimba-notification-menu__icon">
-                                    <ItemIcon item={item} />
-                                </span>
-                                <span className="seimba-notification-menu__copy">
-                                    <strong>
-                                        {item.title}
-                                        {!item.isRead && (
-                                            <span className="seimba-notification-menu__dot" />
-                                        )}
-                                    </strong>
-                                    <span>{item.message}</span>
-                                    <small>
-                                        <Clock3 aria-hidden="true" />
-                                        {item.createdAtLabel ?? 'Baru saja'}
-                                    </small>
-                                </span>
-                            </Link>
-                        </DropdownMenuItem>
-                    ))
+                                <Link
+                                    href={href}
+                                    aria-label={item.title}
+                                    style={
+                                        overdue
+                                            ? { color: '#991b1b' }
+                                            : undefined
+                                    }
+                                >
+                                    <span
+                                        className="seimba-notification-menu__icon"
+                                        style={
+                                            overdue
+                                                ? {
+                                                      backgroundColor:
+                                                          '#fee2e2',
+                                                      color: '#dc2626',
+                                                  }
+                                                : undefined
+                                        }
+                                    >
+                                        <ItemIcon item={item} />
+                                    </span>
+                                    <span className="seimba-notification-menu__copy">
+                                        <strong
+                                            style={
+                                                overdue
+                                                    ? { color: '#b91c1c' }
+                                                    : undefined
+                                            }
+                                        >
+                                            {item.title}
+                                            {!item.isRead && (
+                                                <span
+                                                    className="seimba-notification-menu__dot"
+                                                    style={
+                                                        overdue
+                                                            ? {
+                                                                  backgroundColor:
+                                                                      '#dc2626',
+                                                              }
+                                                            : undefined
+                                                    }
+                                                />
+                                            )}
+                                        </strong>
+                                        <span
+                                            style={
+                                                overdue
+                                                    ? { color: '#7f1d1d' }
+                                                    : undefined
+                                            }
+                                        >
+                                            {item.message}
+                                        </span>
+                                        <small
+                                            style={
+                                                overdue
+                                                    ? { color: '#b91c1c' }
+                                                    : undefined
+                                            }
+                                        >
+                                            <Clock3 aria-hidden="true" />
+                                            {item.createdAtLabel ?? 'Baru saja'}
+                                        </small>
+                                    </span>
+                                </Link>
+                            </DropdownMenuItem>
+                        );
+                    })
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem

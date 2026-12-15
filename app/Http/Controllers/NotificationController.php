@@ -19,19 +19,26 @@ class NotificationController extends Controller
     {
         $validated = $request->validate([
             'category' => ['nullable', 'string', Rule::enum(NotificationCategory::class)],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $category = isset($validated['category'])
             ? NotificationCategory::from($validated['category'])
             : null;
 
-        $listing = $this->notifications->listFor($request->user(), $category);
+        $listing = $this->notifications->listFor(
+            $request->user(),
+            $category,
+            (int) ($validated['page'] ?? 1),
+        );
 
         return Inertia::render('notifications', [
             'notifications' => $listing['items'],
             'unreadCount' => $listing['unreadCount'],
             'categoryCounts' => (object) $listing['categoryCounts'],
             'total' => $listing['total'],
+            'currentPage' => $listing['currentPage'],
+            'lastPage' => $listing['lastPage'],
             'activeCategory' => $category?->value,
             'categories' => collect(NotificationCategory::cases())
                 ->map(fn (NotificationCategory $case): array => [

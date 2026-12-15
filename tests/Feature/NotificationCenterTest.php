@@ -61,6 +61,25 @@ class NotificationCenterTest extends TestCase
                 ->where('total', 1));
     }
 
+    public function test_notification_history_can_be_paginated_past_the_latest_two_hundred_items(): void
+    {
+        $user = User::factory()->create();
+
+        for ($index = 1; $index <= 205; $index++) {
+            $this->notify($user, "Notifikasi {$index}", "test-key-{$index}");
+        }
+
+        $this->actingAs($user)
+            ->get(route('notifications.index', ['page' => 5]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('notifications', 5)
+                ->where('total', 205)
+                ->where('currentPage', 5)
+                ->where('lastPage', 5)
+                ->where('categoryCounts.tasks', 205));
+    }
+
     public function test_notification_payload_never_leaks_internal_fields(): void
     {
         $user = User::factory()->create();

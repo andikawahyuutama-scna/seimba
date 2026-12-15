@@ -5,17 +5,17 @@ namespace App\Services;
 use App\Enums\NotificationCategory;
 use App\Models\User;
 use App\Notifications\SeimbaNotification;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 class NotificationService
 {
     private const DROPDOWN_LIMIT = 5;
 
     private const PAGE_LIMIT = 50;
-
-    private const SCAN_LIMIT = 200;
 
     /**
      * Lightweight payload shared with every authenticated page for the header
@@ -25,6 +25,8 @@ class NotificationService
      */
     public function summaryFor(User $user): array
     {
+        $this->syncTaskRemindersFor($user);
+
         return [
             'unreadCount' => $this->unreadCount($user),
             'items' => $this->payloads(
@@ -43,44 +45,148 @@ class NotificationService
      *     items: list<array<string, mixed>>,
      *     unreadCount: int,
      *     categoryCounts: array<string, int>,
-     *     total: int
+     *     total: int,
+     *     currentPage: int,
+     *     lastPage: int
      * }
      */
-    public function listFor(User $user, ?NotificationCategory $category = null): array
-    {
-        $scanned = $user->notifications()
-            ->latest()
-            ->limit(self::SCAN_LIMIT)
-            ->get();
+    public function listFor(
+        User $user,
+        ?NotificationCategory $category = null,
+        int $page = 1,
+    ): array {
+        $this->syncTaskRemindersFor($user);
 
-        $allPayloads = $this->payloads($scanned);
-        $payloads = collect($allPayloads);
-
-        if ($category !== null) {
-            $payloads = $payloads
-                ->where('category', $category->value)
-                ->values();
-        }
-
+        $notifications = $user->notifications();
+        $categoryValues = array_map(
+            fn (NotificationCategory $case): string => $case->value,
+            NotificationCategory::cases(),
+        );
         $categoryCounts = [];
 
-        foreach ($allPayloads as $payload) {
-            $key = (string) $payload['category'];
-            $categoryCounts[$key] = ($categoryCounts[$key] ?? 0) + 1;
+        foreach (NotificationCategory::cases() as $case) {
+            $query = clone $notifications;
+
+            if ($case === NotificationCategory::System) {
+                $query->where(function ($query) use ($categoryValues): void {
+                    $query->whereNull('data->category')
+                        ->orWhereNotIn('data->category', $categoryValues);
+                });
+            } else {
+                $query->where('data->category', $case->value);
+            }
+
+            $categoryCounts[$case->value] = $query->count();
         }
 
-        $items = [];
+        $listing = clone $notifications;
 
-        foreach ($payloads->take(self::PAGE_LIMIT) as $payload) {
-            $items[] = $payload;
+        if ($category === NotificationCategory::System) {
+            $listing->where(function ($query) use ($categoryValues): void {
+                $query->whereNull('data->category')
+                    ->orWhereNotIn('data->category', $categoryValues);
+            });
+        } elseif ($category !== null) {
+            $listing->where('data->category', $category->value);
         }
+
+        $total = $listing->count();
+        $lastPage = max(1, (int) ceil($total / self::PAGE_LIMIT));
+        $page = min(max(1, $page), $lastPage);
+        $items = $this->payloads(
+            $listing->latest()
+                ->forPage($page, self::PAGE_LIMIT)
+                ->get(),
+        );
 
         return [
             'items' => $items,
             'unreadCount' => $this->unreadCount($user),
             'categoryCounts' => $categoryCounts,
-            'total' => $payloads->count(),
+            'total' => $total,
+            'currentPage' => $page,
+            'lastPage' => $lastPage,
         ];
+    }
+
+    public function syncTaskRemindersFor(User $user): void
+    {
+        if (! Schema::hasTable('tasks')) {
+            return;
+        }
+
+        $query = $user->tasks();
+
+        if (Schema::hasColumn('tasks', 'done')) {
+            $query->where('done', false);
+        } elseif (Schema::hasColumn('tasks', 'is_completed')) {
+            $query->where('is_completed', false);
+        } elseif (Schema::hasColumn('tasks', 'completed_at')) {
+            $query->whereNull('completed_at');
+        }
+
+        $timeColumn = $this->resolveTaskTimeColumn();
+        $pendingTasks = $query->latest()->limit(5)->get();
+
+        foreach ($pendingTasks as $task) {
+            $title = (string) ($task->title ?? 'Tugas');
+            $rawTime = $timeColumn !== null ? ($task->{$timeColumn} ?? null) : null;
+            $scheduledAt = $this->parseTime($rawTime);
+            $isOverdue = $scheduledAt !== null && Carbon::now()->gt($scheduledAt);
+
+            if ($isOverdue) {
+                $jamLewat = $scheduledAt->format('H:i');
+                $this->sendOnce(
+                    user: $user,
+                    dedupeKey: 'task-overdue-'.$task->getKey().'-'.$scheduledAt->format('YmdHi'),
+                    category: NotificationCategory::Tasks,
+                    title: 'Jadwal lewat: '.$title,
+                    message: "Jadwal jam {$jamLewat} untuk \"{$title}\" sudah lewat. Silakan perpanjang atau atur ulang waktunya.",
+                    actionUrl: '/task-planner',
+                );
+            } else {
+                $this->sendOnce(
+                    user: $user,
+                    dedupeKey: 'task-pending-'.$task->getKey(),
+                    category: NotificationCategory::Tasks,
+                    title: 'Pengingat tugas: '.$title,
+                    message: 'Tugas "'.$title.'" masih menunggu untuk diselesaikan.',
+                    actionUrl: '/task-planner',
+                );
+            }
+        }
+    }
+
+    private function resolveTaskTimeColumn(): ?string
+    {
+        foreach (['due_at', 'deadline', 'scheduled_at', 'reminder_at'] as $column) {
+            if (Schema::hasColumn('tasks', $column)) {
+                return $column;
+            }
+        }
+
+        return null;
+    }
+
+    private function parseTime(mixed $value): ?Carbon
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return Carbon::instance($value);
+        }
+
+        if (is_string($value)) {
+            try {
+                return Carbon::parse($value);
+            } catch (\Throwable) {
+                return null;
+            }
+        }
+
+        return null;
     }
 
     public function unreadCount(User $user): int
@@ -126,7 +232,7 @@ class NotificationService
             category: $category,
             title: $title,
             message: $message,
-            actionUrl: $this->safeActionUrl($actionUrl),
+            actionUrl: $this->safeActionUrl($actionUrl ?? '/task-planner'),
             icon: $icon ?? $category->icon(),
             dedupeKey: $dedupeKey,
         ));
@@ -157,6 +263,19 @@ class NotificationService
         $data = $notification->data;
         $category = NotificationCategory::tryFrom((string) ($data['category'] ?? ''))
             ?? NotificationCategory::System;
+        $title = (string) ($data['title'] ?? 'Notifikasi SEIMBA');
+        $message = (string) ($data['message'] ?? '');
+        $isOverdue = str_contains(strtolower($title), 'jadwal lewat')
+            || str_contains(strtolower($title), 'waktu terlewat')
+            || str_contains(strtolower($message), 'sudah lewat');
+
+        $rawActionUrl = $this->safeActionUrl(
+            is_string($data['actionUrl'] ?? null) ? $data['actionUrl'] : null,
+        );
+        $actionUrl = ($isOverdue || $category === NotificationCategory::Tasks || $rawActionUrl === null || $rawActionUrl === '/dashboard')
+            ? '/task-planner'
+            : $rawActionUrl;
+
         $createdAt = $notification->created_at;
         $createdAtValue = $createdAt !== null
             ? CarbonImmutable::parse($createdAt)
@@ -166,11 +285,11 @@ class NotificationService
             'id' => $notification->id,
             'category' => $category->value,
             'categoryLabel' => (string) ($data['categoryLabel'] ?? $category->label()),
-            'title' => (string) ($data['title'] ?? 'Notifikasi SEIMBA'),
-            'message' => (string) ($data['message'] ?? ''),
-            'actionUrl' => $this->safeActionUrl(
-                is_string($data['actionUrl'] ?? null) ? $data['actionUrl'] : null,
-            ),
+            'title' => $title,
+            'message' => $message,
+            'isOverdue' => $isOverdue,
+            'badgeColor' => $isOverdue ? 'red' : 'default',
+            'actionUrl' => $actionUrl,
             'icon' => (string) ($data['icon'] ?? $category->icon()),
             'isRead' => $notification->read_at !== null,
             'readAt' => $notification->read_at?->toIso8601String(),

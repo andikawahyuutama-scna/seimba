@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { CheckCheck, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import '../../css/dashboard.css';
@@ -22,6 +22,8 @@ export default function NotificationsPage() {
         categoryCounts,
         activeCategory,
         categories,
+        currentPage,
+        lastPage,
     } = page.props as unknown as NotificationCenterPageProps;
 
     const [assistantOpen, setAssistantOpen] = useState(false);
@@ -32,6 +34,17 @@ export default function NotificationsPage() {
         (total, count) => total + count,
         0,
     );
+    const pageHref = (nextPage: number) => {
+        const params = new URLSearchParams();
+
+        if (activeCategory !== null) {
+            params.set('category', activeCategory);
+        }
+
+        params.set('page', String(nextPage));
+
+        return `/notifications?${params.toString()}`;
+    };
 
     return (
         <>
@@ -112,6 +125,37 @@ export default function NotificationsPage() {
                                     />
                                 ))}
                             </ul>
+                        )}
+
+                        {lastPage > 1 && (
+                            <nav
+                                className="notifications-page__pagination"
+                                aria-label="Halaman riwayat notifikasi"
+                            >
+                                {currentPage > 1 ? (
+                                    <Link
+                                        href={pageHref(currentPage - 1)}
+                                        preserveScroll
+                                    >
+                                        Sebelumnya
+                                    </Link>
+                                ) : (
+                                    <span aria-disabled="true">Sebelumnya</span>
+                                )}
+                                <span>
+                                    Halaman {currentPage} dari {lastPage}
+                                </span>
+                                {currentPage < lastPage ? (
+                                    <Link
+                                        href={pageHref(currentPage + 1)}
+                                        preserveScroll
+                                    >
+                                        Berikutnya
+                                    </Link>
+                                ) : (
+                                    <span aria-disabled="true">Berikutnya</span>
+                                )}
+                            </nav>
                         )}
                     </div>
                 </main>

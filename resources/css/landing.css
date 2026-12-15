@@ -1,6 +1,7 @@
+/* Pengaturan scroll halus untuk halaman landing */
 html:has(.landing-page) {
     scroll-behavior: smooth;
-    scroll-padding-top: 12px;
+    scroll-padding-top: 90px;
 }
 
 .landing-page {
@@ -11,7 +12,7 @@ html:has(.landing-page) {
     --landing-cream: #f2ecd7;
     --landing-line: #e8e7de;
     min-height: 100vh;
-    overflow: hidden;
+    overflow-x: clip;
     background: #fbfbf8;
     color: var(--landing-ink);
     font-family: var(--font-sans);
@@ -77,12 +78,21 @@ html:has(.landing-page) {
     margin-inline: auto;
 }
 
+/* Header mengambang halus di atas */
 .site-header {
+    position: sticky;
+    top: 12px;
+    z-index: 20;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 78px;
+    min-height: 68px;
+    padding-inline: 18px;
     gap: 24px;
+    border-radius: 999px;
+    background: rgb(251 251 248 / 92%);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgb(32 42 39 / 7%);
 }
 
 .brand,
@@ -107,13 +117,15 @@ html:has(.landing-page) {
     color: #47736a;
 }
 
+/* Kapsul navigasi menyatu & melayang */
 .main-nav {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     padding: 4px;
     border-radius: 999px;
     background: #f0f1ed;
+    box-shadow: 0 6px 18px rgb(32 42 39 / 8%);
 }
 
 .main-nav a,
@@ -122,7 +134,8 @@ html:has(.landing-page) {
     transition:
         background-color 0.2s ease,
         color 0.2s ease,
-        transform 0.2s ease;
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .main-nav a {
@@ -132,10 +145,18 @@ html:has(.landing-page) {
     font-size: 12px;
 }
 
-.main-nav a:hover,
-.main-nav .nav-active {
+.main-nav a:hover {
+    color: var(--landing-ink);
+    background: rgb(255 255 255 / 70%);
+}
+
+/* Tombol aktif menyatu dengan warna asli landing page */
+.main-nav a.nav-active,
+.main-nav a[aria-current='page'] {
     background: var(--landing-green);
-    color: white;
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgb(117 134 91 / 25%);
 }
 
 .header-action {
@@ -602,7 +623,9 @@ html:has(.landing-page) {
     }
 
     .site-header {
-        min-height: 68px;
+        top: 8px;
+        min-height: 60px;
+        padding-inline: 12px;
         gap: 10px;
     }
 

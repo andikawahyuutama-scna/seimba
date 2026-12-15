@@ -1,12 +1,4 @@
-import {
-    Camera,
-    Eye,
-    EyeOff,
-    KeyRound,
-    Mail,
-    Save,
-    UserRound,
-} from 'lucide-react';
+import { Camera, Mail, Phone, Save, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
     Dialog,
@@ -15,19 +7,58 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 
+const COUNTRY_DIAL_CODES = [
+    { code: '+62', label: 'Indonesia (+62)' },
+    { code: '+60', label: 'Malaysia (+60)' },
+    { code: '+65', label: 'Singapura (+65)' },
+    { code: '+1', label: 'Amerika Serikat / Kanada (+1)' },
+    { code: '+44', label: 'Inggris (+44)' },
+    { code: '+61', label: 'Australia (+61)' },
+    { code: '+81', label: 'Jepang (+81)' },
+    { code: '+82', label: 'Korea Selatan (+82)' },
+] as const;
+
 type Props = {
     open: boolean;
     currentEmail: string;
+    currentPhone?: string;
     initials: string;
     photoUrl: string;
     onOpenChange: (open: boolean) => void;
     onPhotoChange: (file: File | null, url: string) => void;
-    onSaveAccount: (newEmail: string) => void;
+    onSaveAccount: (newEmail: string, newPhone?: string) => void;
 };
+
+function normalizePhoneWithCountry(
+    countryCode: string,
+    rawPhone: string,
+): string {
+    const trimmed = rawPhone.trim();
+    if (!trimmed) {
+        return '';
+    }
+
+    if (trimmed.startsWith('+')) {
+        return trimmed.replace(/\s+/g, '');
+    }
+
+    const digitsOnly = trimmed.replace(/\D/g, '');
+    if (!digitsOnly) {
+        return '';
+    }
+
+    const withoutLeadingZero =
+        countryCode === '+62' && digitsOnly.startsWith('0')
+            ? digitsOnly.slice(1)
+            : digitsOnly;
+
+    return `${countryCode}${withoutLeadingZero}`;
+}
 
 export default function ProfileEditDialog({
     open,
     currentEmail,
+    currentPhone = '',
     initials,
     photoUrl,
     onOpenChange,
@@ -39,10 +70,8 @@ export default function ProfileEditDialog({
 
     const [editError, setEditError] = useState('');
     const [newEmail, setNewEmail] = useState('');
-    const [currentPassword, setCurrentPassword] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const [showPasswords, setShowPasswords] = useState(false);
+    const [countryCode, setCountryCode] = useState<string>('+62');
+    const [newPhone, setNewPhone] = useState('');
     const [photoFile, setPhotoFile] = useState<File | null>(null);
 
     useEffect(() => {
@@ -56,10 +85,8 @@ export default function ProfileEditDialog({
     const resetFields = () => {
         setEditError('');
         setNewEmail('');
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-        setShowPasswords(false);
+        setCountryCode('+62');
+        setNewPhone('');
     };
 
     const handleDialogChange = (nextOpen: boolean) => {
@@ -113,24 +140,8 @@ export default function ProfileEditDialog({
         event.preventDefault();
         setEditError('');
 
-        if (currentPassword || newPassword || confirmPassword) {
-            if (!currentPassword) {
-                setEditError('Masukkan kata sandi lama untuk menggantinya.');
-                return;
-            }
-
-            if (newPassword !== confirmPassword) {
-                setEditError('Konfirmasi kata sandi baru belum cocok.');
-                return;
-            }
-
-            if (newPassword.length < 8) {
-                setEditError('Kata sandi baru minimal 8 karakter.');
-                return;
-            }
-        }
-
-        onSaveAccount(newEmail.trim());
+        const formattedPhone = normalizePhoneWithCountry(countryCode, newPhone);
+        onSaveAccount(newEmail.trim(), formattedPhone);
         resetFields();
         onOpenChange(false);
     };
@@ -145,8 +156,8 @@ export default function ProfileEditDialog({
                     <div>
                         <DialogTitle>Edit Profil & Keamanan</DialogTitle>
                         <DialogDescription>
-                            Perbarui foto profil, email, dan kata sandi Anda di
-                            satu tempat.
+                            Perbarui foto profil, email, dan nomor telepon Anda
+                            di satu tempat.
                         </DialogDescription>
                     </div>
                 </div>
@@ -225,65 +236,49 @@ export default function ProfileEditDialog({
                     </div>
 
                     <div className="profile-edit-section">
-                        <div className="profile-edit-section__heading">
-                            <h3>
-                                <KeyRound aria-hidden="true" />
-                                Ubah Kata Sandi (Opsional)
-                            </h3>
-                            <button
-                                className="profile-password-toggle"
-                                type="button"
-                                aria-label={
-                                    showPasswords
-                                        ? 'Sembunyikan kata sandi'
-                                        : 'Tampilkan kata sandi'
-                                }
-                                onClick={() =>
-                                    setShowPasswords((current) => !current)
-                                }
-                            >
-                                {showPasswords ? (
-                                    <EyeOff aria-hidden="true" />
-                                ) : (
-                                    <Eye aria-hidden="true" />
-                                )}
-                            </button>
-                        </div>
-                        <label className="profile-field">
-                            <span>Kata Sandi Lama</span>
-                            <input
-                                autoComplete="current-password"
-                                type={showPasswords ? 'text' : 'password'}
-                                placeholder="Masukkan kata sandi lama"
-                                value={currentPassword}
-                                onChange={(event) =>
-                                    setCurrentPassword(event.target.value)
-                                }
-                            />
-                        </label>
+                        <h3>
+                            <Phone aria-hidden="true" />
+                            Nomor Telepon
+                        </h3>
                         <div className="profile-edit-grid">
                             <label className="profile-field">
-                                <span>Kata Sandi Baru</span>
+                                <span>Nomor Telepon Saat Ini</span>
                                 <input
-                                    autoComplete="new-password"
-                                    type={showPasswords ? 'text' : 'password'}
-                                    placeholder="Masukkan kata sandi baru"
-                                    value={newPassword}
-                                    onChange={(event) =>
-                                        setNewPassword(event.target.value)
-                                    }
+                                    type="tel"
+                                    value={currentPhone || 'Belum diatur'}
+                                    readOnly
                                 />
                             </label>
                             <label className="profile-field">
-                                <span>Konfirmasi Kata Sandi Baru</span>
-                                <input
-                                    autoComplete="new-password"
-                                    type={showPasswords ? 'text' : 'password'}
-                                    placeholder="Ulangi kata sandi baru"
-                                    value={confirmPassword}
+                                <span>Kode Negara</span>
+                                <select
+                                    aria-label="Kode negara"
+                                    value={countryCode}
                                     onChange={(event) =>
-                                        setConfirmPassword(event.target.value)
+                                        setCountryCode(event.target.value)
                                     }
+                                    style={{ width: '100%' }}
+                                >
+                                    {COUNTRY_DIAL_CODES.map((item) => (
+                                        <option
+                                            key={item.code}
+                                            value={item.code}
+                                        >
+                                            {item.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <label className="profile-field">
+                                <span>Nomor Telepon Baru</span>
+                                <input
+                                    type="tel"
+                                    placeholder="Contoh: 81234567890"
+                                    value={newPhone}
+                                    onChange={(event) =>
+                                        setNewPhone(event.target.value)
+                                    }
+                                    style={{ width: '100%' }}
                                 />
                             </label>
                         </div>

@@ -22,8 +22,23 @@ export type NotificationCenterPageProps = {
     unreadCount: number;
     categoryCounts: Record<string, number>;
     total: number;
+    currentPage: number;
+    lastPage: number;
     activeCategory: string | null;
     categories: { value: string; label: string }[];
+};
+
+export type GlobalNotificationToast = {
+    type?: 'success' | 'info' | 'warning' | 'error';
+    message?: string;
+};
+
+export type GlobalTaskNoticeItem = {
+    id: number | string;
+    title: string;
+    category?: string | null;
+    duration?: string;
+    done?: boolean;
 };
 
 export type PrivacyConsent = {

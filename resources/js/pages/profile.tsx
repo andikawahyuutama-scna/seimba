@@ -23,6 +23,10 @@ import SeimbaNotificationMenu from '@/components/seimba-notification-menu';
 import SeimbaSidebar from '@/components/seimba-sidebar';
 import ProfileSummaryCard from '@/components/profile/profile-summary-card';
 
+type ExtendedProfileFormValues = ProfileFormValues & {
+    phone?: string;
+};
+
 function toPreferenceValues(
     preferences: ProfilePageProps['preferences'],
 ): PreferenceFormValues {
@@ -53,22 +57,28 @@ function toReminderPreferences(
 
 export default function Profile() {
     const page = usePage();
-    const props = page.props as unknown as ProfilePageProps;
+    const props = page.props as unknown as ProfilePageProps & {
+        account: ProfilePageProps['account'] & {
+            phone?: string | null;
+        };
+    };
 
     const defaultName = props.account.name;
     const defaultEmail = props.account.email;
+    const defaultPhone = props.account.phone ?? '';
 
     const [assistantOpen, setAssistantOpen] = useState(false);
-    const [profile, setProfile] = useState<ProfileFormValues>({
+    const [profile, setProfile] = useState<ExtendedProfileFormValues>({
         name: defaultName,
-        focus: 'Menjaga energi kerja tetap stabil',
-        goal: 'Ingin agar pola hidup sehat',
-        reminderTime: props.preferences.daily_check_in_time,
-        hobby: 'Badminton',
-        age: '18',
-        height: '170',
-        weight: '58',
+        focus: '',
+        goal: '',
+        reminderTime: '',
+        hobby: '',
+        age: '',
+        height: '',
+        weight: '',
         email: defaultEmail,
+        phone: defaultPhone,
     });
     const [preferences, setPreferences] = useState<PreferenceFormValues>(
         toPreferenceValues(props.preferences),
@@ -96,7 +106,7 @@ export default function Profile() {
     const initials = getInitials(profile.name || defaultName);
 
     const updateProfileField = (
-        field: keyof ProfileFormValues,
+        field: keyof ExtendedProfileFormValues,
         value: string,
     ) => {
         setProfile((current) => ({ ...current, [field]: value }));
@@ -122,9 +132,12 @@ export default function Profile() {
         setPhotoUrl(url);
     };
 
-    const handleSaveAccount = (newEmail: string) => {
+    const handleSaveAccount = (newEmail: string, newPhone?: string) => {
         if (newEmail) {
             updateProfileField('email', newEmail);
+        }
+        if (newPhone !== undefined && newPhone !== '') {
+            updateProfileField('phone', newPhone);
         }
         setSuccessType('profile');
     };
@@ -243,6 +256,7 @@ export default function Profile() {
             <ProfileEditDialog
                 open={editOpen}
                 currentEmail={profile.email}
+                currentPhone={profile.phone}
                 initials={initials}
                 photoUrl={photoUrl}
                 onOpenChange={setEditOpen}

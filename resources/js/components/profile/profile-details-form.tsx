@@ -22,6 +22,7 @@ export default function ProfileDetailsForm({
                     <input
                         autoComplete="name"
                         required
+                        placeholder="Masukkan nama lengkap"
                         value={profile.name}
                         onChange={(event) =>
                             onChangeField('name', event.target.value)
@@ -31,6 +32,7 @@ export default function ProfileDetailsForm({
                 <label className="profile-field">
                     <span>Fokus keseimbangan saat ini</span>
                     <input
+                        placeholder="Contoh: Menjaga energi kerja tetap stabil"
                         value={profile.focus}
                         onChange={(event) =>
                             onChangeField('focus', event.target.value)
@@ -40,6 +42,7 @@ export default function ProfileDetailsForm({
                 <label className="profile-field">
                     <span>Target</span>
                     <input
+                        placeholder="Contoh: Meningkatkan produktivitas harian"
                         value={profile.goal}
                         onChange={(event) =>
                             onChangeField('goal', event.target.value)
@@ -50,6 +53,7 @@ export default function ProfileDetailsForm({
                     <span>Jam tidur</span>
                     <input
                         type="text"
+                        placeholder="Contoh: 21.00"
                         value={profile.reminderTime}
                         onChange={(event) =>
                             onChangeField('reminderTime', event.target.value)
@@ -59,6 +63,7 @@ export default function ProfileDetailsForm({
                 <label className="profile-field">
                     <span>Hobi</span>
                     <input
+                        placeholder="Contoh: Explore"
                         value={profile.hobby}
                         onChange={(event) =>
                             onChangeField('hobby', event.target.value)
@@ -69,6 +74,7 @@ export default function ProfileDetailsForm({
                     <span>Usia</span>
                     <input
                         type="number"
+                        placeholder="Contoh: 18"
                         min="1"
                         max="120"
                         value={profile.age}
@@ -81,6 +87,7 @@ export default function ProfileDetailsForm({
                     <span>Tinggi badan (cm)</span>
                     <input
                         type="number"
+                        placeholder="Contoh: 155"
                         min="1"
                         max="300"
                         value={profile.height}
@@ -93,6 +100,7 @@ export default function ProfileDetailsForm({
                     <span>Berat badan (kg)</span>
                     <input
                         type="number"
+                        placeholder="Contoh: 50"
                         min="1"
                         max="500"
                         value={profile.weight}

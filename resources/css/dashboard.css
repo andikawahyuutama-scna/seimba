@@ -185,6 +185,19 @@ html:has(.seimba-dashboard) {
     font-weight: 650;
 }
 
+.seimba-dashboard__nav-badge {
+    min-width: 17px;
+    margin-left: auto;
+    padding: 2px 5px;
+    border-radius: 999px;
+    background: #e8eee0;
+    color: #536a3d;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+
 .seimba-dashboard__nav .is-disabled {
     cursor: not-allowed;
     opacity: 0.62;
