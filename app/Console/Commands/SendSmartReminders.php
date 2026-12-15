@@ -10,14 +10,19 @@ use Throwable;
 
 class SendSmartReminders extends Command
 {
-    protected $signature = 'seimba:send-reminders {--user= : Only process one user id}';
+    protected $signature = 'seimba:send-reminders
+        {--user= : Only process one user id}
+        {--dry-run : Evaluate reminders without creating notifications or delivery records}';
 
-    protected $description = 'Send due SEIMBA smart reminders as database notifications';
+    protected $aliases = ['reminders:evaluate'];
+
+    protected $description = 'Evaluate and send due SEIMBA smart reminders as database notifications';
 
     public function handle(ReminderService $reminders): int
     {
         $userId = $this->option('user');
-        $sent = 0;
+        $dryRun = (bool) $this->option('dry-run');
+        $processed = 0;
         $failed = 0;
 
         User::query()
@@ -26,10 +31,17 @@ class SendSmartReminders extends Command
                 is_numeric($userId),
                 fn ($query) => $query->whereKey((int) $userId),
             )
-            ->chunkById(100, function ($users) use ($reminders, &$sent, &$failed): void {
+            ->chunkById(100, function ($users) use ($reminders, $dryRun, &$processed, &$failed): void {
                 foreach ($users as $user) {
                     try {
-                        $sent += count($reminders->sendDueFor($user));
+                        if ($dryRun) {
+                            $result = $reminders->evaluateFor($user, null, true);
+                            $processed += count($result['selected']);
+
+                            continue;
+                        }
+
+                        $processed += count($reminders->sendDueFor($user));
                     } catch (Throwable $exception) {
                         $failed++;
 
@@ -43,7 +55,11 @@ class SendSmartReminders extends Command
                 }
             });
 
-        $this->info("Sent {$sent} reminder(s).");
+        if ($dryRun) {
+            $this->info("Dry run: {$processed} reminder(s) would be sent.");
+        } else {
+            $this->info("Sent {$processed} reminder(s).");
+        }
 
         if ($failed > 0) {
             $this->warn("Skipped {$failed} user(s) after an error.");

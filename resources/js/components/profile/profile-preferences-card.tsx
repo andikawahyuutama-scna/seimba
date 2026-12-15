@@ -178,7 +178,93 @@ export default function ProfilePreferencesCard({
                     </label>
                 </div>
 
+                <div className="profile-form__split">
+                    <label className="profile-field">
+                        <span>Batas pengingat harian</span>
+                        <input
+                            type="number"
+                            min={1}
+                            max={10}
+                            value={values.daily_reminder_limit}
+                            onChange={(event) =>
+                                onChange(
+                                    'daily_reminder_limit',
+                                    Number(event.target.value),
+                                )
+                            }
+                        />
+                        {errors.daily_reminder_limit && (
+                            <small
+                                className="profile-field__error"
+                                role="alert"
+                            >
+                                {errors.daily_reminder_limit}
+                            </small>
+                        )}
+                    </label>
+                    <label className="profile-field">
+                        <span>Awal jam tenang</span>
+                        <input
+                            type="time"
+                            value={values.quiet_hours_start}
+                            disabled={!values.quiet_hours_enabled}
+                            onChange={(event) =>
+                                onChange(
+                                    'quiet_hours_start',
+                                    event.target.value,
+                                )
+                            }
+                        />
+                        {errors.quiet_hours_start && (
+                            <small
+                                className="profile-field__error"
+                                role="alert"
+                            >
+                                {errors.quiet_hours_start}
+                            </small>
+                        )}
+                    </label>
+                    <label className="profile-field">
+                        <span>Akhir jam tenang</span>
+                        <input
+                            type="time"
+                            value={values.quiet_hours_end}
+                            disabled={!values.quiet_hours_enabled}
+                            onChange={(event) =>
+                                onChange('quiet_hours_end', event.target.value)
+                            }
+                        />
+                        {errors.quiet_hours_end && (
+                            <small
+                                className="profile-field__error"
+                                role="alert"
+                            >
+                                {errors.quiet_hours_end}
+                            </small>
+                        )}
+                    </label>
+                </div>
+
                 <div className="profile-preferences__toggles">
+                    <label className="profile-reminder">
+                        <span>
+                            <strong>Jam tenang</strong>
+                            <small>
+                                Tunda pengingat pada rentang jam ini, termasuk
+                                rentang yang melewati tengah malam.
+                            </small>
+                        </span>
+                        <input
+                            type="checkbox"
+                            checked={values.quiet_hours_enabled}
+                            onChange={(event) =>
+                                onChange(
+                                    'quiet_hours_enabled',
+                                    event.target.checked,
+                                )
+                            }
+                        />
+                    </label>
                     <label className="profile-reminder">
                         <span>
                             <strong>Notifikasi</strong>

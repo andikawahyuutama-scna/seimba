@@ -22,6 +22,10 @@ export type PreferenceFormValues = {
     preferred_break_duration: number;
     daily_screen_time_limit_minutes: number;
     daily_check_in_time: string;
+    quiet_hours_enabled: boolean;
+    quiet_hours_start: string;
+    quiet_hours_end: string;
+    daily_reminder_limit: number;
 };
 
 export type ReminderCategoryValues = Record<string, boolean>;

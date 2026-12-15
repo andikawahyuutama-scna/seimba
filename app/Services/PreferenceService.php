@@ -37,6 +37,10 @@ class PreferenceService
             'preferred_break_duration' => 5,
             'daily_screen_time_limit_minutes' => 360,
             'daily_check_in_time' => '08:00',
+            'quiet_hours_enabled' => (bool) config('reminders.quiet_hours.enabled', false),
+            'quiet_hours_start' => (string) config('reminders.quiet_hours.start', '22:00'),
+            'quiet_hours_end' => (string) config('reminders.quiet_hours.end', '07:00'),
+            'daily_reminder_limit' => (int) config('reminders.default_daily_limit', 5),
             'reminder_categories' => array_fill_keys(self::REMINDER_CATEGORIES, true),
         ];
     }

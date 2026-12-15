@@ -49,6 +49,8 @@ use Laravel\Passkeys\Passkey;
  * @property-read int|null $points_transactions_count
  * @property-read Collection<int, PushSubscription> $pushSubscriptions
  * @property-read int|null $push_subscriptions_count
+ * @property-read Collection<int, ReminderDelivery> $reminderDeliveries
+ * @property-read int|null $reminder_deliveries_count
  * @property-read UserPreference|null $preferences
  * @property-read Collection<int, RecommendationLog> $recommendationLogs
  * @property-read int|null $recommendation_logs_count
@@ -210,6 +212,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function pushSubscriptions(): HasMany
     {
         return $this->hasMany(PushSubscription::class);
+    }
+
+    /**
+     * @return HasMany<ReminderDelivery, $this>
+     */
+    public function reminderDeliveries(): HasMany
+    {
+        return $this->hasMany(ReminderDelivery::class);
     }
 
     /**

@@ -42,6 +42,10 @@ function toPreferenceValues(
         daily_screen_time_limit_minutes:
             preferences.daily_screen_time_limit_minutes,
         daily_check_in_time: preferences.daily_check_in_time,
+        quiet_hours_enabled: preferences.quiet_hours_enabled,
+        quiet_hours_start: preferences.quiet_hours_start,
+        quiet_hours_end: preferences.quiet_hours_end,
+        daily_reminder_limit: preferences.daily_reminder_limit,
     };
 }
 

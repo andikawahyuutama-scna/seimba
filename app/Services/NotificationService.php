@@ -341,7 +341,7 @@ class NotificationService
         return is_string($localized) ? $date : $localized;
     }
 
-    private function recentlySent(User $user, string $dedupeKey, int $windowHours): bool
+    public function recentlySent(User $user, string $dedupeKey, int $windowHours): bool
     {
         return $user->notifications()
             ->where('created_at', '>=', now()->subHours(max(1, $windowHours)))
@@ -357,8 +357,15 @@ class NotificationService
             return null;
         }
 
-        return str_starts_with($url, '/') && ! str_starts_with($url, '//')
-            ? $url
-            : null;
+        if (
+            ! str_starts_with($url, '/')
+            || str_starts_with($url, '//')
+            || str_contains($url, '\\')
+            || preg_match('/[\x00-\x1F\x7F]/', $url) === 1
+        ) {
+            return null;
+        }
+
+        return $url;
     }
 }
