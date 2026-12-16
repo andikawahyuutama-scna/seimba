@@ -27,10 +27,10 @@ reports.
 
 ## Reverse proxy / Render
 
-| Variable           | Required | Default | Production guidance                                                                                                                                                                             |
-| ------------------ | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TRUSTED_PROXIES`  | Render   | unset   | Set to `*` on Render because the container is only reachable through Render's edge proxy. Comma-separated CIDRs are supported. Leave unset locally.                                            |
-| `PORT`             | Render   | `80`    | Injected by Render (default `10000`). The Docker entrypoint makes Apache listen on this port; do not hardcode it in the image.                                                                  |
+| Variable          | Required | Default | Production guidance                                                                                                                                 |
+| ----------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TRUSTED_PROXIES` | Render   | unset   | Set to `*` on Render because the container is only reachable through Render's edge proxy. Comma-separated CIDRs are supported. Leave unset locally. |
+| `PORT`            | Render   | `80`    | Injected by Render (default `10000`). The Docker entrypoint makes Apache listen on this port; do not hardcode it in the image.                      |
 
 ## Logging and errors
 
@@ -115,20 +115,20 @@ If queued jobs are introduced, a supervised worker is required. See
 
 ## Mail
 
-| Variable             | Required     | Default                     | Production guidance                                                            |
-| -------------------- | ------------ | --------------------------- | ------------------------------------------------------------------------------ |
-| `MAIL_MAILER`        | Yes          | `log`                       | Use `smtp`, `ses`, `postmark`, or `resend`. Never `log`/`array` in production. |
-| `MAIL_SCHEME`        | No           | `null`                      | Often `smtp` or `smtps`; follow provider guidance.                             |
-| `MAIL_URL`           | No           | unset                       | Alternative DSN. Secret if it contains credentials.                            |
-| `MAIL_HOST`          | Yes for SMTP | `127.0.0.1`                 | Provider SMTP host.                                                            |
+| Variable             | Required     | Default                     | Production guidance                                                                   |
+| -------------------- | ------------ | --------------------------- | ------------------------------------------------------------------------------------- |
+| `MAIL_MAILER`        | Yes          | `log`                       | Use `smtp`, `ses`, `postmark`, or `resend`. Never `log`/`array` in production.        |
+| `MAIL_SCHEME`        | No           | `null`                      | Often `smtp` or `smtps`; follow provider guidance.                                    |
+| `MAIL_URL`           | No           | unset                       | Alternative DSN. Secret if it contains credentials.                                   |
+| `MAIL_HOST`          | Yes for SMTP | `127.0.0.1`                 | Provider SMTP host.                                                                   |
 | `MAIL_PORT`          | Yes for SMTP | `2525`                      | Usually `587` or `465`; Render Free blocks both, so use `2525` or an HTTPS transport. |
-| `MAIL_USERNAME`      | Yes for SMTP | `null`                      | Secret.                                                                        |
-| `MAIL_PASSWORD`      | Yes for SMTP | `null`                      | Secret.                                                                        |
-| `MAIL_FROM_ADDRESS`  | Yes          | `hello@example.com`         | Use a verified sender domain.                                                  |
-| `MAIL_FROM_NAME`     | No           | app name                    | `SEIMBA`.                                                                      |
-| `MAIL_EHLO_DOMAIN`   | No           | derived from `APP_URL`      | Optional.                                                                      |
-| `MAIL_LOG_CHANNEL`   | No           | unset                       | Only for the `log` mailer.                                                     |
-| `MAIL_SENDMAIL_PATH` | No           | `/usr/sbin/sendmail -bs -i` | Only for the `sendmail` mailer.                                                |
+| `MAIL_USERNAME`      | Yes for SMTP | `null`                      | Secret.                                                                               |
+| `MAIL_PASSWORD`      | Yes for SMTP | `null`                      | Secret.                                                                               |
+| `MAIL_FROM_ADDRESS`  | Yes          | `hello@example.com`         | Use a verified sender domain.                                                         |
+| `MAIL_FROM_NAME`     | No           | app name                    | `SEIMBA`.                                                                             |
+| `MAIL_EHLO_DOMAIN`   | No           | derived from `APP_URL`      | Optional.                                                                             |
+| `MAIL_LOG_CHANNEL`   | No           | unset                       | Only for the `log` mailer.                                                            |
+| `MAIL_SENDMAIL_PATH` | No           | `/usr/sbin/sendmail -bs -i` | Only for the `sendmail` mailer.                                                       |
 
 Email verification and password reset depend on real mail delivery.
 

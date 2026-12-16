@@ -7,17 +7,17 @@ and the release has been approved.
 
 ## 1. Supported stack
 
-| Component        | Requirement                                                                                                |
-| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| Component        | Requirement                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
 | PHP              | 8.4.1 or newer, with `pdo_pgsql`, `openssl`, `mbstring`, `tokenizer`, `xml`, `ctype`, `fileinfo`, and `curl` |
-| Composer         | 2.x                                                                                                        |
-| Database         | PostgreSQL 14+ (migrations verified against PostgreSQL 18.7)                                               |
-| Node.js          | 22.18+ (22.x), 24.11+ (24.x), or 26+, for frontend assets (Vite 8 / vite-plus); the Docker image uses 24 |
-| Web server       | Nginx or Apache with PHP-FPM; document root must be `public/`                                              |
-| Cache / sessions | Database store (`cache`, `cache_locks`, `sessions` tables)                                                 |
-| Scheduler        | One cron entry or a long-running scheduler service                                                         |
-| Queue            | Not required today; see section 7 before introducing queued jobs                                           |
-| TLS              | HTTPS required in production                                                                               |
+| Composer         | 2.x                                                                                                          |
+| Database         | PostgreSQL 14+ (migrations verified against PostgreSQL 18.7)                                                 |
+| Node.js          | 22.18+ (22.x), 24.11+ (24.x), or 26+, for frontend assets (Vite 8 / vite-plus); the Docker image uses 24     |
+| Web server       | Nginx or Apache with PHP-FPM; document root must be `public/`                                                |
+| Cache / sessions | Database store (`cache`, `cache_locks`, `sessions` tables)                                                   |
+| Scheduler        | One cron entry or a long-running scheduler service                                                           |
+| Queue            | Not required today; see section 7 before introducing queued jobs                                             |
+| TLS              | HTTPS required in production                                                                                 |
 
 The application timezone is fixed to `Asia/Jakarta` in `config/app.php`.
 Keep it stable between releases; changing it shifts date-based reporting and

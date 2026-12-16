@@ -42,15 +42,15 @@ meninggalkan schema setengah jadi. Script tidak memuat operasi destruktif.
 4. Salin **seluruh isi file**, tempel ke SQL Editor.
 5. Klik **Run** satu kali. Jangan menjalankan per bagian.
 6. Periksa hasil di panel bawah. Hasil akhir yang diharapkan adalah:
-   - pembuatan tabel dan index berhasil;
-   - `INSERT 0 30` untuk tabel `migrations`;
-   - `COMMIT`.
+    - pembuatan tabel dan index berhasil;
+    - `INSERT 0 30` untuk tabel `migrations`;
+    - `COMMIT`.
 7. Setelah sukses, atur environment backend di Render (jangan mengubah `.env`
    lokal dari proses ini):
-   - `DB_CONNECTION=pgsql`
-   - `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` dari
-     Supabase (simpan sebagai secret Render).
-   - `DB_SSLMODE=require` bila koneksi Supabase mensyaratkannya.
+    - `DB_CONNECTION=pgsql`
+    - `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` dari
+      Supabase (simpan sebagai secret Render).
+    - `DB_SSLMODE=require` bila koneksi Supabase mensyaratkannya.
 8. Deploy/restart service backend Render.
 9. Jalankan verifikasi di bawah. `php artisan migrate --force` seharusnya
    menghasilkan **Nothing to migrate** karena 30 migration sudah tercatat.
@@ -233,16 +233,16 @@ ORDER BY batch;
 Hasil yang diharapkan:
 
 | Batch | Jumlah migration |
-| --- | --- |
-| 1 | 5 |
-| 2 | 1 |
-| 3 | 16 |
-| 4 | 2 |
-| 5 | 1 |
-| 6 | 1 |
-| 7 | 1 |
-| 8 | 1 |
-| 9 | 2 |
+| ----- | ---------------- |
+| 1     | 5                |
+| 2     | 1                |
+| 3     | 16               |
+| 4     | 2                |
+| 5     | 1                |
+| 6     | 1                |
+| 7     | 1                |
+| 8     | 1                |
+| 9     | 2                |
 
 Batch ini berasal dari `php artisan migrate:status` project dan tidak boleh
 diubah secara manual.
@@ -300,12 +300,13 @@ dengan nama file migration tanpa ekstensi `.php`.
 2. Jangan menjalankan sisa script secara terpisah.
 3. Jika sesi SQL Editor masih berada di transaksi gagal, jalankan:
 
-   ```sql
-   ROLLBACK;
-   ```
+    ```sql
+    ROLLBACK;
+    ```
 
-   Menutup SQL Editor juga akan mengakhiri sesi dan membatalkan transaksi yang
-   belum commit.
+    Menutup SQL Editor juga akan mengakhiri sesi dan membatalkan transaksi yang
+    belum commit.
+
 4. Perbaiki penyebabnya. Jika target memang sudah memiliki schema lama, gunakan
    project Supabase baru atau pulihkan backup; jangan membersihkan schema secara
    manual di database produksi.

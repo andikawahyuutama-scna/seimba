@@ -6,10 +6,10 @@ features and does not run migrations or touch Supabase configuration.
 ## 1. Image layout
 
 - `Dockerfile` builds two stages:
-  - `builder`: PHP 8.4 CLI + Composer + Node 24, installs production Composer
-    dependencies, generates Wayfinder files, and builds Vite assets.
-  - `runtime`: PHP 8.4 Apache with `pdo_pgsql`, OPcache, the document root at
-    `/var/www/html/public`, and no Node.js or dev dependencies.
+    - `builder`: PHP 8.4 CLI + Composer + Node 24, installs production Composer
+      dependencies, generates Wayfinder files, and builds Vite assets.
+    - `runtime`: PHP 8.4 Apache with `pdo_pgsql`, OPcache, the document root at
+      `/var/www/html/public`, and no Node.js or dev dependencies.
 - `docker/entrypoint.sh` rewrites Apache's `Listen` and virtual host to the
   runtime `PORT`, fixes `storage/` and `bootstrap/cache/` permissions, checks
   the Apache configuration, and starts `apache2-foreground`.
@@ -27,14 +27,14 @@ for this image.
 
 ## 2. Render web service settings
 
-| Setting          | Value                                                        |
-| ---------------- | ------------------------------------------------------------ |
-| Environment      | Docker                                                       |
-| Dockerfile path  | `./Dockerfile`                                               |
-| Build command    | empty (Render builds the Dockerfile)                         |
-| Start command    | empty (image `CMD` starts Apache)                            |
-| Health check     | `/up`                                                        |
-| Plan             | Free (512 MB) is supported; Render does not recommend Free for production |
+| Setting         | Value                                                                     |
+| --------------- | ------------------------------------------------------------------------- |
+| Environment     | Docker                                                                    |
+| Dockerfile path | `./Dockerfile`                                                            |
+| Build command   | empty (Render builds the Dockerfile)                                      |
+| Start command   | empty (image `CMD` starts Apache)                                         |
+| Health check    | `/up`                                                                     |
+| Plan            | Free (512 MB) is supported; Render does not recommend Free for production |
 
 Render injects `PORT` (default `10000`). The entrypoint makes Apache listen on
 that value, so no port needs to be hardcoded. Render also terminates TLS and
