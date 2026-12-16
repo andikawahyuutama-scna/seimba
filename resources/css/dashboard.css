@@ -214,10 +214,94 @@ html:has(.seimba-dashboard) {
 
 .seimba-dashboard__sidebar-footer {
     display: grid;
-    gap: 5px;
+    gap: 6px;
     margin-top: auto;
-    padding-top: 12px;
+    padding-top: 10px;
     border-top: 1px solid #eeefe8;
+}
+
+.seimba-dashboard__sidebar-tracker {
+    display: flex;
+    min-height: 30px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 9px;
+    border: 1px solid #e3e8d8;
+    border-radius: 999px;
+    background: #f4f7ef;
+    color: #4a593d;
+    font-size: 10px;
+    line-height: 1;
+}
+
+.seimba-dashboard__sidebar-tracker-icon {
+    width: 13px !important;
+    height: 13px !important;
+    flex: 0 0 13px !important;
+    color: #536840;
+}
+
+.seimba-dashboard__sidebar-tracker-label {
+    color: #68725d;
+    font-size: 9px;
+}
+
+.seimba-dashboard__sidebar-tracker-time {
+    margin-right: auto;
+    color: #303b29;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.seimba-dashboard__sidebar-tracker-status {
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #e2ecd6;
+    color: #3c5429;
+    font-size: 8px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.seimba-dashboard__sidebar-tracker.is-paused {
+    border-color: #e4e5de;
+    background: #f6f6f2;
+    color: #6c7365;
+}
+
+.seimba-dashboard__sidebar-tracker.is-paused
+    .seimba-dashboard__sidebar-tracker-icon {
+    color: #7c8374;
+}
+
+.seimba-dashboard__sidebar-tracker.is-paused
+    .seimba-dashboard__sidebar-tracker-status {
+    background: #e7e8e2;
+    color: #606759;
+}
+
+.dark .seimba-dashboard .seimba-dashboard__sidebar-tracker {
+    border-color: #3b4534;
+    background: #272f21;
+    color: #d7e3c8;
+}
+
+.dark .seimba-dashboard .seimba-dashboard__sidebar-tracker-icon {
+    color: #b7cf9c;
+}
+
+.dark .seimba-dashboard .seimba-dashboard__sidebar-tracker-label {
+    color: #a9b59c;
+}
+
+.dark .seimba-dashboard .seimba-dashboard__sidebar-tracker-time {
+    color: #ffffff;
+}
+
+.dark .seimba-dashboard .seimba-dashboard__sidebar-tracker-status {
+    background: #36452c;
+    color: #d6eab9;
 }
 
 .seimba-dashboard__logout {
