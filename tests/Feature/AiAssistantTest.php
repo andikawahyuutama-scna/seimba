@@ -668,6 +668,44 @@ class AiAssistantTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_gemini_missing_api_key_uses_a_fallback_without_calling_the_provider(): void
+    {
+        $this->configureGemini();
+        config(['services.ai.api_key' => null]);
+        Http::fake();
+
+        $user = User::factory()->create();
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), [
+                'message' => 'Halo Gemini',
+            ])
+            ->assertOk()
+            ->assertJsonPath('fallback', true);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_missing_model_configuration_uses_a_fallback_without_calling_the_provider(): void
+    {
+        $this->configureGemini();
+        config(['services.ai.model' => '']);
+        Http::fake();
+
+        $user = User::factory()->create();
+        $conversation = $this->conversationFor($user);
+
+        $this->actingAs($user)
+            ->postJson(route('ai.messages.store', $conversation), [
+                'message' => 'Halo Gemini',
+            ])
+            ->assertOk()
+            ->assertJsonPath('fallback', true);
+
+        Http::assertNothingSent();
+    }
+
     public function test_api_key_is_never_exposed_in_responses(): void
     {
         $this->fakeProvider();

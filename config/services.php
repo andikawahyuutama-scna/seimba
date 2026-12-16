@@ -51,7 +51,7 @@ return [
         'provider' => $aiProvider,
         'api_key' => env('AI_API_KEY'),
         'base_url' => $aiBaseUrl,
-        'model' => env('AI_MODEL', 'gpt-4o-mini'),
+        'model' => env('AI_MODEL'),
         'timeout_seconds' => (int) env('AI_TIMEOUT_SECONDS', 12),
         'retries' => (int) env('AI_RETRIES', 2),
         'max_message_length' => (int) env('AI_MAX_MESSAGE_LENGTH', 1200),

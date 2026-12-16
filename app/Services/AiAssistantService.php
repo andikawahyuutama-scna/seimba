@@ -203,8 +203,9 @@ class AiAssistantService
         string $message,
     ): array {
         $apiKey = config('services.ai.api_key');
+        $model = trim((string) config('services.ai.model', ''));
 
-        if (! is_string($apiKey) || trim($apiKey) === '') {
+        if (! is_string($apiKey) || trim($apiKey) === '' || $model === '') {
             return $this->fallback('not_configured');
         }
 
@@ -217,7 +218,10 @@ class AiAssistantService
                 ->acceptJson()
                 ->timeout($timeout)
                 ->retry($retries, 150, throw: false)
-                ->post($this->chatCompletionsUrl(), $this->providerPayload($user, $history, $message));
+                ->post(
+                    $this->chatCompletionsUrl(),
+                    $this->providerPayload($user, $history, $message, $model),
+                );
 
             if ($response->failed()) {
                 Log::warning('AI provider returned an error response.', [
@@ -288,8 +292,12 @@ class AiAssistantService
      * @param  Collection<int, AiMessage>  $history
      * @return array<string, mixed>
      */
-    private function providerPayload(User $user, Collection $history, string $message): array
-    {
+    private function providerPayload(
+        User $user,
+        Collection $history,
+        string $message,
+        string $model,
+    ): array {
         $historyMessages = $history
             ->map(fn (AiMessage $item): array => [
                 'role' => $item->role === 'assistant' ? 'assistant' : 'user',
@@ -299,7 +307,7 @@ class AiAssistantService
             ->all();
 
         return [
-            'model' => (string) config('services.ai.model', 'gpt-4o-mini'),
+            'model' => $model,
             'temperature' => 0.4,
             'max_tokens' => 500,
             'messages' => [
