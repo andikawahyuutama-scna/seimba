@@ -9,15 +9,15 @@ through the existing database notification and generic Web Push channels.
 
 The engine reuses the existing service rather than creating a duplicate:
 
-| Component | Role |
-| --- | --- |
-| `app/Services/ReminderService.php` | Deterministic candidate collection, ranking, quiet-hours/frequency checks, claim-before-send, and dry-run evaluation. |
-| `app/Services/PreferenceService.php` | Merges stored preferences with safe defaults, including the new quiet-hours and daily-limit keys. |
-| `app/Console/Commands/SendSmartReminders.php` | Artisan entry point `seimba:send-reminders` with alias `reminders:evaluate`, optional `--user=`, and `--dry-run`. |
-| `app/Models/ReminderDelivery.php` + `reminder_deliveries` migration | Durable per-user delivery claim with a database unique constraint on `(user_id, deduplication_key)`. |
+| Component                                                                           | Role                                                                                                                              |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `app/Services/ReminderService.php`                                                  | Deterministic candidate collection, ranking, quiet-hours/frequency checks, claim-before-send, and dry-run evaluation.             |
+| `app/Services/PreferenceService.php`                                                | Merges stored preferences with safe defaults, including the new quiet-hours and daily-limit keys.                                 |
+| `app/Console/Commands/SendSmartReminders.php`                                       | Artisan entry point `seimba:send-reminders` with alias `reminders:evaluate`, optional `--user=`, and `--dry-run`.                 |
+| `app/Models/ReminderDelivery.php` + `reminder_deliveries` migration                 | Durable per-user delivery claim with a database unique constraint on `(user_id, deduplication_key)`.                              |
 | `app/Services/NotificationService.php` + `app/Notifications/SeimbaNotification.php` | Existing database notification creation, `sendOnce` cooldown dedupe, safe internal action URLs, and Notification Center payloads. |
-| `app/Notifications/Channels/WebPushChannel.php` + `app/Services/WebPushService.php` | Existing generic lock-screen push delivery, VAPID gating, subscription state, and push-failure isolation. |
-| `config/reminders.php` | Priority scores, task-priority bonuses, per-run cap, and default quiet-hours/daily-limit values. |
+| `app/Notifications/Channels/WebPushChannel.php` + `app/Services/WebPushService.php` | Existing generic lock-screen push delivery, VAPID gating, subscription state, and push-failure isolation.                         |
+| `config/reminders.php`                                                              | Priority scores, task-priority bonuses, per-run cap, and default quiet-hours/daily-limit values.                                  |
 
 `ReminderService::sendDueFor(User, ?CarbonInterface)` remains the backwards-
 compatible entry point and returns the delivered dedupe keys. The structured
@@ -51,15 +51,15 @@ additive `reminder_deliveries` table.
 All candidates are scoped to the evaluated user's own records (`user_id`).
 Completed tasks (`status = completed` or `completed_at` set) are excluded.
 
-| Type | Existing category key | Condition | Dedupe key | Cooldown |
-| --- | --- | --- | --- | --- |
-| `check_in` (mood/daily check-in) | `daily_check_in` | Category enabled; local time is at or after `daily_check_in_time`; no `daily_check_ins` row for the user's local date. Supportive neutral copy, no diagnosis. | `daily-check-in:{localDate}` | 20h (once per local day) |
-| `upcoming_task` | `upcoming_tasks` | Pending, incomplete task due within the next 24 hours. If `due_at` is absent, a `scheduled_start_at` within the next 24 hours is used without creating a deadline. | `task-upcoming:{taskId}:{localDate}` | 20h (once per task/day) |
-| `overdue_task` | `overdue_tasks` | Pending, incomplete task with `due_at` before now. | `task-overdue:{taskId}:{localDate}` | 20h (once per task/day) |
-| `screen_time` | `screen_time` | Category enabled; recorded screen time for the user's local date exceeds the daily limit. | `screen-time-over-limit:{localDate}` | 20h |
-| `work_break` | `work_break` | Category enabled; latest focus/study/work activity ended long enough ago for a break, with no subsequent break/rest activity. | `work-break:{activityId}` | 6h |
-| `digital_habit` | `digital_habits` | Category enabled; local hour is 17+; no offline activity on the user's local date. | `digital-habit:{localDate}` | 20h |
-| `weekly_insight` | `weekly_insight` | Category enabled; local day is Sunday and hour is 19+; key includes ISO week year to avoid year-boundary collisions. | `weekly-insight:{isoWeekYear}-{isoWeek}` | 7 days |
+| Type                             | Existing category key | Condition                                                                                                                                                          | Dedupe key                               | Cooldown                 |
+| -------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ------------------------ |
+| `check_in` (mood/daily check-in) | `daily_check_in`      | Category enabled; local time is at or after `daily_check_in_time`; no `daily_check_ins` row for the user's local date. Supportive neutral copy, no diagnosis.      | `daily-check-in:{localDate}`             | 20h (once per local day) |
+| `upcoming_task`                  | `upcoming_tasks`      | Pending, incomplete task due within the next 24 hours. If `due_at` is absent, a `scheduled_start_at` within the next 24 hours is used without creating a deadline. | `task-upcoming:{taskId}:{localDate}`     | 20h (once per task/day)  |
+| `overdue_task`                   | `overdue_tasks`       | Pending, incomplete task with `due_at` before now.                                                                                                                 | `task-overdue:{taskId}:{localDate}`      | 20h (once per task/day)  |
+| `screen_time`                    | `screen_time`         | Category enabled; recorded screen time for the user's local date exceeds the daily limit.                                                                          | `screen-time-over-limit:{localDate}`     | 20h                      |
+| `work_break`                     | `work_break`          | Category enabled; latest focus/study/work activity ended long enough ago for a break, with no subsequent break/rest activity.                                      | `work-break:{activityId}`                | 6h                       |
+| `digital_habit`                  | `digital_habits`      | Category enabled; local hour is 17+; no offline activity on the user's local date.                                                                                 | `digital-habit:{localDate}`              | 20h                      |
+| `weekly_insight`                 | `weekly_insight`      | Category enabled; local day is Sunday and hour is 19+; key includes ISO week year to avoid year-boundary collisions.                                               | `weekly-insight:{isoWeekYear}-{isoWeek}` | 7 days                   |
 
 Global gates: both `notifications` and `reminder_enabled` must be true, and any
 category explicitly disabled in `reminder_categories` is skipped. Reminder
@@ -102,11 +102,11 @@ new sends for that day without deleting anything.
 - `quiet_hours_enabled` (default `false`), `quiet_hours_start` (default
   `22:00`), and `quiet_hours_end` (default `07:00`) are stored in preferences.
   When active, reminders are suppressed inside the window:
-  - overnight ranges such as `22:00`–`07:00` match `time >= 22:00 or time < 07:00`;
-  - same-day ranges such as `12:00`–`14:00` match `12:00 <= time < 14:00`;
-  - start is inclusive and end is exclusive (a reminder can fire at `07:00`),
-    and equal start/end is treated as disabled/no quiet window.
-  - Invalid stored times fall back to the default values without crashing.
+    - overnight ranges such as `22:00`–`07:00` match `time >= 22:00 or time < 07:00`;
+    - same-day ranges such as `12:00`–`14:00` match `12:00 <= time < 14:00`;
+    - start is inclusive and end is exclusive (a reminder can fire at `07:00`),
+      and equal start/end is treated as disabled/no quiet window.
+    - Invalid stored times fall back to the default values without crashing.
 - Absent quiet-hour preferences are backward-compatible: older rows receive
   disabled quiet hours and default window values via `PreferenceService`.
 - Existing `notifications`/`reminder_enabled` settings still disable reminders
@@ -228,12 +228,12 @@ place, not replaced:
 - `ProfileRemindersCard` continues to control per-type reminders, including
   mood/check-in and task upcoming/overdue categories.
 - `ProfilePreferencesCard` now also includes:
-  - enable/disable smart reminders and notifications (existing);
-  - timezone (existing);
-  - check-in hour (existing preferred mood reminder hour);
-  - quiet-hours enabled toggle with start/end time inputs (disabled when off);
-  - daily reminder limit (1–10);
-  - existing reminder category toggles and validation conventions.
+    - enable/disable smart reminders and notifications (existing);
+    - timezone (existing);
+    - check-in hour (existing preferred mood reminder hour);
+    - quiet-hours enabled toggle with start/end time inputs (disabled when off);
+    - daily reminder limit (1–10);
+    - existing reminder category toggles and validation conventions.
 - `UpdatePreferencesRequest` validates `quiet_hours_enabled`,
   `quiet_hours_start`/`quiet_hours_end` as `H:i`, and `daily_reminder_limit`
   between 1 and 10, with Indonesian error messages consistent with existing
