@@ -6,6 +6,7 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { SeimbaDemoProvider } from '@/components/seimba-demo-context';
+import ScreenTimeTrackerProvider from '@/components/screen-time-tracker-provider';
 import { registerServiceWorker } from '@/lib/push';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -36,13 +37,26 @@ void createInertiaApp({
         }
     },
     strictMode: true,
-    withApp(app) {
+    withApp(app, { page }) {
+        const auth = (
+            page.props as {
+                auth?: {
+                    user?: {
+                        id: number;
+                        email_verified_at?: string | null;
+                    } | null;
+                };
+            }
+        ).auth;
+
         return (
             <SeimbaDemoProvider>
-                <TooltipProvider delayDuration={0}>
-                    {app}
-                    <Toaster />
-                </TooltipProvider>
+                <ScreenTimeTrackerProvider initialUser={auth?.user ?? null}>
+                    <TooltipProvider delayDuration={0}>
+                        {app}
+                        <Toaster />
+                    </TooltipProvider>
+                </ScreenTimeTrackerProvider>
             </SeimbaDemoProvider>
         );
     },

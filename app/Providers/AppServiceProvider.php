@@ -96,6 +96,12 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(30)->by('push:'.$identifier);
         });
+
+        RateLimiter::for('screen-time-activity', function (Request $request): Limit {
+            $identifier = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(120)->by('screen-time-activity:'.$identifier);
+        });
     }
 
     /**

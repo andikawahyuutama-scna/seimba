@@ -14,7 +14,7 @@ import {
     Smile,
     Sprout,
 } from 'lucide-react';
-import { useScreenTimeTracker } from '@/hooks/use-screen-time-tracker';
+import { useScreenTimeTrackerState } from '@/hooks/use-screen-time-tracker';
 import type { NotificationCenterShared } from '@/types';
 
 const navigation = [
@@ -105,16 +105,11 @@ function formatDurationClock(totalSeconds: number): string {
 
 export default function SeimbaSidebar({ activePage, onOpenAssistant }: Props) {
     const page = usePage();
-    const { notificationCenter, today } = page.props as {
+    const { notificationCenter } = page.props as {
         notificationCenter: NotificationCenterShared;
-        today?: string;
     };
 
-    const liveTracker = useScreenTimeTracker({
-        recordedDate: today,
-        endpoint: '/screen-time/beacon',
-        enabled: true,
-    });
+    const liveTracker = useScreenTimeTrackerState();
 
     return (
         <aside className="seimba-dashboard__sidebar">

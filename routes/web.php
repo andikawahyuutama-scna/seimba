@@ -64,8 +64,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/screen-time', [ScreenTimeController::class, 'store'])
         ->name('screen-time.store');
 
-    Route::post('/screen-time/beacon', [ScreenTimeController::class, 'beacon'])
-        ->name('screen-time.beacon');
+    Route::post('/screen-time/activity', [ScreenTimeController::class, 'activity'])
+        ->middleware('throttle:screen-time-activity')
+        ->name('screen-time.activity');
 
     Route::patch('/screen-time/{screenTime}', [ScreenTimeController::class, 'update'])
         ->name('screen-time.update');

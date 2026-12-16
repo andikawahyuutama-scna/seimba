@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreScreenTimeActivityRequest;
 use App\Http\Requests\StoreScreenTimeRequest;
 use App\Http\Requests\UpdateScreenTimeRequest;
 use App\Models\ScreenTimeEntry;
+use App\Services\ScreenTimeActivityService;
 use App\Services\ScreenTimeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +16,10 @@ use Inertia\Response;
 
 class ScreenTimeController extends Controller
 {
-    public function __construct(private readonly ScreenTimeService $screenTime) {}
+    public function __construct(
+        private readonly ScreenTimeService $screenTime,
+        private readonly ScreenTimeActivityService $activity,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -33,26 +38,24 @@ class ScreenTimeController extends Controller
         return back();
     }
 
-    public function beacon(Request $request): JsonResponse
+    public function activity(StoreScreenTimeActivityRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'recorded_date' => ['required', 'date'],
-            'active_seconds' => ['required', 'integer', 'min:1', 'max:86400'],
-            'reason' => ['nullable', 'string', 'in:hidden,pagehide,unmount'],
-        ]);
-
-        $addedMinutes = max(1, (int) round($validated['active_seconds'] / 60));
-
-        $this->screenTime->addTrackedMinutes(
-            $request->user(),
-            $validated['recorded_date'],
-            $addedMinutes,
-        );
+        $result = $this->activity->record($request->user(), $request->validated());
+        $chunk = $result['chunk'];
 
         return response()->json([
             'ok' => true,
-            'added_minutes' => $addedMinutes,
-        ]);
+            'duplicate' => $result['duplicate'],
+            'chunk' => [
+                'chunk_uuid' => $chunk->chunk_uuid,
+                'started_at' => $chunk->started_at->toIso8601String(),
+                'ended_at' => $chunk->ended_at->toIso8601String(),
+                'duration_seconds' => $chunk->duration_seconds,
+                'timezone' => $chunk->timezone,
+                'recorded_date' => $chunk->recorded_date->toDateString(),
+                'reason' => $chunk->reason,
+            ],
+        ], $result['duplicate'] ? 200 : 201);
     }
 
     public function update(

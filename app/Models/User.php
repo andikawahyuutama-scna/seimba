@@ -56,6 +56,8 @@ use Laravel\Passkeys\Passkey;
  * @property-read int|null $recommendation_logs_count
  * @property-read Collection<int, Recommendation> $recommendations
  * @property-read int|null $recommendations_count
+ * @property-read Collection<int, ScreenTimeActivityChunk> $screenTimeActivityChunks
+ * @property-read int|null $screen_time_activity_chunks_count
  * @property-read Collection<int, ScreenTimeEntry> $screenTimeEntries
  * @property-read int|null $screen_time_entries_count
  * @property-read Collection<int, ScreenTimeImport> $screenTimeImports
@@ -196,6 +198,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function screenTimeImports(): HasMany
     {
         return $this->hasMany(ScreenTimeImport::class);
+    }
+
+    /**
+     * @return HasMany<ScreenTimeActivityChunk, $this>
+     */
+    public function screenTimeActivityChunks(): HasMany
+    {
+        return $this->hasMany(ScreenTimeActivityChunk::class);
     }
 
     /**
