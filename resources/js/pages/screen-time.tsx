@@ -1,6 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { Clock3, ShieldCheck, Smartphone } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import '../../css/dashboard.css';
 import '../../css/screen-time.css';
 import ScreenTimeCategoryCard from '@/components/screen-time/screen-time-category-card';
@@ -50,6 +50,8 @@ function rowsFromEntry(entry: ScreenTimeEntry | null): ScreenTimeAppRow[] {
     }));
 }
 
+const SCREEN_TIME_SYNC_INTERVAL_MS = 15000;
+
 export default function ScreenTime() {
     const page = usePage<ScreenTimePageProps>();
     const {
@@ -82,6 +84,27 @@ export default function ScreenTime() {
         null,
     );
     const [deleteProcessing, setDeleteProcessing] = useState(false);
+
+    useEffect(() => {
+        const syncScreenTime = () => {
+            if (document.visibilityState === 'visible') {
+                router.reload({
+                    only: ['summary', 'chart', 'categories', 'history'],
+                });
+            }
+        };
+
+        const interval = window.setInterval(
+            syncScreenTime,
+            SCREEN_TIME_SYNC_INTERVAL_MS,
+        );
+        document.addEventListener('visibilitychange', syncScreenTime);
+
+        return () => {
+            window.clearInterval(interval);
+            document.removeEventListener('visibilitychange', syncScreenTime);
+        };
+    }, []);
 
     const setFormFromEntry = (entry: ScreenTimeEntry | null) => {
         const totals = splitMinutes(entry?.totalDurationMinutes ?? 0);

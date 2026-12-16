@@ -27,6 +27,7 @@ class ScreenTimeService
     public function pageData(User $user): array
     {
         $today = today();
+        $startDate = $today->copy()->subDays(29);
 
         $history = $user->screenTimeEntries()
             ->with('appUsages')
@@ -36,13 +37,14 @@ class ScreenTimeService
             ->get();
 
         $entries = $user->screenTimeEntries()
-            ->whereDate('recorded_date', '>=', $today->copy()->subDays(29)->toDateString())
+            ->whereDate('recorded_date', '>=', $startDate->toDateString())
             ->whereDate('recorded_date', '<=', $today->toDateString())
             ->with('appUsages')
             ->orderBy('recorded_date')
             ->get();
 
-        $dailyTotals = $this->dailyTotals($entries);
+        $activitySecondsByDate = $this->activitySecondsByDate($user, $startDate, $today);
+        $dailyTotals = $this->dailyTotals($entries, $activitySecondsByDate);
         $sevenDays = $this->series($dailyTotals, $today, 7);
         $thirtyDays = $this->series($dailyTotals, $today, 30);
         $limit = $this->limitFor($user);
@@ -80,11 +82,16 @@ class ScreenTimeService
             'categories' => [
                 'today' => $this->categoriesFor(
                     $this->entriesInPeriod($entries, $today, 1),
+                    $this->activityMinutesForDate($activitySecondsByDate, $today),
                 ),
                 'sevenDays' => $this->categoriesFor(
                     $this->entriesInPeriod($entries, $today, 7),
+                    $this->activityMinutesInPeriod($activitySecondsByDate, $today, 7),
                 ),
-                'thirtyDays' => $this->categoriesFor($entries),
+                'thirtyDays' => $this->categoriesFor(
+                    $entries,
+                    $this->activityMinutesInPeriod($activitySecondsByDate, $today, 30),
+                ),
             ],
             'categoryOptions' => collect(ScreenTimeCategory::cases())
                 ->map(fn (ScreenTimeCategory $category): array => [
@@ -117,12 +124,17 @@ class ScreenTimeService
             ->with('appUsages')
             ->get();
 
-        $breakdown = $this->groupedCategories($entries);
+        $activitySeconds = (int) $user->screenTimeActivityChunks()
+            ->whereDate('recorded_date', $date->toDateString())
+            ->sum('duration_seconds');
+
+        $activityMinutes = $this->secondsToMinutes($activitySeconds);
+        $breakdown = $this->groupedCategories($entries, $activityMinutes);
 
         return [
-            'totalMinutes' => (int) $entries->sum('total_duration_minutes'),
+            'totalMinutes' => $breakdown['total'],
             'limitMinutes' => $this->limitFor($user),
-            'hasData' => $entries->isNotEmpty(),
+            'hasData' => $entries->isNotEmpty() || $activitySeconds > 0,
             'byCategory' => array_values(collect($breakdown['groups'])
                 ->map(fn (array $category): array => [
                     'key' => $category['key'],
@@ -254,16 +266,76 @@ class ScreenTimeService
             : self::DEFAULT_LIMIT_MINUTES;
     }
 
+    private function secondsToMinutes(int $seconds): int
+    {
+        if ($seconds <= 0) {
+            return 0;
+        }
+
+        return intdiv($seconds, 60);
+    }
+
     /**
-     * @param  Collection<int, ScreenTimeEntry>  $entries
      * @return array<string, int>
      */
-    private function dailyTotals(Collection $entries): array
+    private function activitySecondsByDate(User $user, CarbonInterface $from, CarbonInterface $to): array
     {
-        return $entries
+        return $user->screenTimeActivityChunks()
+            ->whereDate('recorded_date', '>=', $from->toDateString())
+            ->whereDate('recorded_date', '<=', $to->toDateString())
+            ->selectRaw('recorded_date, SUM(duration_seconds) as total_seconds')
+            ->groupBy('recorded_date')
+            ->pluck('total_seconds', 'recorded_date')
+            ->mapWithKeys(fn (mixed $seconds, mixed $date): array => [
+                CarbonImmutable::parse((string) $date)->toDateString() => (int) $seconds,
+            ])
+            ->all();
+    }
+
+    /**
+     * @param  array<string, int>  $activitySecondsByDate
+     */
+    private function activityMinutesForDate(array $activitySecondsByDate, CarbonInterface $date): int
+    {
+        return $this->secondsToMinutes((int) ($activitySecondsByDate[$date->toDateString()] ?? 0));
+    }
+
+    /**
+     * @param  array<string, int>  $activitySecondsByDate
+     */
+    private function activityMinutesInPeriod(array $activitySecondsByDate, CarbonInterface $today, int $days): int
+    {
+        $start = $today->copy()->subDays($days - 1);
+        $totalSeconds = 0;
+
+        for ($date = $start; $date->lte($today); $date = $date->addDay()) {
+            $totalSeconds += (int) ($activitySecondsByDate[$date->toDateString()] ?? 0);
+        }
+
+        return $this->secondsToMinutes($totalSeconds);
+    }
+
+    /**
+     * @param  Collection<int, ScreenTimeEntry>  $entries
+     * @param  array<string, int>  $activitySecondsByDate
+     * @return array<string, int>
+     */
+    private function dailyTotals(Collection $entries, array $activitySecondsByDate = []): array
+    {
+        $totals = $entries
             ->groupBy(fn (ScreenTimeEntry $entry): string => $entry->recorded_date->toDateString())
             ->map(fn (Collection $group): int => (int) $group->sum('total_duration_minutes'))
             ->all();
+
+        foreach ($activitySecondsByDate as $dateKey => $seconds) {
+            $activityMinutes = $this->secondsToMinutes((int) $seconds);
+
+            if ($activityMinutes > 0) {
+                $totals[$dateKey] = ($totals[$dateKey] ?? 0) + $activityMinutes;
+            }
+        }
+
+        return $totals;
     }
 
     /**
@@ -369,9 +441,9 @@ class ScreenTimeService
      * @param  Collection<int, ScreenTimeEntry>  $entries
      * @return list<array{key: string, label: string, minutes: int, percent: int}>
      */
-    private function categoriesFor(Collection $entries): array
+    private function categoriesFor(Collection $entries, int $activityMinutes = 0): array
     {
-        $breakdown = $this->groupedCategories($entries);
+        $breakdown = $this->groupedCategories($entries, $activityMinutes);
         $denominator = max($breakdown['total'], 1);
 
         return array_values(collect($breakdown['groups'])
@@ -392,9 +464,10 @@ class ScreenTimeService
      *     groups: list<array{key: string, label: string, minutes: int}>
      * }
      */
-    private function groupedCategories(Collection $entries): array
+    private function groupedCategories(Collection $entries, int $activityMinutes = 0): array
     {
         $entryTotal = (int) $entries->sum('total_duration_minutes');
+        $effectiveTotal = $entryTotal + max(0, $activityMinutes);
 
         $groups = $entries
             ->flatMap(fn (ScreenTimeEntry $entry): Collection => $entry->appUsages)
@@ -408,14 +481,14 @@ class ScreenTimeService
 
         $usageTotal = array_sum(array_column($groups, 'minutes'));
 
-        if ($entryTotal > $usageTotal) {
+        if ($effectiveTotal > $usageTotal) {
             $key = ScreenTimeCategory::Other->value;
             $groups[$key] ??= [
                 'key' => $key,
                 'label' => $this->categoryLabel($key),
                 'minutes' => 0,
             ];
-            $groups[$key]['minutes'] += $entryTotal - $usageTotal;
+            $groups[$key]['minutes'] += $effectiveTotal - $usageTotal;
         }
 
         $groups = array_values(array_filter(
@@ -429,7 +502,7 @@ class ScreenTimeService
         );
 
         return [
-            'total' => max($entryTotal, $usageTotal),
+            'total' => max($effectiveTotal, $usageTotal),
             'groups' => $groups,
         ];
     }

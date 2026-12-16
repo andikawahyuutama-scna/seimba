@@ -8,7 +8,7 @@ import {
     Sprout,
     type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import '../../css/dashboard.css';
 import '../../css/seimba-garden.css';
 import DashboardActivitySummary from '@/components/dashboard/dashboard-activity-summary';
@@ -92,6 +92,8 @@ const metricIcons: Record<string, LucideIcon> = {
     garden: Sprout,
 };
 
+const DASHBOARD_SYNC_INTERVAL_MS = 15000;
+
 export default function Dashboard() {
     const {
         auth,
@@ -112,6 +114,27 @@ export default function Dashboard() {
     const [assistantOpen, setAssistantOpen] = useState(false);
     const [taskNotificationOpen, setTaskNotificationOpen] = useState(true);
     const [processing, setProcessing] = useState(false);
+
+    useEffect(() => {
+        const syncScreenTime = () => {
+            if (document.visibilityState === 'visible') {
+                router.reload({
+                    only: ['screenTime', 'dashboardData'],
+                });
+            }
+        };
+
+        const interval = window.setInterval(
+            syncScreenTime,
+            DASHBOARD_SYNC_INTERVAL_MS,
+        );
+        document.addEventListener('visibilitychange', syncScreenTime);
+
+        return () => {
+            window.clearInterval(interval);
+            document.removeEventListener('visibilitychange', syncScreenTime);
+        };
+    }, []);
 
     const gardenProgress = {
         stage: garden.stage,
