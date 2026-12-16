@@ -9,10 +9,10 @@ and the release has been approved.
 
 | Component        | Requirement                                                                                                |
 | ---------------- | ---------------------------------------------------------------------------------------------------------- |
-| PHP              | 8.3 or newer, with `pdo_pgsql`, `openssl`, `mbstring`, `tokenizer`, `xml`, `ctype`, `fileinfo`, and `curl` |
+| PHP              | 8.4.1 or newer, with `pdo_pgsql`, `openssl`, `mbstring`, `tokenizer`, `xml`, `ctype`, `fileinfo`, and `curl` |
 | Composer         | 2.x                                                                                                        |
 | Database         | PostgreSQL 14+ (migrations verified against PostgreSQL 18.7)                                               |
-| Node.js          | 22 LTS or newer, for building frontend assets                                                              |
+| Node.js          | 22.18+ (22.x), 24.11+ (24.x), or 26+, for frontend assets (Vite 8 / vite-plus); the Docker image uses 24 |
 | Web server       | Nginx or Apache with PHP-FPM; document root must be `public/`                                              |
 | Cache / sessions | Database store (`cache`, `cache_locks`, `sessions` tables)                                                 |
 | Scheduler        | One cron entry or a long-running scheduler service                                                         |
