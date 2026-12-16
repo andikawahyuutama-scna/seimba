@@ -26,19 +26,19 @@ class PrivacyCenterTest extends TestCase
         $this->get(route('privacy.export'))->assertRedirect(route('login'));
     }
 
-    public function test_unverified_users_cannot_access_privacy_endpoints(): void
+    public function test_unverified_users_can_access_privacy_endpoints(): void
     {
         $user = User::factory()->unverified()->create();
 
         $this->actingAs($user)
             ->get(route('privacy.index'))
-            ->assertRedirect(route('verification.notice'));
+            ->assertOk();
         $this->actingAs($user)
             ->get(route('privacy.export'))
-            ->assertRedirect(route('verification.notice'));
+            ->assertOk();
         $this->actingAs($user)
             ->delete(route('privacy.ai-conversations.destroy'))
-            ->assertRedirect(route('verification.notice'));
+            ->assertRedirect();
     }
 
     public function test_privacy_page_lists_every_category_with_description_and_version(): void

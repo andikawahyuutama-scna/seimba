@@ -19,7 +19,7 @@ class PreferenceTest extends TestCase
         ])->assertUnauthorized();
     }
 
-    public function test_unverified_users_cannot_update_preferences(): void
+    public function test_unverified_users_can_update_preferences(): void
     {
         $user = User::factory()->unverified()->create();
 
@@ -27,7 +27,7 @@ class PreferenceTest extends TestCase
             ->patchJson(route('preferences.update'), [
                 'theme' => 'dark',
             ])
-            ->assertForbidden();
+            ->assertRedirect();
     }
 
     public function test_profile_page_returns_safe_preference_defaults(): void

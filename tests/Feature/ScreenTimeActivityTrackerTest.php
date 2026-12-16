@@ -47,15 +47,15 @@ class ScreenTimeActivityTrackerTest extends TestCase
         $this->assertSame(0, ScreenTimeActivityChunk::query()->count());
     }
 
-    public function test_unverified_users_cannot_submit_screen_time_activity(): void
+    public function test_unverified_users_can_submit_screen_time_activity(): void
     {
         $user = User::factory()->unverified()->create();
 
         $this->actingAs($user)
             ->postJson(route('screen-time.activity'), $this->payload())
-            ->assertForbidden();
+            ->assertCreated();
 
-        $this->assertSame(0, ScreenTimeActivityChunk::query()->count());
+        $this->assertSame(1, ScreenTimeActivityChunk::query()->count());
     }
 
     public function test_authenticated_user_can_store_an_activity_chunk_in_seconds(): void

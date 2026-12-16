@@ -41,11 +41,11 @@ Route::get('/', function () {
 | Authenticated Application Routes
 |--------------------------------------------------------------------------
 */
- Route::get('/healtz', function () {
+Route::get('/healtz', function () {
     return response()->json(['status' => 'ok']);
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 

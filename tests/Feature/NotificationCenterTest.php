@@ -34,13 +34,13 @@ class NotificationCenterTest extends TestCase
         $this->get(route('notifications.index'))->assertRedirect(route('login'));
     }
 
-    public function test_unverified_users_cannot_open_the_notification_center(): void
+    public function test_unverified_users_can_open_the_notification_center(): void
     {
         $user = User::factory()->unverified()->create();
 
         $this->actingAs($user)
             ->get(route('notifications.index'))
-            ->assertRedirect(route('verification.notice'));
+            ->assertOk();
     }
 
     public function test_user_sees_only_their_own_notifications(): void

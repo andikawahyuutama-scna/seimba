@@ -111,13 +111,13 @@ class AiAssistantTest extends TestCase
         ])->assertUnauthorized();
     }
 
-    public function test_unverified_users_cannot_access_ai_endpoints(): void
+    public function test_unverified_users_can_access_ai_endpoints(): void
     {
         $user = User::factory()->unverified()->create();
 
         $this->actingAs($user)
             ->getJson(route('ai.conversations.index'))
-            ->assertForbidden();
+            ->assertOk();
     }
 
     public function test_conversation_list_is_scoped_to_the_authenticated_user(): void

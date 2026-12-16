@@ -14,7 +14,7 @@ export default function AuthLayout({
 }) {
     const { url } = usePage();
     const isBrandedAuthPage =
-        /^\/(login|register|forgot-password|verify-email|user\/confirm-password)(?:[/?]|$)/.test(
+        /^\/(login|register|forgot-password|user\/confirm-password)(?:[/?]|$)/.test(
             url,
         );
     const isRegister = /^\/register(?:[/?]|$)/.test(url);

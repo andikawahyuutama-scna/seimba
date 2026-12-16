@@ -47,11 +47,10 @@ export default function ScreenTimeTrackerProvider({
         };
     }, []);
 
-    const verifiedUser =
-        user && user.email_verified_at ? { id: user.id } : null;
+    const activeUser = user ? { id: user.id } : null;
 
     const state = useScreenTimeTracker({
-        userId: verifiedUser?.id ?? null,
+        userId: activeUser?.id ?? null,
     });
 
     return (

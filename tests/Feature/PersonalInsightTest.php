@@ -28,13 +28,13 @@ class PersonalInsightTest extends TestCase
             ->assertUnauthorized();
     }
 
-    public function test_unverified_users_are_redirected_to_email_verification(): void
+    public function test_unverified_users_can_access_personal_insight(): void
     {
         $user = User::factory()->unverified()->create();
 
         $this->actingAs($user)
             ->get(route('personal-insight'))
-            ->assertRedirect(route('verification.notice'));
+            ->assertOk();
     }
 
     public function test_authenticated_users_can_visit_the_personal_insight_page(): void

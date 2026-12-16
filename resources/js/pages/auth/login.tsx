@@ -1,5 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
 import { LockKeyhole, Mail } from 'lucide-react';
+import AuthNotice from '@/components/auth/auth-notice';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -15,12 +16,24 @@ import { request } from '@/routes/password';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    justRegistered?: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({
+    status,
+    canResetPassword,
+    justRegistered,
+}: Props) {
     return (
         <>
             <Head title="Masuk" />
+
+            {justRegistered && (
+                <AuthNotice
+                    title="Registrasi Berhasil"
+                    message="Akun berhasil dibuat. Silakan masuk untuk melanjutkan."
+                />
+            )}
 
             <Form
                 {...store.form()}

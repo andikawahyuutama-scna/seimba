@@ -60,15 +60,15 @@ class PushSubscriptionTest extends TestCase
         $this->assertDatabaseCount('push_subscriptions', 0);
     }
 
-    public function test_unverified_users_cannot_manage_push_subscriptions(): void
+    public function test_unverified_users_can_manage_push_subscriptions(): void
     {
         $user = User::factory()->unverified()->create();
 
         $this->actingAs($user)
             ->post(route('push.subscriptions.store'), $this->payload())
-            ->assertRedirect(route('verification.notice'));
+            ->assertCreated();
 
-        $this->assertDatabaseCount('push_subscriptions', 0);
+        $this->assertDatabaseCount('push_subscriptions', 1);
     }
 
     public function test_user_can_register_a_browser_push_subscription(): void
