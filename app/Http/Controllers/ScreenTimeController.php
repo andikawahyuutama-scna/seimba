@@ -6,6 +6,7 @@ use App\Http\Requests\StoreScreenTimeRequest;
 use App\Http\Requests\UpdateScreenTimeRequest;
 use App\Models\ScreenTimeEntry;
 use App\Services\ScreenTimeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,6 +31,28 @@ class ScreenTimeController extends Controller
         ]);
 
         return back();
+    }
+
+    public function beacon(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'recorded_date' => ['required', 'date'],
+            'active_seconds' => ['required', 'integer', 'min:1', 'max:86400'],
+            'reason' => ['nullable', 'string', 'in:hidden,pagehide,unmount'],
+        ]);
+
+        $addedMinutes = max(1, (int) round($validated['active_seconds'] / 60));
+
+        $this->screenTime->addTrackedMinutes(
+            $request->user(),
+            $validated['recorded_date'],
+            $addedMinutes,
+        );
+
+        return response()->json([
+            'ok' => true,
+            'added_minutes' => $addedMinutes,
+        ]);
     }
 
     public function update(

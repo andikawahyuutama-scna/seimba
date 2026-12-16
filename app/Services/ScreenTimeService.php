@@ -134,6 +134,38 @@ class ScreenTimeService
     }
 
     /**
+     * Add tracked minutes from beacon without overwriting existing manual duration or app usages.
+     */
+    public function addTrackedMinutes(User $user, ?string $recordedDate, int $addedMinutes): ScreenTimeEntry
+    {
+        $date = $this->resolveDate($recordedDate);
+        $minutesToAdd = max(1, min(1440, $addedMinutes));
+
+        return DB::transaction(function () use ($user, $date, $minutesToAdd): ScreenTimeEntry {
+            $entry = $user->screenTimeEntries()
+                ->whereDate('recorded_date', $date->toDateString())
+                ->first();
+
+            if ($entry === null) {
+                return $user->screenTimeEntries()->create([
+                    'recorded_date' => $date->toDateString(),
+                    'total_duration_minutes' => min(1440, $minutesToAdd),
+                    'source_type' => 'manual',
+                    'notes' => null,
+                ]);
+            }
+
+            $nextTotal = min(1440, (int) $entry->total_duration_minutes + $minutesToAdd);
+
+            $entry->update([
+                'total_duration_minutes' => $nextTotal,
+            ]);
+
+            return $entry->fresh(['appUsages']);
+        });
+    }
+
+    /**
      * Create or replace the user's entry for the selected day.
      *
      * @param  array<string, mixed>  $data

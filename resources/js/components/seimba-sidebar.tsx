@@ -3,6 +3,7 @@ import {
     Activity,
     Bell,
     CircleHelp,
+    Clock3,
     LayoutDashboard,
     Leaf,
     ListTodo,
@@ -13,6 +14,7 @@ import {
     Smile,
     Sprout,
 } from 'lucide-react';
+import { useScreenTimeTracker } from '@/hooks/use-screen-time-tracker';
 import type { NotificationCenterShared } from '@/types';
 
 const navigation = [
@@ -94,10 +96,25 @@ type Props = {
     onOpenAssistant: () => void;
 };
 
+function formatDurationClock(totalSeconds: number): string {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
 export default function SeimbaSidebar({ activePage, onOpenAssistant }: Props) {
-    const { notificationCenter } = usePage().props as {
+    const page = usePage();
+    const { notificationCenter, today } = page.props as {
         notificationCenter: NotificationCenterShared;
+        today?: string;
     };
+
+    const liveTracker = useScreenTimeTracker({
+        recordedDate: today,
+        endpoint: '/screen-time/beacon',
+        enabled: true,
+    });
 
     return (
         <aside className="seimba-dashboard__sidebar">
@@ -155,6 +172,27 @@ export default function SeimbaSidebar({ activePage, onOpenAssistant }: Props) {
             </nav>
 
             <div className="seimba-dashboard__sidebar-footer">
+                <div
+                    className={`seimba-dashboard__sidebar-tracker ${
+                        liveTracker.isRunning ? 'is-running' : 'is-paused'
+                    }`}
+                    title="Waktu layar aktif sesi ini"
+                >
+                    <Clock3
+                        className="seimba-dashboard__sidebar-tracker-icon"
+                        aria-hidden="true"
+                    />
+                    <span className="seimba-dashboard__sidebar-tracker-label">
+                        Sesi
+                    </span>
+                    <strong className="seimba-dashboard__sidebar-tracker-time">
+                        {formatDurationClock(liveTracker.activeSeconds)}
+                    </strong>
+                    <span className="seimba-dashboard__sidebar-tracker-status">
+                        {liveTracker.isRunning ? 'Jalan' : 'Dijeda'}
+                    </span>
+                </div>
+
                 <button
                     className="seimba-dashboard__sidebar-help"
                     type="button"
