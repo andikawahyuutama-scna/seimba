@@ -6,12 +6,14 @@ type Props = {
     profile: ProfileFormValues;
     onChangeField: (field: keyof ProfileFormValues, value: string) => void;
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    error?: string | null;
 };
 
 export default function ProfileDetailsForm({
     profile,
     onChangeField,
     onSubmit,
+    error = null,
 }: Props) {
     return (
         <section className="profile-card profile-card--details">
@@ -109,6 +111,11 @@ export default function ProfileDetailsForm({
                         }
                     />
                 </label>
+                {error && (
+                    <p className="text-sm text-red-600" role="alert">
+                        {error}
+                    </p>
+                )}
                 <div className="profile-form__actions">
                     <button
                         className="profile-button profile-button--primary"

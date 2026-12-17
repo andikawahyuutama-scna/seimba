@@ -92,7 +92,19 @@ export const reminderItems: {
     },
 ];
 
+export type ProfileDetails = {
+    phone: string | null;
+    focus: string | null;
+    goal: string | null;
+    reminder_time: string | null;
+    hobby: string | null;
+    age: number | null;
+    height: number | null;
+    weight: number | null;
+};
+
 export type ProfilePageProps = {
+    profileDetails?: ProfileDetails;
     account: {
         name: string;
         email: string;

@@ -61,6 +61,29 @@ function toReminderPreferences(
     return state;
 }
 
+function toProfileValues(
+    props: ProfilePageProps & {
+        account: ProfilePageProps['account'] & {
+            phone?: string | null;
+        };
+    },
+): ExtendedProfileFormValues {
+    const details = props.profileDetails;
+
+    return {
+        name: props.account.name,
+        focus: details?.focus ?? '',
+        goal: details?.goal ?? '',
+        reminderTime: details?.reminder_time ?? '',
+        hobby: details?.hobby ?? '',
+        age: details?.age != null ? String(details.age) : '',
+        height: details?.height != null ? String(details.height) : '',
+        weight: details?.weight != null ? String(details.weight) : '',
+        email: props.account.email,
+        phone: details?.phone ?? props.account.phone ?? '',
+    };
+}
+
 export default function Profile() {
     const page = usePage();
     const props = page.props as unknown as ProfilePageProps & {
@@ -71,21 +94,10 @@ export default function Profile() {
 
     const defaultName = props.account.name;
     const defaultEmail = props.account.email;
-    const defaultPhone = props.account.phone ?? '';
 
     const [assistantOpen, setAssistantOpen] = useState(false);
-    const [profile, setProfile] = useState<ExtendedProfileFormValues>({
-        name: defaultName,
-        focus: '',
-        goal: '',
-        reminderTime: '',
-        hobby: '',
-        age: '',
-        height: '',
-        weight: '',
-        email: defaultEmail,
-        phone: defaultPhone,
-    });
+    const [profile, setProfile] =
+        useState<ExtendedProfileFormValues>(() => toProfileValues(props));
     const [preferences, setPreferences] = useState<PreferenceFormValues>(
         toPreferenceValues(props.preferences),
     );
@@ -97,6 +109,7 @@ export default function Profile() {
         'profile' | 'reminders' | null
     >(null);
     const [photoUrl, setPhotoUrl] = useState('');
+    const [savingProfile, setSavingProfile] = useState(false);
     const [savingPreferences, setSavingPreferences] = useState(false);
     const [savingReminders, setSavingReminders] = useState(false);
 
@@ -108,6 +121,11 @@ export default function Profile() {
             toReminderPreferences(props.preferences.reminder_categories),
         );
     }, [props.preferences]);
+
+    useEffect(() => {
+        setProfile(toProfileValues(props));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [props.account, props.profileDetails]);
 
     const initials = getInitials(profile.name || defaultName);
 
@@ -131,7 +149,36 @@ export default function Profile() {
 
     const saveProfile = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        setSuccessType('profile');
+
+        if (savingProfile) {
+            return;
+        }
+
+        router.patch(
+            '/profile',
+            {
+                name: profile.name.trim(),
+                focus: profile.focus.trim() || null,
+                goal: profile.goal.trim() || null,
+                reminder_time: profile.reminderTime.trim() || null,
+                hobby: profile.hobby.trim() || null,
+                age: profile.age.trim() === '' ? null : Number(profile.age),
+                height:
+                    profile.height.trim() === ''
+                        ? null
+                        : Number(profile.height),
+                weight:
+                    profile.weight.trim() === ''
+                        ? null
+                        : Number(profile.weight),
+            },
+            {
+                preserveScroll: true,
+                onStart: () => setSavingProfile(true),
+                onSuccess: () => setSuccessType('profile'),
+                onFinish: () => setSavingProfile(false),
+            },
+        );
     };
 
     const handlePhotoChange = (_file: File | null, url: string) => {
@@ -139,14 +186,48 @@ export default function Profile() {
     };
 
     const handleSaveAccount = (newEmail: string, newPhone?: string) => {
-        if (newEmail) {
-            updateProfileField('email', newEmail);
-        }
-        if (newPhone !== undefined && newPhone !== '') {
-            updateProfileField('phone', newPhone);
-        }
-        setSuccessType('profile');
+        router.patch(
+            '/profile',
+            {
+                email: newEmail,
+                phone: newPhone ?? '',
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setProfile((current) => ({
+                        ...current,
+                        email: newEmail,
+                        phone: newPhone ?? '',
+                    }));
+                    setSuccessType('profile');
+                },
+            },
+        );
     };
+
+    const profileError = (() => {
+        const keys = [
+            'name',
+            'email',
+            'phone',
+            'focus',
+            'goal',
+            'reminder_time',
+            'hobby',
+            'age',
+            'height',
+            'weight',
+        ] as const;
+
+        for (const key of keys) {
+            if (errors[key]) {
+                return errors[key];
+            }
+        }
+
+        return null;
+    })();
 
     const savePreferences = () => {
         if (savingPreferences) {
@@ -225,6 +306,7 @@ export default function Profile() {
                                 profile={profile}
                                 onChangeField={updateProfileField}
                                 onSubmit={saveProfile}
+                                error={profileError}
                             />
 
                             <ProfileRemindersCard
@@ -248,9 +330,9 @@ export default function Profile() {
                         </div>
 
                         <p className="profile-page__demo-note">
-                            Preferensi aplikasi dan pengingat tersimpan ke
-                            akunmu. Isian profil lainnya masih bersifat lokal di
-                            halaman ini.
+                            Preferensi aplikasi, pengingat, dan data profil
+                            tersimpan ke akunmu. Foto profil hanya disimpan
+                            sementara di browser ini.
                         </p>
                     </div>
                 </main>

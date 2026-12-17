@@ -20,6 +20,21 @@ class PreferenceService
     ];
 
     /**
+     * Profile page fields that do not have dedicated columns. They live in the
+     * flexible user_preferences.preferences JSON payload.
+     */
+    public const PROFILE_DETAIL_KEYS = [
+        'phone',
+        'focus',
+        'goal',
+        'reminder_time',
+        'hobby',
+        'age',
+        'height',
+        'weight',
+    ];
+
+    /**
      * Safe defaults. Every value is merged over stored preferences so older
      * rows keep working after new keys are introduced.
      *
@@ -42,7 +57,67 @@ class PreferenceService
             'quiet_hours_end' => (string) config('reminders.quiet_hours.end', '07:00'),
             'daily_reminder_limit' => (int) config('reminders.default_daily_limit', 5),
             'reminder_categories' => array_fill_keys(self::REMINDER_CATEGORIES, true),
+            'profile_details' => $this->emptyProfileDetails(),
         ];
+    }
+
+    /**
+     * @return array<string, string|int|null>
+     */
+    public function profileDetailsFor(User $user): array
+    {
+        $details = $this->for($user)['profile_details'] ?? [];
+
+        return $this->normalizeProfileDetails(
+            is_array($details) ? $details : [],
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $details
+     * @return array<string, string|int|null>
+     */
+    public function updateProfileDetails(User $user, array $details): array
+    {
+        $merged = $this->normalizeProfileDetails(array_merge(
+            $this->profileDetailsFor($user),
+            $details,
+        ));
+
+        $this->updateFor($user, ['profile_details' => $merged]);
+
+        return $merged;
+    }
+
+    /**
+     * @return array<string, null>
+     */
+    private function emptyProfileDetails(): array
+    {
+        return array_fill_keys(self::PROFILE_DETAIL_KEYS, null);
+    }
+
+    /**
+     * @param  array<string, mixed>  $details
+     * @return array<string, string|int|null>
+     */
+    private function normalizeProfileDetails(array $details): array
+    {
+        $normalized = [];
+
+        foreach (['phone', 'focus', 'goal', 'reminder_time', 'hobby'] as $key) {
+            $value = $details[$key] ?? null;
+            $normalized[$key] = is_string($value) && trim($value) !== ''
+                ? trim($value)
+                : null;
+        }
+
+        foreach (['age', 'height', 'weight'] as $key) {
+            $value = $details[$key] ?? null;
+            $normalized[$key] = is_numeric($value) ? (int) $value : null;
+        }
+
+        return $normalized;
     }
 
     /**

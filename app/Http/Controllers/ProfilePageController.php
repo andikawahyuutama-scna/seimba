@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Services\PreferenceService;
 use App\Services\PrivacyService;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,6 +41,7 @@ class ProfilePageController extends Controller
         unset($preferences['theme']);
 
         return Inertia::render('profile', [
+            'profileDetails' => $this->preferences->profileDetailsFor($user),
             'account' => [
                 'name' => $user->name,
                 'email' => $user->email,
@@ -72,6 +75,57 @@ class ProfilePageController extends Controller
                 ],
             ],
         ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'email' => [
+                'sometimes',
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->getKey()),
+            ],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:30'],
+            'focus' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'goal' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'reminder_time' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'hobby' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'age' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:120'],
+            'height' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:300'],
+            'weight' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:500'],
+        ]);
+
+        $accountChanges = array_intersect_key(
+            $validated,
+            array_flip(['name', 'email']),
+        );
+
+        if ($accountChanges !== []) {
+            $user->fill($accountChanges);
+            $user->save();
+        }
+
+        $details = array_intersect_key(
+            $validated,
+            array_flip(PreferenceService::PROFILE_DETAIL_KEYS),
+        );
+
+        if ($details !== []) {
+            $this->preferences->updateProfileDetails($user, $details);
+        }
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Profil berhasil disimpan.',
+        ]);
+
+        return back();
     }
 
     private function localized(CarbonImmutable $date): CarbonImmutable

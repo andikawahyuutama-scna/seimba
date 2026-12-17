@@ -190,6 +190,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/profile', ProfilePageController::class)
         ->name('profile.demo');
+
+    Route::patch('/profile', [ProfilePageController::class, 'update'])
+        ->name('profile.details.update');
 });
 
 require __DIR__.'/settings.php';
