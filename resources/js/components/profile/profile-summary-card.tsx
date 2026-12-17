@@ -5,14 +5,49 @@ type Props = {
     email: string;
     initials: string;
     photoUrl: string;
+    joinedAt?: string | null;
+    joinedLabel?: string | null;
+    streakDays?: number;
+    consistencyPercent?: number;
+    completedChallenges?: number;
     onOpenEdit: () => void;
 };
+
+function formatJoinedText(
+    joinedLabel?: string | null,
+    joinedAt?: string | null,
+): string {
+    if (joinedLabel) {
+        return `Bergabung sejak ${joinedLabel}`;
+    }
+
+    if (!joinedAt) {
+        return 'Baru bergabung';
+    }
+
+    const parsed = new Date(joinedAt);
+    if (Number.isNaN(parsed.getTime())) {
+        return `Bergabung sejak ${joinedAt}`;
+    }
+
+    const formatted = new Intl.DateTimeFormat('id-ID', {
+        month: 'long',
+        year: 'numeric',
+    }).format(parsed);
+
+    return `Bergabung sejak ${formatted}`;
+}
 
 export default function ProfileSummaryCard({
     name,
     email,
     initials,
     photoUrl,
+    joinedAt,
+    joinedLabel,
+    streakDays = 0,
+    consistencyPercent = 0,
+    completedChallenges = 0,
     onOpenEdit,
 }: Props) {
     return (
@@ -27,7 +62,7 @@ export default function ProfileSummaryCard({
                         <span>Anggota Aktif</span>
                     </div>
                     <p>{email}</p>
-                    <small>Bergabung sejak Oktober 2026</small>
+                    <small>{formatJoinedText(joinedLabel, joinedAt)}</small>
                 </div>
             </div>
             <div className="profile-summary__stats">
@@ -41,15 +76,15 @@ export default function ProfileSummaryCard({
                 </button>
                 <div className="profile-summary__stat-list">
                     <div>
-                        <strong>14</strong>
+                        <strong>{streakDays}</strong>
                         <span>Hari streak</span>
                     </div>
                     <div>
-                        <strong>86%</strong>
+                        <strong>{consistencyPercent}%</strong>
                         <span>Konsistensi</span>
                     </div>
                     <div>
-                        <strong>12</strong>
+                        <strong>{completedChallenges}</strong>
                         <span>Tantangan</span>
                     </div>
                 </div>
