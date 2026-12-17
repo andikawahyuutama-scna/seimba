@@ -106,6 +106,7 @@ RUN chmod +x /usr/local/bin/seimba-entrypoint \
         /var/www/html/bootstrap/cache \
         /var/www/html/storage/app/private \
         /var/www/html/storage/app/public \
+        /var/www/html/storage/app/profile-photos \
         /var/www/html/storage/framework/cache/data \
         /var/www/html/storage/framework/sessions \
         /var/www/html/storage/framework/views \

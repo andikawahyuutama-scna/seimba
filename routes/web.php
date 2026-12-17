@@ -10,6 +10,7 @@ use App\Http\Controllers\PersonalInsightController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProfilePageController;
+use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ScreenTimeController;
 use App\Http\Controllers\TaskController;
@@ -44,6 +45,11 @@ Route::get('/', function () {
 Route::get('/healtz', function () {
     return response()->json(['status' => 'ok']);
 });
+
+// Profile photos are public images. The path comes from the database and is
+// streamed from the configured disk; no client-supplied filesystem path is used.
+Route::get('/profile/photo/{user}', [ProfilePhotoController::class, 'show'])
+    ->name('profile.photo');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -193,6 +199,14 @@ Route::middleware(['auth'])->group(function () {
 
     Route::patch('/profile', [ProfilePageController::class, 'update'])
         ->name('profile.details.update');
+
+    Route::post('/profile/photo', [ProfilePhotoController::class, 'store'])
+        ->middleware('throttle:preferences')
+        ->name('profile.photo.update');
+
+    Route::delete('/profile/photo', [ProfilePhotoController::class, 'destroy'])
+        ->middleware('throttle:preferences')
+        ->name('profile.photo.destroy');
 });
 
 require __DIR__.'/settings.php';

@@ -109,6 +109,10 @@ class WebPushService
             return;
         }
 
+        if ($this->preferences->isQuietHours($user, $notification->evaluatedAt)) {
+            return;
+        }
+
         $subscriptions = $user->pushSubscriptions()->get();
 
         if ($subscriptions->isEmpty()) {

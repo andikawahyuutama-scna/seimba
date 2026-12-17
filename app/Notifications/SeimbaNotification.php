@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Enums\NotificationCategory;
+use Carbon\CarbonInterface;
 use Illuminate\Notifications\Notification;
 
 class SeimbaNotification extends Notification
@@ -14,6 +15,7 @@ class SeimbaNotification extends Notification
         public readonly ?string $actionUrl = null,
         public readonly string $icon = 'bell',
         public readonly ?string $dedupeKey = null,
+        public readonly ?CarbonInterface $evaluatedAt = null,
     ) {}
 
     /**

@@ -97,7 +97,7 @@ class ReminderService
         $preferences = $this->preferences->for($user);
         $timezone = $this->safeTimezone($preferences['timezone'] ?? null);
         $localNow = CarbonImmutable::instance($now ?? now())->setTimezone($timezone);
-        $quietHours = $this->isQuietHours($preferences, $localNow);
+        $quietHours = $this->preferences->isQuietHoursFor($preferences, $localNow);
 
         /** @var EvaluationResult $result */
         $result = [
@@ -215,6 +215,7 @@ class ReminderService
                     $candidate['actionUrl'],
                     $candidate['icon'],
                     $candidate['cooldownHours'],
+                    $localNow,
                 );
 
                 if (! $delivered) {
@@ -664,35 +665,6 @@ class ReminderService
             'priority' => $candidate['priority'],
             'reason' => $reason,
         ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $preferences
-     */
-    private function isQuietHours(array $preferences, CarbonImmutable $localNow): bool
-    {
-        if (! (bool) ($preferences['quiet_hours_enabled'] ?? config('reminders.quiet_hours.enabled', false))) {
-            return false;
-        }
-
-        $start = $this->minutesFromTime(
-            (string) ($preferences['quiet_hours_start'] ?? config('reminders.quiet_hours.start', '22:00')),
-            22 * 60,
-        );
-        $end = $this->minutesFromTime(
-            (string) ($preferences['quiet_hours_end'] ?? config('reminders.quiet_hours.end', '07:00')),
-            7 * 60,
-        );
-
-        if ($start === $end) {
-            return false;
-        }
-
-        $now = $this->minutesOfDay($localNow);
-
-        return $start < $end
-            ? ($now >= $start && $now < $end)
-            : ($now >= $start || $now < $end);
     }
 
     /**

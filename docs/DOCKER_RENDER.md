@@ -119,10 +119,46 @@ The Supabase schema is managed manually with
 in [`database/supabase/README.md`](../database/supabase/README.md). This image
 does not run migrations at startup.
 
-After the schema and its 30 migration records exist, `php artisan migrate
---force` should report **Nothing to migrate**. On Render Free, shell access and
+After the schema and its 31 migration records exist, `php artisan migrate
+--force` should report **Nothing to migrate**. For an existing database created
+before the `avatar_path` migration, run `php artisan migrate --force` to add the
+nullable column without touching existing user rows. On Render Free, shell access and
 one-off jobs are not available, so a migration cannot be run from the Render
 dashboard. Do not add `php artisan migrate` to the container start command.
+
+### Profile photos dengan Supabase Storage (S3 compatibility)
+
+Prioritas gratis untuk production adalah menyimpan foto di **bucket Supabase
+Storage private** dan mengaksesnya lewat disk `s3` Laravel. Aplikasi menyajikan
+foto melalui route `/profile/photo/{user}`, jadi bucket **tidak perlu** dibuat
+public dan tidak memerlukan ACL.
+
+1. Di Supabase Dashboard, buat bucket private (misalnya `seimba-profile-photos`).
+   Jangan aktifkan public bucket/ACL hanya agar foto tampil.
+2. Buka **Storage → S3 Configuration** dan salin nilai **endpoint**, **region**,
+   **bucket**, serta **access key/secret key** yang ditampilkan di halaman
+   tersebut. Nilai endpoint dan region harus sama persis dengan halaman itu.
+3. Isi environment variables berikut di Render (simpan credential hanya di
+   environment variables Render, jangan di repository):
+   ```dotenv
+   PROFILE_PHOTO_DISK=s3
+   AWS_ACCESS_KEY_ID=<secret-dari-render>
+   AWS_SECRET_ACCESS_KEY=<secret-dari-render>
+   AWS_DEFAULT_REGION=<region-dari-S3-Configuration-Supabase>
+   AWS_BUCKET=<nama-bucket-private>
+   AWS_ENDPOINT=<endpoint-dari-S3-Configuration-Supabase>
+   AWS_USE_PATH_STYLE_ENDPOINT=true
+   ```
+4. Jangan mengisi `AWS_URL` kecuali diperlukan; file tetap dilayani lewat route
+   Laravel dan path relatifnya disimpan di `users.avatar_path`.
+5. Tidak perlu mengubah konfigurasi Supabase lain atau membuat bucket public.
+
+Alternatif lokal (bukan default production): Render persistent disk memerlukan
+instance berbayar dan ditagih per GB. Jika memilih opsi itu, mount disk dan set
+`PROFILE_PHOTO_DISK=profile_photos` serta
+`PROFILE_PHOTO_ROOT=/var/data/seimba-profile-photos`; entrypoint hanya
+menyesuaikan permission direktori tersebut. Filesystem container tanpa mount
+tetap dianggap ephemeral dan tidak boleh diandalkan untuk foto production.
 
 ## 5. Render Free limitations
 
@@ -131,8 +167,10 @@ dashboard. Do not add `php artisan migrate` to the container start command.
 - The service spins down after 15 minutes without traffic; the next request
   takes about a minute to start it.
 - The filesystem is ephemeral. SEIMBA keeps sessions, cache, notifications and
-  application data in PostgreSQL, and logs to stderr, so no persistent disk is
-  required. Files written under `storage/` are lost on restart.
+  application data in PostgreSQL, and logs to stderr. Files written under
+  `storage/` (including profile photos using the default disk) are lost on
+  restart. Render persistent disks require a paid instance and are billed per GB;
+  alternatively configure S3-compatible object storage (usage-based billing).
 - Outbound SMTP on ports `25`, `465`, and `587` is blocked. Use a mail provider
   that accepts SMTP on an allowed port such as `2525`, or add an HTTPS mail
   transport to `composer.lock`. Do not use `MAIL_MAILER=log` for real users:

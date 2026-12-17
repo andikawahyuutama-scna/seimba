@@ -108,7 +108,9 @@ export default function Profile() {
     const [successType, setSuccessType] = useState<
         'profile' | 'reminders' | null
     >(null);
-    const [photoUrl, setPhotoUrl] = useState('');
+    const [photoPreview, setPhotoPreview] = useState('');
+    const [pendingPhoto, setPendingPhoto] = useState<File | null>(null);
+    const [removePhoto, setRemovePhoto] = useState(false);
     const [savingProfile, setSavingProfile] = useState(false);
     const [savingPreferences, setSavingPreferences] = useState(false);
     const [savingReminders, setSavingReminders] = useState(false);
@@ -127,7 +129,16 @@ export default function Profile() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.account, props.profileDetails]);
 
+    useEffect(() => {
+        setPhotoPreview('');
+        setPendingPhoto(null);
+        setRemovePhoto(false);
+    }, [props.account.avatarUrl]);
+
     const initials = getInitials(profile.name || defaultName);
+    const photoUrl = removePhoto
+        ? ''
+        : photoPreview || props.account.avatarUrl || '';
 
     const updateProfileField = (
         field: keyof ExtendedProfileFormValues,
@@ -181,8 +192,14 @@ export default function Profile() {
         );
     };
 
-    const handlePhotoChange = (_file: File | null, url: string) => {
-        setPhotoUrl(url);
+    const handlePhotoChange = (
+        file: File | null,
+        url: string,
+        remove = false,
+    ) => {
+        setPendingPhoto(file);
+        setPhotoPreview(url);
+        setRemovePhoto(remove);
     };
 
     const handleSaveAccount = (newEmail?: string, newPhone?: string) => {
@@ -196,22 +213,61 @@ export default function Profile() {
             payload.phone = newPhone;
         }
 
-        if (Object.keys(payload).length === 0) {
+        const finish = () => {
+            if (Object.keys(payload).length === 0) {
+                setEditOpen(false);
+                setSuccessType('profile');
+                return;
+            }
+
+            router.patch('/profile', payload, {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => {
+                    setProfile((current) => ({
+                        ...current,
+                        email: newEmail ?? current.email,
+                        phone: newPhone ?? current.phone,
+                    }));
+                    setEditOpen(false);
+                    setSuccessType('profile');
+                },
+            });
+        };
+
+        if (pendingPhoto) {
+            router.post(
+                '/profile/photo',
+                { photo: pendingPhoto },
+                {
+                    forceFormData: true,
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: () => {
+                        setPendingPhoto(null);
+                        setPhotoPreview('');
+                        finish();
+                    },
+                },
+            );
+
             return;
         }
 
-        router.patch('/profile', payload, {
-            preserveScroll: true,
-            onSuccess: () => {
-                setProfile((current) => ({
-                    ...current,
-                    email: newEmail ?? current.email,
-                    phone: newPhone ?? current.phone,
-                }));
-                setEditOpen(false);
-                setSuccessType('profile');
-            },
-        });
+        if (removePhoto) {
+            router.delete('/profile/photo', {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => {
+                    setRemovePhoto(false);
+                    finish();
+                },
+            });
+
+            return;
+        }
+
+        finish();
     };
 
     const profileError = (() => {
@@ -219,6 +275,7 @@ export default function Profile() {
             'name',
             'email',
             'phone',
+            'photo',
             'focus',
             'goal',
             'reminder_time',
@@ -306,6 +363,8 @@ export default function Profile() {
                             email={profile.email}
                             initials={initials}
                             photoUrl={photoUrl}
+                            joinedLabel={props.account.joinedLabel}
+                            stats={props.account.stats}
                             onOpenEdit={() => setEditOpen(true)}
                         />
 
@@ -338,9 +397,8 @@ export default function Profile() {
                         </div>
 
                         <p className="profile-page__demo-note">
-                            Preferensi aplikasi, pengingat, dan data profil
-                            tersimpan ke akunmu. Foto profil hanya disimpan
-                            sementara di browser ini.
+                            Preferensi aplikasi, pengingat, foto profil, dan
+                            data profil tersimpan ke akunmu.
                         </p>
                     </div>
                 </main>

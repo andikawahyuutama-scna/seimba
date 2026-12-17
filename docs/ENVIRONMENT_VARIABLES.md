@@ -212,11 +212,35 @@ party ID and allowed origin are derived from it.
 | `AWS_SECRET_ACCESS_KEY`          | No       | empty                 | Secret if used.                   |
 | `AWS_DEFAULT_REGION`             | No       | `us-east-1`           | Match the bucket/queue region.    |
 | `AWS_BUCKET`                     | No       | empty                 | Only if S3 storage is used.       |
-| `AWS_USE_PATH_STYLE_ENDPOINT`    | No       | `false`               | Only for S3-compatible providers. |
+| `AWS_USE_PATH_STYLE_ENDPOINT`    | No       | `true`                | Keep `true` for Supabase Storage S3 compatibility (path-style requests). |
+| `AWS_URL`                        | No       | unset                 | Optional public/base URL for the S3 bucket. |
+| `AWS_ENDPOINT`                   | No       | unset                 | Only for S3-compatible providers. |
 | `POSTMARK_API_KEY`               | No       | unset                 | Secret.                           |
 | `RESEND_API_KEY`                 | No       | unset                 | Secret.                           |
 | `SLACK_BOT_USER_OAUTH_TOKEN`     | No       | unset                 | Secret.                           |
 | `SLACK_BOT_USER_DEFAULT_CHANNEL` | No       | unset                 | Optional.                         |
+
+## Profile photo storage
+
+| Variable               | Required | Default                          | Production guidance |
+| ---------------------- | -------- | -------------------------------- | ------------------- |
+| `PROFILE_PHOTO_DISK`   | No       | `profile_photos`                 | Keep `profile_photos` for a mounted local disk, or set `s3` for S3-compatible object storage. |
+| `PROFILE_PHOTO_ROOT`   | No       | `storage/app/profile-photos`     | Only for the local `profile_photos` disk. On Render, point it at a mounted persistent disk, e.g. `/var/data/seimba-profile-photos`. |
+| `AWS_ACCESS_KEY_ID`    | If S3    | empty                            | Secret. Required when `PROFILE_PHOTO_DISK=s3`. |
+| `AWS_SECRET_ACCESS_KEY`| If S3    | empty                            | Secret. Required when `PROFILE_PHOTO_DISK=s3`. |
+| `AWS_DEFAULT_REGION`   | If S3    | `us-east-1`                      | For Supabase, copy the region from Storage → S3 Configuration. |
+| `AWS_BUCKET`           | If S3    | empty                            | Bucket name. |
+| `AWS_ENDPOINT`         | If S3    | unset                            | For Supabase, copy the endpoint from Storage → S3 Configuration. |
+| `AWS_URL`              | No       | unset                            | Optional base URL. Photos are served through the app route, so this is generally unnecessary. |
+| `AWS_USE_PATH_STYLE_ENDPOINT` | If S3 | `true`                        | Keep `true` for Supabase Storage S3 compatibility. |
+
+Photos are persisted to `users.avatar_path` and served by the
+`/profile/photo/{user}` route, so they survive refresh and re-login whenever the
+configured disk is persistent. For production on Render, use a private Supabase
+Storage bucket with `PROFILE_PHOTO_DISK=s3`; copy the endpoint/region/bucket and
+credentials from Supabase Storage → S3 Configuration and store them only as
+Render environment variables. Do not create a public bucket or ACL. A
+container-local path on Render is ephemeral.
 
 ## Frontend build
 

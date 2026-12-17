@@ -9,6 +9,7 @@ use App\Models\UserPreference;
 use App\Notifications\SeimbaNotification;
 use App\Services\PreferenceService;
 use App\Services\WebPushService;
+use Carbon\CarbonImmutable;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
@@ -222,6 +223,45 @@ class WebPushDeliveryTest extends TestCase
         $this->assertSame('/notifications', $service->safeUrl('https://evil.example'));
         $this->assertSame('/notifications', $service->safeUrl('/\\evil.example'));
         $this->assertSame('/notifications', $service->safeUrl("/task-planner\nSet-Cookie: x"));
+    }
+
+    public function test_quiet_hours_suppress_web_push_and_resume_after_the_end_time(): void
+    {
+        $user = User::factory()->create();
+
+        UserPreference::create([
+            'user_id' => $user->id,
+            'preferences' => [
+                'timezone' => 'Asia/Jakarta',
+                'notifications' => true,
+                'reminder_enabled' => true,
+                'quiet_hours_enabled' => true,
+                'quiet_hours_start' => '22:00',
+                'quiet_hours_end' => '07:00',
+            ],
+        ]);
+
+        $this->subscriptionFor($user);
+        $client = new RecordingHttpClient(201);
+        $service = $this->service($client);
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-14 23:30:00', 'Asia/Jakarta'));
+
+        try {
+            $service->send($user, $this->notification());
+            $this->assertCount(0, $client->requests);
+        } finally {
+            $this->travelBack();
+        }
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-15 07:00:00', 'Asia/Jakarta'));
+
+        try {
+            $service->send($user, $this->notification());
+            $this->assertCount(1, $client->requests);
+        } finally {
+            $this->travelBack();
+        }
     }
 }
 

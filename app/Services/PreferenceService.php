@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\User;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 class PreferenceService
@@ -62,11 +64,12 @@ class PreferenceService
     }
 
     /**
+     * @param  array<string, mixed>|null  $preferences
      * @return array<string, string|int|null>
      */
-    public function profileDetailsFor(User $user): array
+    public function profileDetailsFor(User $user, ?array $preferences = null): array
     {
-        $details = $this->for($user)['profile_details'] ?? [];
+        $details = ($preferences ?? $this->for($user))['profile_details'] ?? [];
 
         return $this->normalizeProfileDetails(
             is_array($details) ? $details : [],
@@ -174,6 +177,48 @@ class PreferenceService
     }
 
     /**
+     * Whether the user's local clock is currently inside their quiet hours.
+     * The range is start-inclusive and end-exclusive, and may cross midnight.
+     */
+    public function isQuietHours(User $user, ?CarbonInterface $now = null): bool
+    {
+        $preferences = $this->for($user);
+        $timezone = $this->safeTimezone($preferences['timezone'] ?? null);
+        $localNow = CarbonImmutable::instance($now ?? now())->setTimezone($timezone);
+
+        return $this->isQuietHoursFor($preferences, $localNow);
+    }
+
+    /**
+     * @param  array<string, mixed>  $preferences
+     */
+    public function isQuietHoursFor(array $preferences, CarbonImmutable $localNow): bool
+    {
+        if (! (bool) ($preferences['quiet_hours_enabled'] ?? false)) {
+            return false;
+        }
+
+        $start = $this->minutesFromTime(
+            (string) ($preferences['quiet_hours_start'] ?? ''),
+            22 * 60,
+        );
+        $end = $this->minutesFromTime(
+            (string) ($preferences['quiet_hours_end'] ?? ''),
+            7 * 60,
+        );
+
+        if ($start === $end) {
+            return false;
+        }
+
+        $now = ($localNow->hour * 60) + $localNow->minute;
+
+        return $start < $end
+            ? ($now >= $start && $now < $end)
+            : ($now >= $start || $now < $end);
+    }
+
+    /**
      * @param  array<string, mixed>  $saved
      * @return array<string, mixed>
      */
@@ -181,6 +226,15 @@ class PreferenceService
     {
         $defaults = $this->defaults();
         $merged = array_merge($defaults, $saved);
+        $merged['quiet_hours_enabled'] = (bool) ($merged['quiet_hours_enabled'] ?? false);
+        $merged['quiet_hours_start'] = $this->normalizeClockTime(
+            $merged['quiet_hours_start'] ?? null,
+            (string) $defaults['quiet_hours_start'],
+        );
+        $merged['quiet_hours_end'] = $this->normalizeClockTime(
+            $merged['quiet_hours_end'] ?? null,
+            (string) $defaults['quiet_hours_end'],
+        );
 
         $categories = is_array($saved['reminder_categories'] ?? null)
             ? $saved['reminder_categories']
@@ -192,5 +246,52 @@ class PreferenceService
         );
 
         return $merged;
+    }
+
+    public function safeTimezone(mixed $value): string
+    {
+        if (is_string($value) && in_array($value, timezone_identifiers_list(), true)) {
+            return $value;
+        }
+
+        $fallback = (string) config('app.timezone', 'Asia/Jakarta');
+
+        if (in_array($fallback, timezone_identifiers_list(), true)) {
+            return $fallback;
+        }
+
+        return 'Asia/Jakarta';
+    }
+
+    private function normalizeClockTime(mixed $value, string $fallback): string
+    {
+        if (! is_string($value) || preg_match('/^(\d{1,2}):(\d{2})$/', $value, $matches) !== 1) {
+            return $fallback;
+        }
+
+        $hours = (int) $matches[1];
+        $minutes = (int) $matches[2];
+
+        if ($hours > 23 || $minutes > 59) {
+            return $fallback;
+        }
+
+        return sprintf('%02d:%02d', $hours, $minutes);
+    }
+
+    private function minutesFromTime(string $time, int $fallback): int
+    {
+        if (preg_match('/^(\d{1,2}):(\d{2})$/', $time, $matches) !== 1) {
+            return $fallback;
+        }
+
+        $hours = (int) $matches[1];
+        $minutes = (int) $matches[2];
+
+        if ($hours > 23 || $minutes > 59) {
+            return $fallback;
+        }
+
+        return ($hours * 60) + $minutes;
     }
 }

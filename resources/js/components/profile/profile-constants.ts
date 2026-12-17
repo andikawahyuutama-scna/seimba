@@ -108,6 +108,7 @@ export type ProfilePageProps = {
     account: {
         name: string;
         email: string;
+        avatarUrl?: string | null;
         joinedAt: string | null;
         joinedLabel: string | null;
         stats: {

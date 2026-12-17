@@ -164,6 +164,50 @@ FROM challenges;
 
 Expected result after remediation: `total = 6`, `active = 6`, `scheduled = 0`.
 
+### Profile photo storage
+
+Profile photos are written to the disk selected by `PROFILE_PHOTO_DISK`
+(default: the `profile_photos` local disk under `storage/app/profile-photos`).
+The relative path is stored in `users.avatar_path` and images are served through
+the `/profile/photo/{user}` route, so no `storage:link`, public bucket, or ACL is
+required.
+
+For production on Render + Supabase, use the free Supabase Storage bucket via
+S3 compatibility. Create a **private** bucket and copy the endpoint, region,
+bucket name, and credentials from **Supabase Dashboard → Storage → S3
+Configuration**. Set these only as environment variables in Render:
+
+```dotenv
+PROFILE_PHOTO_DISK=s3
+AWS_ACCESS_KEY_ID=<secret>
+AWS_SECRET_ACCESS_KEY=<secret>
+AWS_DEFAULT_REGION=<region-from-supabase-s3-page>
+AWS_BUCKET=<private-bucket-name>
+AWS_ENDPOINT=<endpoint-from-supabase-s3-page>
+AWS_USE_PATH_STYLE_ENDPOINT=true
+```
+
+Do not commit real credentials, do not make the bucket public, and do not
+configure a public ACL. The endpoint and region must match the values shown on
+Supabase's S3 Configuration page. See `docs/DOCKER_RENDER.md` for the detailed
+step-by-step setup.
+
+A container-local filesystem is ephemeral on Render: uploads disappear after a
+redeploy or instance replacement even though the database still holds the old
+path. If using a local disk instead of S3, mount a Render persistent disk
+(requires a paid instance and is billed per GB) and set:
+
+```dotenv
+PROFILE_PHOTO_DISK=profile_photos
+PROFILE_PHOTO_ROOT=/var/data/seimba-profile-photos
+```
+
+No paid storage is enabled automatically.
+
+Run `php artisan migrate --force --no-interaction` once for the new
+`users.avatar_path` column before using profile photo uploads. The migration is
+additive and does not alter existing user rows.
+
 ## 5. Subsequent deployments
 
 1. Take a database backup.
@@ -378,6 +422,9 @@ Run these against the deployed HTTPS origin:
       denied or a missing provider key.
 - [ ] Notification center loads, marks items read, and deletes an item.
 - [ ] Privacy center updates consent and exports the authenticated user's data.
+- [ ] Upload a profile photo, refresh, log out/in, and open the profile from
+      another device; the photo persists if a persistent disk/object storage is
+      configured.
 - [ ] Profile update and account deletion confirmation behave correctly.
 - [ ] Application log has no new errors, warnings about missing configuration,
       or exposed secrets.

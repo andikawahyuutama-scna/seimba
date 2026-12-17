@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\PreferenceService;
 use App\Services\PrivacyService;
+use App\Services\ProfilePhotoService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class ProfilePageController extends Controller
     public function __construct(
         private readonly PreferenceService $preferences,
         private readonly PrivacyService $privacy,
+        private readonly ProfilePhotoService $photos,
     ) {}
 
     public function __invoke(Request $request): Response
@@ -39,23 +41,23 @@ class ProfilePageController extends Controller
         $user = $request->user();
         $preferences = $this->preferences->for($user);
         unset($preferences['theme']);
+        $timezone = $this->preferences->safeTimezone($preferences['timezone'] ?? null);
+        $localToday = CarbonImmutable::now($timezone)->startOfDay();
+        $joinedAt = $user->created_at !== null
+            ? CarbonImmutable::parse($user->created_at)->setTimezone($timezone)
+            : null;
 
         return Inertia::render('profile', [
-            'profileDetails' => $this->preferences->profileDetailsFor($user),
+            'profileDetails' => $this->preferences->profileDetailsFor($user, $preferences),
             'account' => [
                 'name' => $user->name,
                 'email' => $user->email,
+                'avatarUrl' => $this->photos->urlFor($user),
                 'joinedAt' => $user->created_at?->toIso8601String(),
-                'joinedLabel' => $user->created_at !== null
-                    ? $this->localized(CarbonImmutable::parse($user->created_at))->translatedFormat('F Y')
+                'joinedLabel' => $joinedAt !== null
+                    ? $this->localized($joinedAt)->translatedFormat('F Y')
                     : null,
-                'stats' => [
-                    'streakDays' => $this->streakDays($user),
-                    'consistency' => $this->consistency($user),
-                    'challenges' => $user->userChallenges()
-                        ->where('status', 'completed')
-                        ->count(),
-                ],
+                'stats' => $this->statsFor($user, $localToday),
             ],
             'preferences' => $preferences,
             'privacy' => [
@@ -135,33 +137,45 @@ class ProfilePageController extends Controller
         return is_string($localized) ? $date : $localized;
     }
 
-    private function streakDays(User $user): int
+    /**
+     * Compute streak and 30-day consistency from one bounded query. Future
+     * check-ins are excluded and the query is always scoped to the user.
+     *
+     * @return array{streakDays: int, consistency: int, challenges: int}
+     */
+    private function statsFor(User $user, CarbonImmutable $today): array
     {
         $dates = $user->dailyCheckIns()
+            ->whereDate('check_in_date', '<=', $today->toDateString())
             ->orderByDesc('check_in_date')
             ->limit(400)
             ->get(['check_in_date'])
             ->map(fn ($checkIn): string => CarbonImmutable::parse($checkIn->check_in_date)->toDateString())
-            ->flip();
+            ->unique()
+            ->values();
 
+        $dateSet = $dates->flip();
         $streak = 0;
-        $cursor = CarbonImmutable::parse(today()->toDateString());
+        $cursor = $today;
 
-        while ($dates->has($cursor->toDateString())) {
+        while ($dateSet->has($cursor->toDateString())) {
             $streak++;
             $cursor = $cursor->subDay();
         }
 
-        return $streak;
-    }
-
-    private function consistency(User $user): int
-    {
-        $tracked = $user->dailyCheckIns()
-            ->whereDate('check_in_date', '>=', today()->subDays(29)->toDateString())
+        $windowStart = $today->subDays(29)->toDateString();
+        $windowEnd = $today->toDateString();
+        $tracked = $dates
+            ->filter(fn (string $date): bool => $date >= $windowStart && $date <= $windowEnd)
             ->count();
 
-        return (int) min(100, round(($tracked / 30) * 100));
+        return [
+            'streakDays' => $streak,
+            'consistency' => (int) max(0, min(100, round(($tracked / 30) * 100))),
+            'challenges' => $user->userChallenges()
+                ->where('status', 'completed')
+                ->count(),
+        ];
     }
 
     /**

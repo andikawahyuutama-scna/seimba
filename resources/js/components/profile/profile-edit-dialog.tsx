@@ -25,7 +25,7 @@ type Props = {
     initials: string;
     photoUrl: string;
     onOpenChange: (open: boolean) => void;
-    onPhotoChange: (file: File | null, url: string) => void;
+    onPhotoChange: (file: File | null, url: string, remove?: boolean) => void;
     onSaveAccount: (newEmail?: string, newPhone?: string) => void;
     serverError?: string | null;
 };
@@ -75,6 +75,7 @@ export default function ProfileEditDialog({
     const [countryCode, setCountryCode] = useState<string>('+62');
     const [newPhone, setNewPhone] = useState('');
     const [photoFile, setPhotoFile] = useState<File | null>(null);
+    const [removePhoto, setRemovePhoto] = useState(false);
 
     useEffect(() => {
         return () => {
@@ -90,6 +91,7 @@ export default function ProfileEditDialog({
         setCountryCode('+62');
         setNewPhone('');
         setPhotoFile(null);
+        setRemovePhoto(false);
     };
 
     useEffect(() => {
@@ -102,6 +104,7 @@ export default function ProfileEditDialog({
     const handleDialogChange = (nextOpen: boolean) => {
         if (!nextOpen) {
             resetFields();
+            onPhotoChange(null, '');
         }
         onOpenChange(nextOpen);
     };
@@ -113,8 +116,12 @@ export default function ProfileEditDialog({
             return;
         }
 
-        if (file.type !== 'image/jpeg' && file.type !== 'image/png') {
-            setEditError('Pilih file gambar dengan format JPG atau PNG.');
+        if (
+            file.type !== 'image/jpeg' &&
+            file.type !== 'image/png' &&
+            file.type !== 'image/webp'
+        ) {
+            setEditError('Pilih file gambar dengan format JPG, PNG, atau WebP.');
             return;
         }
 
@@ -130,17 +137,20 @@ export default function ProfileEditDialog({
         const url = URL.createObjectURL(file);
         photoUrlRef.current = url;
         setPhotoFile(file);
+        setRemovePhoto(false);
         onPhotoChange(file, url);
     };
 
-    const removePhoto = () => {
+    const clearPhoto = () => {
         if (photoUrlRef.current) {
             URL.revokeObjectURL(photoUrlRef.current);
             photoUrlRef.current = null;
         }
 
+        const shouldRemove = photoFile === null;
         setPhotoFile(null);
-        onPhotoChange(null, '');
+        setRemovePhoto(shouldRemove);
+        onPhotoChange(null, '', shouldRemove);
         if (photoInput.current) {
             photoInput.current.value = '';
         }
@@ -153,11 +163,9 @@ export default function ProfileEditDialog({
         const email = newEmail.trim();
         const formattedPhone = normalizePhoneWithCountry(countryCode, newPhone);
 
-        if (!email && !formattedPhone) {
+        if (!email && !formattedPhone && !photoFile && !removePhoto) {
             setEditError(
-                photoFile
-                    ? 'Foto profil hanya disimpan sementara di browser ini. Isi email atau nomor telepon baru untuk menyimpan perubahan akun.'
-                    : 'Isi email baru atau nomor telepon baru terlebih dahulu.',
+                'Pilih foto baru, hapus foto, atau isi email/nomor telepon baru terlebih dahulu.',
             );
 
             return;
@@ -194,12 +202,12 @@ export default function ProfileEditDialog({
                         </span>
                         <div className="profile-photo-row__copy">
                             <strong>Foto Profil</strong>
-                            <small>Format JPG atau PNG. Maks. 2MB.</small>
+                            <small>Format JPG, PNG, atau WebP. Maks. 2MB.</small>
                         </div>
                         <div className="profile-photo-row__actions">
                             <input
                                 ref={photoInput}
-                                accept="image/png,image/jpeg"
+                                accept="image/jpeg,image/png,image/webp"
                                 className="profile-photo-input"
                                 type="file"
                                 aria-label="Pilih foto profil"
@@ -219,7 +227,7 @@ export default function ProfileEditDialog({
                                 <button
                                     className="profile-text-button"
                                     type="button"
-                                    onClick={removePhoto}
+                                    onClick={clearPhoto}
                                 >
                                     Hapus
                                 </button>

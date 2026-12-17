@@ -1,5 +1,5 @@
 -- SEIMBA — Supabase PostgreSQL schema
--- Generated from all 30 Laravel migrations in database/migrations.
+-- Generated from all 31 Laravel migrations in database/migrations.
 --
 -- Manual execution target: Supabase Dashboard -> SQL Editor.
 -- This script is additive-only for the application's public schema. It does
@@ -11,7 +11,7 @@
 -- on a clean target before committing migration records.
 --
 -- Laravel migration batches in the final INSERT section match the project's
--- `php artisan migrate:status` output. All 30 migrations are recorded once.
+-- `php artisan migrate:status` output. All 31 migrations are recorded once.
 
 BEGIN;
 
@@ -665,6 +665,12 @@ CREATE INDEX screen_time_activity_chunks_user_id_started_at_index
     ON public.screen_time_activity_chunks (user_id, started_at);
 
 -- ---------------------------------------------------------------------------
+-- Migration: 2026_12_17_000000_add_avatar_path_to_users_table
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE public.users ADD COLUMN avatar_path varchar(255);
+
+-- ---------------------------------------------------------------------------
 -- Laravel migration records — exactly one row per migration file
 -- Batches match `php artisan migrate:status` in the project.
 -- ---------------------------------------------------------------------------
@@ -699,6 +705,7 @@ INSERT INTO public.migrations (migration, batch) VALUES
     ('2026_12_12_154010_create_notifications_table', 7),
     ('2026_12_15_000000_create_push_subscriptions_table', 8),
     ('2026_12_15_100000_create_reminder_deliveries_table', 9),
-    ('2026_12_16_000000_create_screen_time_activity_chunks_table', 9);
+    ('2026_12_16_000000_create_screen_time_activity_chunks_table', 9),
+    ('2026_12_17_000000_add_avatar_path_to_users_table', 10);
 
 COMMIT;

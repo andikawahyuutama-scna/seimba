@@ -207,6 +207,7 @@ export default function ProfilePreferencesCard({
                         <input
                             type="time"
                             value={values.quiet_hours_start}
+                            required={values.quiet_hours_enabled}
                             disabled={!values.quiet_hours_enabled}
                             onChange={(event) =>
                                 onChange(
@@ -229,6 +230,7 @@ export default function ProfilePreferencesCard({
                         <input
                             type="time"
                             value={values.quiet_hours_end}
+                            required={values.quiet_hours_enabled}
                             disabled={!values.quiet_hours_enabled}
                             onChange={(event) =>
                                 onChange('quiet_hours_end', event.target.value)

@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\DailyCheckIn;
 use App\Models\User;
+use App\Models\UserChallenge;
 use App\Services\PreferenceService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -157,5 +160,202 @@ class ProfilePageTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->assertSame('sendiri@example.com', $user->fresh()->email);
+    }
+
+    public function test_profile_stats_are_computed_from_real_user_data_in_the_users_timezone(): void
+    {
+        $user = User::factory()->create([
+            'created_at' => CarbonImmutable::parse('2026-10-15 10:00:00'),
+        ]);
+
+        $this->actingAs($user)->patch(route('preferences.update'), [
+            'timezone' => 'America/Los_Angeles',
+        ])->assertSessionHasNoErrors();
+
+        foreach (['2026-12-18', '2026-12-17', '2026-12-16'] as $date) {
+            DailyCheckIn::factory()->for($user)->create([
+                'check_in_date' => $date,
+            ]);
+        }
+
+        UserChallenge::factory()->for($user)->completed()->count(2)->create();
+        UserChallenge::factory()->for($user)->count(1)->create();
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-17 18:00:00', 'UTC'));
+
+        try {
+            $this->actingAs($user)
+                ->get(route('profile.demo'))
+                ->assertOk()
+                ->assertInertia(fn ($page) => $page
+                    ->component('profile')
+                    ->where('account.stats.streakDays', 2)
+                    ->where('account.stats.consistency', 7)
+                    ->where('account.stats.challenges', 2)
+                    ->where('account.joinedLabel', 'Oktober 2026'));
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    private function assertProfileStats(
+        User $user,
+        int $streakDays,
+        int $consistency,
+        int $challenges,
+    ): void {
+        $this->actingAs($user)
+            ->get(route('profile.demo'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('profile')
+                ->where('account.stats.streakDays', $streakDays)
+                ->where('account.stats.consistency', $consistency)
+                ->where('account.stats.challenges', $challenges));
+    }
+
+    public function test_new_user_without_data_gets_zero_profile_stats(): void
+    {
+        $user = User::factory()->create();
+
+        $this->assertProfileStats($user, 0, 0, 0);
+    }
+
+    public function test_consecutive_check_ins_produce_the_expected_streak(): void
+    {
+        $user = User::factory()->create();
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 10:00:00', 'Asia/Jakarta'));
+
+        try {
+            foreach (['2026-12-20', '2026-12-19', '2026-12-18'] as $date) {
+                DailyCheckIn::factory()->for($user)->create([
+                    'check_in_date' => $date,
+                ]);
+            }
+
+            $this->assertProfileStats($user, 3, 10, 0);
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    public function test_broken_check_in_sequence_resets_the_streak(): void
+    {
+        $user = User::factory()->create();
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 10:00:00', 'Asia/Jakarta'));
+
+        try {
+            foreach (['2026-12-20', '2026-12-19', '2026-12-17', '2026-12-16'] as $date) {
+                DailyCheckIn::factory()->for($user)->create([
+                    'check_in_date' => $date,
+                ]);
+            }
+
+            $this->assertProfileStats($user, 2, 13, 0);
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    public function test_future_check_ins_are_excluded_from_profile_stats(): void
+    {
+        $user = User::factory()->create();
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 10:00:00', 'Asia/Jakarta'));
+
+        try {
+            foreach (['2026-12-20', '2026-12-21', '2026-12-22'] as $date) {
+                DailyCheckIn::factory()->for($user)->create([
+                    'check_in_date' => $date,
+                ]);
+            }
+
+            $this->assertProfileStats($user, 1, 3, 0);
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    public function test_user_without_completed_challenges_gets_zero_challenges(): void
+    {
+        $user = User::factory()->create();
+        UserChallenge::factory()->for($user)->count(2)->create();
+
+        $this->assertProfileStats($user, 0, 0, 0);
+    }
+
+    public function test_user_with_completed_challenges_counts_only_completed_ones(): void
+    {
+        $user = User::factory()->create();
+        UserChallenge::factory()->for($user)->completed()->count(3)->create();
+        UserChallenge::factory()->for($user)->count(2)->create();
+
+        $this->assertProfileStats($user, 0, 0, 3);
+    }
+
+    public function test_profile_stats_are_isolated_between_users(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 10:00:00', 'Asia/Jakarta'));
+
+        try {
+            $first = User::factory()->create();
+            $second = User::factory()->create();
+
+            foreach (['2026-12-20', '2026-12-19'] as $date) {
+                DailyCheckIn::factory()->for($first)->create([
+                    'check_in_date' => $date,
+                ]);
+            }
+            DailyCheckIn::factory()->for($second)->create([
+                'check_in_date' => '2026-12-20',
+            ]);
+            UserChallenge::factory()->for($first)->completed()->count(2)->create();
+            UserChallenge::factory()->for($second)->completed()->count(1)->create();
+
+            $this->assertProfileStats($first, 2, 7, 2);
+            $this->assertProfileStats($second, 1, 3, 1);
+            $this->assertProfileStats(
+                User::factory()->create(),
+                0,
+                0,
+                0,
+            );
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    public function test_same_instant_uses_each_users_timezone_for_profile_stats(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-17 18:00:00', 'UTC'));
+
+        try {
+            $jakarta = User::factory()->create();
+            $losAngeles = User::factory()->create();
+
+            $this->actingAs($jakarta)->patch(route('preferences.update'), [
+                'timezone' => 'Asia/Jakarta',
+            ])->assertSessionHasNoErrors();
+            $this->actingAs($losAngeles)->patch(route('preferences.update'), [
+                'timezone' => 'America/Los_Angeles',
+            ])->assertSessionHasNoErrors();
+
+            foreach ([$jakarta, $losAngeles] as $user) {
+                foreach (['2026-12-17', '2026-12-18'] as $date) {
+                    DailyCheckIn::factory()->for($user)->create([
+                        'check_in_date' => $date,
+                    ]);
+                }
+            }
+
+            // Jakarta is already 18 Dec (streak 2); Los Angeles is still 17 Dec,
+            // so the 18 Dec row is treated as future and excluded (streak 1).
+            $this->assertProfileStats($jakarta, 2, 7, 0);
+            $this->assertProfileStats($losAngeles, 1, 3, 0);
+        } finally {
+            $this->travelBack();
+        }
     }
 }

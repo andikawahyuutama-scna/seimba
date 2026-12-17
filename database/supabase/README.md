@@ -1,7 +1,7 @@
 # SEIMBA — Supabase PostgreSQL Schema
 
 File `schema.sql` adalah schema PostgreSQL lengkap untuk aplikasi SEIMBA,
-disusun dari seluruh **30 file migration** di `database/migrations`. File ini
+disusun dari seluruh **31 file migration** di `database/migrations`. File ini
 ditujukan untuk dijalankan manual sekali pada project Supabase yang masih bersih
 melalui **Supabase Dashboard → SQL Editor**.
 
@@ -11,8 +11,8 @@ Isi schema:
 - 1 tabel `migrations` milik Laravel.
 - 23 foreign key, 13 unique constraint, dan 26 index tambahan di luar
   primary key/unique constraint.
-- 30 baris `migrations` dengan batch yang sama dengan hasil
-  `php artisan migrate:status` project ini (batch 1–9).
+- 31 baris `migrations` dengan batch yang sama dengan hasil
+  `php artisan migrate:status` project ini (batch 1–10).
 
 Tidak ada data pengguna lokal, password, API key, VAPID private key, atau
 credential lain di dalam file SQL. Script juga tidak menyentuh schema sistem
@@ -43,7 +43,7 @@ meninggalkan schema setengah jadi. Script tidak memuat operasi destruktif.
 5. Klik **Run** satu kali. Jangan menjalankan per bagian.
 6. Periksa hasil di panel bawah. Hasil akhir yang diharapkan adalah:
     - pembuatan tabel dan index berhasil;
-    - `INSERT 0 30` untuk tabel `migrations`;
+    - `INSERT 0 31` untuk tabel `migrations`;
     - `COMMIT`.
 7. Setelah sukses, atur environment backend di Render (jangan mengubah `.env`
    lokal dari proses ini):
@@ -53,7 +53,7 @@ meninggalkan schema setengah jadi. Script tidak memuat operasi destruktif.
     - `DB_SSLMODE=require` bila koneksi Supabase mensyaratkannya.
 8. Deploy/restart service backend Render.
 9. Jalankan verifikasi di bawah. `php artisan migrate --force` seharusnya
-   menghasilkan **Nothing to migrate** karena 30 migration sudah tercatat.
+   menghasilkan **Nothing to migrate** karena 31 migration sudah tercatat.
 
 ## 3. Urutan eksekusi yang disarankan
 
@@ -66,8 +66,11 @@ meninggalkan schema setengah jadi. Script tidak memuat operasi destruktif.
 7. Lakukan smoke test login, dashboard, Screen Time, task planner, dan fitur
    utama lain.
 8. Jika nanti ada migration Laravel baru, biarkan Laravel menjalankannya dengan
-   batch berikutnya (batch 10 dan seterusnya). Jangan mengubah baris migration
-   lama secara manual.
+   batch berikutnya. Jangan mengubah baris migration lama secara manual.
+   Untuk database produksi yang sudah berjalan dengan schema lama, jangan
+   menjalankan ulang seluruh `schema.sql`; jalankan `php artisan migrate --force`
+   atau terapkan statement `ALTER TABLE` incremental beserta baris `migrations`
+   untuk `2026_12_17_000000_add_avatar_path_to_users_table`.
 
 ## 4. Verifikasi tabel dan constraint
 
@@ -199,7 +202,7 @@ Constraint yang perlu dipastikan ada:
 
 ## 5. Verifikasi catatan migration Laravel
 
-`schema.sql` mencatat 30 migration tepat satu kali.
+`schema.sql` mencatat 31 migration tepat satu kali.
 
 ### 5.1 Jumlah dan duplikasi
 
@@ -217,8 +220,8 @@ HAVING count(*) > 1;
 
 Hasil yang diharapkan:
 
-- `total_migrations = 30`
-- `unique_migrations = 30`
+- `total_migrations = 31`
+- `unique_migrations = 31`
 - query duplikasi mengembalikan **0 baris**.
 
 ### 5.2 Distribusi batch
@@ -243,6 +246,7 @@ Hasil yang diharapkan:
 | 7     | 1                |
 | 8     | 1                |
 | 9     | 2                |
+| 10    | 1                |
 
 Batch ini berasal dari `php artisan migrate:status` project dan tidak boleh
 diubah secara manual.
@@ -258,7 +262,7 @@ php artisan migrate --force
 
 Hasil yang diharapkan:
 
-- seluruh 30 migration berstatus `Ran` dengan batch 1–9;
+- seluruh 31 migration berstatus `Ran` dengan batch 1–10;
 - `migrate --force` menghasilkan **Nothing to migrate**;
 - tidak ada migration lama yang dijalankan ulang.
 
@@ -270,7 +274,7 @@ Di server/CI yang memiliki repository:
 ls -1 database/migrations/*.php | wc -l
 ```
 
-Hasil harus **30**. Daftar nama di tabel `migrations` juga harus sama persis
+Hasil harus **31**. Daftar nama di tabel `migrations` juga harus sama persis
 dengan nama file migration tanpa ekstensi `.php`.
 
 ## 6. Risiko dan langkah pemulihan jika SQL gagal
@@ -324,16 +328,19 @@ dengan nama file migration tanpa ekstensi `.php`.
 
 ## 7. Catatan audit
 
-Schema SQL telah divalidasi pada cluster PostgreSQL lokal terpisah, bukan pada
+Schema SQL divalidasi pada cluster PostgreSQL lokal terpisah sebelum migration
+`2026_12_17_000000_add_avatar_path_to_users_table` ditambahkan, bukan pada
 database SEIMBA yang sedang digunakan:
 
-- 30 file migration dibaca dan direplay sesuai urutan.
-- Hasil eksekusi `schema.sql` dibandingkan dengan schema hasil menjalankan
-  seluruh migration Laravel: **identik** (pg_dump schema-only, 1907 baris).
+- 30 file migration awal dibaca dan direplay sesuai urutan; hasil `schema.sql`
+  identik dengan schema hasil migration Laravel (pg_dump schema-only, 1907 baris).
 - 31 tabel, 23 foreign key, 13 unique constraint, dan 70 index tervalidasi.
-- 30 migration records tervalidasi, tanpa duplikasi, dengan batch yang sama
+- 30 migration records awal tervalidasi, tanpa duplikasi, dengan batch yang sama
   dengan database pengembangan.
-- `php artisan migrate:status` pada database validasi menampilkan seluruh
-  migration `Ran`.
-- `php artisan migrate --force` pada database validasi menampilkan
-  **Nothing to migrate**.
+- `php artisan migrate:status` dan `php artisan migrate --force` pada database
+  validasi menampilkan seluruh migration `Ran` / **Nothing to migrate**.
+
+Migration `avatar_path` berikutnya bersifat additive (`ALTER TABLE ... ADD COLUMN
+avatar_path varchar(255)` nullable) dan diuji melalui suite PHPUnit SQLite.
+Verifikasi ulang pada PostgreSQL perlu dilakukan saat menerapkannya ke project
+Supabase melalui backup dan `php artisan migrate --force`.

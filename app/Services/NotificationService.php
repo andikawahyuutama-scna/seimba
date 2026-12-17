@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Notifications\SeimbaNotification;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Notifications\DatabaseNotification;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Schema;
 
 class NotificationService
 {
+    public function __construct(private readonly PreferenceService $preferences) {}
+
     private const DROPDOWN_LIMIT = 5;
 
     private const PAGE_LIMIT = 50;
@@ -257,7 +260,12 @@ class NotificationService
         ?string $actionUrl = null,
         ?string $icon = null,
         int $windowHours = 24,
+        ?CarbonInterface $now = null,
     ): bool {
+        if ($this->preferences->isQuietHours($user, $now)) {
+            return false;
+        }
+
         if ($this->recentlySent($user, $dedupeKey, $windowHours)) {
             return false;
         }
@@ -269,6 +277,7 @@ class NotificationService
             actionUrl: $this->safeActionUrl($actionUrl ?? '/task-planner'),
             icon: $icon ?? $category->icon(),
             dedupeKey: $dedupeKey,
+            evaluatedAt: $now,
         ));
 
         return true;
