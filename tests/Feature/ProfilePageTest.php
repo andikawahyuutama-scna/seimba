@@ -106,6 +106,37 @@ class ProfilePageTest extends TestCase
         );
     }
 
+    public function test_partial_account_updates_do_not_clear_other_fields(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Nama Tetap',
+            'email' => 'tetap@example.com',
+        ]);
+
+        $this->actingAs($user)->patch(route('profile.details.update'), [
+            'phone' => '+628123450000',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('tetap@example.com', $user->fresh()->email);
+        $this->assertSame(
+            '+628123450000',
+            app(PreferenceService::class)->profileDetailsFor($user->fresh())['phone'],
+        );
+
+        $this->actingAs($user)->patch(route('profile.details.update'), [
+            'email' => 'email-baru@example.com',
+        ])->assertSessionHasNoErrors();
+
+        $user->refresh();
+
+        $this->assertSame('email-baru@example.com', $user->email);
+        $this->assertSame('Nama Tetap', $user->name);
+        $this->assertSame(
+            '+628123450000',
+            app(PreferenceService::class)->profileDetailsFor($user)['phone'],
+        );
+    }
+
     public function test_profile_update_validates_unique_email_and_ranges(): void
     {
         User::factory()->create(['email' => 'terpakai@example.com']);

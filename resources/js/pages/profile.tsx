@@ -1,9 +1,3 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
-import '../../css/dashboard.css';
-import '../../css/profile.css';
-import '../../css/push.css';
 import {
     getInitials,
     reminderItems,
@@ -19,11 +13,17 @@ import ProfilePreferencesCard from '@/components/profile/profile-preferences-car
 import ProfilePushCard from '@/components/profile/profile-push-card';
 import ProfileRemindersCard from '@/components/profile/profile-reminders-card';
 import ProfileSuccessDialog from '@/components/profile/profile-success-dialog';
+import ProfileSummaryCard from '@/components/profile/profile-summary-card';
 import SeimbaAccountMenu from '@/components/seimba-account-menu';
 import SeimbaAiAssistant from '@/components/seimba-ai-assistant';
 import SeimbaNotificationMenu from '@/components/seimba-notification-menu';
 import SeimbaSidebar from '@/components/seimba-sidebar';
-import ProfileSummaryCard from '@/components/profile/profile-summary-card';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import '../../css/dashboard.css';
+import '../../css/profile.css';
+import '../../css/push.css';
 
 type ExtendedProfileFormValues = ProfileFormValues & {
     phone?: string;
@@ -93,11 +93,11 @@ export default function Profile() {
     };
 
     const defaultName = props.account.name;
-    const defaultEmail = props.account.email;
 
     const [assistantOpen, setAssistantOpen] = useState(false);
-    const [profile, setProfile] =
-        useState<ExtendedProfileFormValues>(() => toProfileValues(props));
+    const [profile, setProfile] = useState<ExtendedProfileFormValues>(() =>
+        toProfileValues(props),
+    );
     const [preferences, setPreferences] = useState<PreferenceFormValues>(
         toPreferenceValues(props.preferences),
     );
@@ -185,25 +185,33 @@ export default function Profile() {
         setPhotoUrl(url);
     };
 
-    const handleSaveAccount = (newEmail: string, newPhone?: string) => {
-        router.patch(
-            '/profile',
-            {
-                email: newEmail,
-                phone: newPhone ?? '',
+    const handleSaveAccount = (newEmail?: string, newPhone?: string) => {
+        const payload: Record<string, string> = {};
+
+        if (newEmail) {
+            payload.email = newEmail;
+        }
+
+        if (newPhone) {
+            payload.phone = newPhone;
+        }
+
+        if (Object.keys(payload).length === 0) {
+            return;
+        }
+
+        router.patch('/profile', payload, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setProfile((current) => ({
+                    ...current,
+                    email: newEmail ?? current.email,
+                    phone: newPhone ?? current.phone,
+                }));
+                setEditOpen(false);
+                setSuccessType('profile');
             },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setProfile((current) => ({
-                        ...current,
-                        email: newEmail,
-                        phone: newPhone ?? '',
-                    }));
-                    setSuccessType('profile');
-                },
-            },
-        );
+        });
     };
 
     const profileError = (() => {
@@ -352,6 +360,7 @@ export default function Profile() {
                 onOpenChange={setEditOpen}
                 onPhotoChange={handlePhotoChange}
                 onSaveAccount={handleSaveAccount}
+                serverError={profileError}
             />
 
             <ProfileSuccessDialog

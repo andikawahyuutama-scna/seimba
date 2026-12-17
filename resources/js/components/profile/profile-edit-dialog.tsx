@@ -26,7 +26,8 @@ type Props = {
     photoUrl: string;
     onOpenChange: (open: boolean) => void;
     onPhotoChange: (file: File | null, url: string) => void;
-    onSaveAccount: (newEmail: string, newPhone?: string) => void;
+    onSaveAccount: (newEmail?: string, newPhone?: string) => void;
+    serverError?: string | null;
 };
 
 function normalizePhoneWithCountry(
@@ -64,6 +65,7 @@ export default function ProfileEditDialog({
     onOpenChange,
     onPhotoChange,
     onSaveAccount,
+    serverError = null,
 }: Props) {
     const photoInput = useRef<HTMLInputElement>(null);
     const photoUrlRef = useRef<string | null>(null);
@@ -87,7 +89,15 @@ export default function ProfileEditDialog({
         setNewEmail('');
         setCountryCode('+62');
         setNewPhone('');
+        setPhotoFile(null);
     };
+
+    useEffect(() => {
+        if (!open) {
+            resetFields();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open]);
 
     const handleDialogChange = (nextOpen: boolean) => {
         if (!nextOpen) {
@@ -140,10 +150,20 @@ export default function ProfileEditDialog({
         event.preventDefault();
         setEditError('');
 
+        const email = newEmail.trim();
         const formattedPhone = normalizePhoneWithCountry(countryCode, newPhone);
-        onSaveAccount(newEmail.trim(), formattedPhone);
-        resetFields();
-        onOpenChange(false);
+
+        if (!email && !formattedPhone) {
+            setEditError(
+                photoFile
+                    ? 'Foto profil hanya disimpan sementara di browser ini. Isi email atau nomor telepon baru untuk menyimpan perubahan akun.'
+                    : 'Isi email baru atau nomor telepon baru terlebih dahulu.',
+            );
+
+            return;
+        }
+
+        onSaveAccount(email || undefined, formattedPhone || undefined);
     };
 
     return (
@@ -284,9 +304,9 @@ export default function ProfileEditDialog({
                         </div>
                     </div>
 
-                    {editError && (
+                    {(editError || serverError) && (
                         <p className="profile-edit-error" role="alert">
-                            {editError}
+                            {editError || serverError}
                         </p>
                     )}
 
