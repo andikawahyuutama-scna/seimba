@@ -90,7 +90,19 @@ export function getNewTaskFields(
     deadlineValue: string,
 ): NewTaskFields {
     const deadline = new Date(deadlineValue);
-    const start = new Date(deadline.getTime() - 60 * 60 * 1000);
+    const dayStart = new Date(
+        deadline.getFullYear(),
+        deadline.getMonth(),
+        deadline.getDate(),
+        0,
+        0,
+        0,
+        0,
+    );
+    const calculatedStart = new Date(deadline.getTime() - 60 * 60 * 1000);
+    // Keep the start on the same local date as the deadline so the payload
+    // never produces scheduled_start_at > due_at for early-morning deadlines.
+    const start = calculatedStart < dayStart ? dayStart : calculatedStart;
     const date = getLocalDate(deadline);
     const startTime = `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`;
     const endTime = `${String(deadline.getHours()).padStart(2, '0')}:${String(deadline.getMinutes()).padStart(2, '0')}`;

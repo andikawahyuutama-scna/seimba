@@ -127,6 +127,30 @@ class TaskTest extends TestCase
         ]);
     }
 
+    public function test_partial_due_at_update_cannot_be_earlier_than_stored_start(): void
+    {
+        $user = User::factory()->create();
+        $task = Task::factory()->for($user)->create([
+            'title' => 'Tugas terjadwal',
+            'scheduled_start_at' => today()->setTime(13, 0),
+            'due_at' => today()->setTime(14, 0),
+        ]);
+
+        $this->actingAs($user)
+            ->patch(route('tasks.update', $task), [
+                'due_at' => today()->setTime(12, 0)->format('Y-m-d\TH:i'),
+            ])
+            ->assertSessionHasErrors('due_at');
+
+        $this->actingAs($user)
+            ->patch(route('tasks.update', $task), [
+                'due_at' => today()->setTime(15, 0)->format('Y-m-d\TH:i'),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($task->fresh()->due_at->equalTo(today()->setTime(15, 0)));
+    }
+
     public function test_task_index_only_returns_the_authenticated_users_tasks(): void
     {
         $user = User::factory()->create();

@@ -206,10 +206,14 @@ export default function ScreenTime() {
         const options = {
             preserveScroll: true,
             onSuccess: (response: { props: Record<string, unknown> }) => {
-                const next = (response.props as unknown as ScreenTimePageProps)
-                    .todayEntry;
+                const nextProps =
+                    response.props as unknown as ScreenTimePageProps;
+                const savedEntry =
+                    nextProps.history.find(
+                        (entry) => entry.recordedDate === payload.recorded_date,
+                    ) ?? nextProps.todayEntry;
 
-                setFormFromEntry(next);
+                setFormFromEntry(savedEntry);
                 setSuccessMessage(
                     wasEditing
                         ? 'Catatan screen time berhasil diperbarui.'
