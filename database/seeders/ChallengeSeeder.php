@@ -4,9 +4,25 @@ namespace Database\Seeders;
 
 use App\Models\Challenge;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class ChallengeSeeder extends Seeder
 {
+    /**
+     * Official default Digital Detox Quest catalog. The title is the stable
+     * identity used to keep existing challenge IDs and user progress intact.
+     *
+     * @var list<string>
+     */
+    public const OFFICIAL_TITLES = [
+        'Take a Short Break',
+        'Read for 15 Minutes',
+        'Outdoor Activity',
+        'Focus Session',
+        'Notification-Free Time',
+        'No-Screen Before Bed',
+    ];
+
     public function run(): void
     {
         $challenges = [
@@ -18,6 +34,9 @@ class ChallengeSeeder extends Seeder
                 'target_value' => 3,
                 'target_unit' => 'session',
                 'points_reward' => 20,
+                'starts_at' => null,
+                'ends_at' => null,
+                'is_active' => true,
             ],
             [
                 'title' => 'Read for 15 Minutes',
@@ -27,6 +46,9 @@ class ChallengeSeeder extends Seeder
                 'target_value' => 1,
                 'target_unit' => 'session',
                 'points_reward' => 30,
+                'starts_at' => null,
+                'ends_at' => null,
+                'is_active' => true,
             ],
             [
                 'title' => 'Outdoor Activity',
@@ -36,6 +58,9 @@ class ChallengeSeeder extends Seeder
                 'target_value' => 1,
                 'target_unit' => 'session',
                 'points_reward' => 50,
+                'starts_at' => null,
+                'ends_at' => null,
+                'is_active' => true,
             ],
             [
                 'title' => 'Focus Session',
@@ -45,6 +70,9 @@ class ChallengeSeeder extends Seeder
                 'target_value' => 2,
                 'target_unit' => 'session',
                 'points_reward' => 40,
+                'starts_at' => null,
+                'ends_at' => null,
+                'is_active' => true,
             ],
             [
                 'title' => 'Notification-Free Time',
@@ -54,6 +82,9 @@ class ChallengeSeeder extends Seeder
                 'target_value' => 1,
                 'target_unit' => 'session',
                 'points_reward' => 45,
+                'starts_at' => null,
+                'ends_at' => null,
+                'is_active' => true,
             ],
             [
                 'title' => 'No-Screen Before Bed',
@@ -63,14 +94,21 @@ class ChallengeSeeder extends Seeder
                 'target_value' => 1,
                 'target_unit' => 'session',
                 'points_reward' => 60,
+                'starts_at' => null,
+                'ends_at' => null,
+                'is_active' => true,
             ],
         ];
 
-        foreach ($challenges as $challenge) {
-            Challenge::query()->updateOrCreate(
-                ['title' => $challenge['title']],
-                $challenge + ['is_active' => true],
-            );
-        }
+        DB::transaction(function () use ($challenges): void {
+            foreach ($challenges as $challenge) {
+                // Match by the fixed official title so existing IDs and
+                // user_challenges rows are preserved across repeated runs.
+                Challenge::query()->updateOrCreate(
+                    ['title' => $challenge['title']],
+                    $challenge,
+                );
+            }
+        });
     }
 }

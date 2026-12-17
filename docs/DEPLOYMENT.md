@@ -137,6 +137,33 @@ with `php artisan optimize:clear`.
 Set up the scheduler (section 6) and verify the mail and AI configuration before
 declaring the deployment complete.
 
+### Seed the default Digital Detox Quest catalog
+
+Migrations create the `challenges` tables but do not insert the official
+catalog. On a new database, or on an existing production database that has no
+challenge rows, seed only the specific catalog seeder after taking a backup and
+verifying the database:
+
+```bash
+php artisan db:seed --class=ChallengeSeeder --force --no-interaction
+```
+
+The seeder is idempotent: it upserts the six official challenges by title,
+keeps existing challenge IDs, reactivates them, sets `starts_at`/`ends_at` to
+`NULL`, and does not delete challenges or modify `user_challenges` progress.
+Do not run `DatabaseSeeder` in production (it returns early outside
+local/testing), and do not add automatic seeding to container startup. Verify
+the catalog with a read-only query:
+
+```sql
+SELECT count(*) AS total,
+       count(*) FILTER (WHERE is_active) AS active,
+       count(*) FILTER (WHERE starts_at IS NOT NULL OR ends_at IS NOT NULL) AS scheduled
+FROM challenges;
+```
+
+Expected result after remediation: `total = 6`, `active = 6`, `scheduled = 0`.
+
 ## 5. Subsequent deployments
 
 1. Take a database backup.
@@ -342,7 +369,9 @@ Run these against the deployed HTTPS origin:
 - [ ] Create, edit, complete, and delete a task.
 - [ ] Submit a daily check-in.
 - [ ] Add and edit a screen-time entry.
-- [ ] Start a digital-detox challenge and record progress.
+- [ ] Digital Detox shows the six active default challenges (seed with
+      `php artisan db:seed --class=ChallengeSeeder --force` if empty) and
+      starting a challenge / recording progress persists after refresh.
 - [ ] Care for the garden and purchase an item.
 - [ ] Open personal insight and weekly report pages.
 - [ ] AI assistant works with consent, and returns a safe fallback with consent
